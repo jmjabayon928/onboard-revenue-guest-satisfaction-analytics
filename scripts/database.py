@@ -72,6 +72,8 @@ def setup(target: Target) -> None:
                      .format(sql.Identifier(target.database)))
         conn.execute(sql.SQL("GRANT CONNECT ON DATABASE {} TO aurelia_pipeline, aurelia_bi")
                      .format(sql.Identifier(target.database)))
+        conn.execute(sql.SQL("GRANT TEMPORARY ON DATABASE {} TO aurelia_pipeline")
+                     .format(sql.Identifier(target.database)))
         for database in ("postgres", "template1"):
             conn.execute(sql.SQL("REVOKE CONNECT, TEMPORARY ON DATABASE {} FROM PUBLIC")
                          .format(sql.Identifier(database)))

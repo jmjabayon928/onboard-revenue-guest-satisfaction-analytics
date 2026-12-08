@@ -31,4 +31,7 @@ line-length = 100
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["database: requires disposable ci-small PostgreSQL"]
+markers = [
+    "database: requires a provisioned local PostgreSQL target",
+    "native_isolation: requires both local targets; never run in CI",
+]

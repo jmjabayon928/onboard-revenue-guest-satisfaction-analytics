@@ -1,5 +1,7 @@
 import json
 import subprocess
+import sys
+from types import ModuleType
 from dataclasses import replace
 
 import pytest
@@ -117,3 +119,43 @@ def test_reject_unowned_volume(monkeypatch):
     monkeypatch.setattr(environments, "docker_output", docker)
     with pytest.raises(ValueError, match="not owned"):
         environments.inspect_resources(target)
+
+
+@pytest.mark.parametrize("command", cli.COMMANDS)
+def test_command_help(command):
+    with pytest.raises(SystemExit) as exc:
+        cli.main([command, "--help"])
+    assert exc.value.code == 0
+
+
+def test_unsupported_cli_environment():
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["setup", "--environment", "postgres"])
+    assert exc.value.code == 2
+
+
+def test_scenario_validation_delegates(monkeypatch, tmp_path):
+    # Verify the integration contract without implementing scenario validation.
+    module = ModuleType("generator.validation.scenario")
+    received = []
+    result = {"normalized": True}
+
+    def validate(mapping):
+        received.append(mapping)
+        return result
+
+    module.validate_scenario = validate
+    monkeypatch.setitem(sys.modules, module.__name__, module)
+    path = tmp_path / "scenario.yaml"
+    path.write_text("seed: 42\n", encoding="utf-8")
+    assert cli.validate_scenario_file(str(path)) is result
+    assert received == [{"seed": 42}]
+
+
+@pytest.mark.parametrize("path", [
+    ".env", ".secrets/ci-small.json", "data/raw/full.csv",
+    "powerbi/Report/.pbi/cache.abf", "PROJECT_PLAN_V2.1.md",
+])
+def test_private_artifacts_ignored(path):
+    result = subprocess.run(["git", "check-ignore", "--quiet", path], cwd=environments.ROOT)
+    assert result.returncode == 0

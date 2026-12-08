@@ -42,15 +42,21 @@ def main(argv=None) -> int:
         elif args.command in ("test", "verify"):
             tests = ["tests/foundation"]
             if args.command == "verify":
-                tests += ["-m", "database"]
+                tests += ["-m", "database and not native_isolation"]
             else:
                 tests += ["-m", "not database"]
             subprocess.run([sys.executable, "-m", "pytest", *tests], cwd=ROOT, check=True,
                            env={**os.environ, "AURELIA_TEST_ENVIRONMENT": target.environment})
         else:
-            if args.command == "generate" and args.scenario:
-                validate_scenario_file(args.scenario)
             print(f"{args.command}: not implemented in the current phase", file=sys.stderr)
+            if args.command == "generate" and args.scenario:
+                try:
+                    validate_scenario_file(args.scenario)
+                except ModuleNotFoundError as exc:
+                    if exc.name not in ("generator", "generator.validation",
+                                        "generator.validation.scenario"):
+                        raise
+                    print("Scenario validation is not installed yet", file=sys.stderr)
             return 3
         return 0
     except subprocess.CalledProcessError as exc:
