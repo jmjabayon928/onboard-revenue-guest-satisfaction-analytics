@@ -1,0 +1,168 @@
+{
+  "version": "1.0",
+  "status": "design_not_executed",
+  "evidence_fields": [
+    "run_id",
+    "rule_id",
+    "source",
+    "layer",
+    "batch_id",
+    "outcome",
+    "affected_count",
+    "expected_injected_count",
+    "evidence_reference",
+    "reason",
+    "publication_blocking",
+    "unresolved_count"
+  ],
+  "outcomes": [
+    "passed",
+    "corrected",
+    "quarantined",
+    "rejected",
+    "failed"
+  ],
+  "policy": "Detected expected defects are not unresolved release failures when approved correction/quarantine is complete and accounted for. Deliberately invalid publication fixtures must fail; do not label the invalid run certified. Preserve raw records and immutable rejected batch evidence.",
+  "rules": [
+    {
+      "id": "Q1",
+      "scope": "transactions/raw→staging",
+      "detection": "Same event ID and identical business payload; compare conflicting copies separately",
+      "treatment": "Keep one exact copy deterministically by batch/ordinal, retain all raw copies; conflicting duplicate identity quarantine",
+      "evidence": "Injected duplicate count, duplicate groups, canonical and rejected row IDs",
+      "injection_config": "quality.Q1",
+      "blocking": "Unexplained identity collision or unaccounted row",
+      "acceptance_test": "Duplicate exact and distinct receipts; prove distinct purchases survive"
+    },
+    {
+      "id": "Q2",
+      "scope": "transactions/staging→intermediate",
+      "detection": "Void or refund link missing/invalid, invalid state or cumulative refunds exceed original net sale",
+      "treatment": "Resolve valid lifecycle; exclude voided sale and void event from recognized revenue; preserve partial/late refund and cost evidence; quarantine invalid lifecycle",
+      "evidence": "Counts by sale/void/refund and signed amounts, original references",
+      "injection_config": "quality.Q2",
+      "blocking": "Unresolved lifecycle or money mismatch",
+      "acceptance_test": "Full/partial/late refund, invalid link, over-refund, cancelled service"
+    },
+    {
+      "id": "Q3",
+      "scope": "transactions/staging",
+      "detection": "Missing venue",
+      "treatment": "Recover only unique effective product/sailing/ship mapping; otherwise quarantine",
+      "evidence": "Recovered and quarantined counts, mapping candidate count, original null",
+      "injection_config": "quality.Q3",
+      "blocking": "Ambiguous unresolved mapping published or unaccounted row",
+      "acceptance_test": "Unique vs ambiguous and no mapping cases"
+    },
+    {
+      "id": "Q4",
+      "scope": "surveys/staging→intermediate",
+      "detection": "Received after debark and at/before or after cutoff",
+      "treatment": "Keep raw; attribute to original sailing; exclude after cutoff from current canonical selection",
+      "evidence": "Late counts, lag days, cutoff exclusions, response IDs",
+      "injection_config": "quality.Q4",
+      "blocking": "Wrong sailing or cutoff leakage",
+      "acceptance_test": "Late within 30 days and after cutoff, duplicate response selection"
+    },
+    {
+      "id": "Q5",
+      "scope": "guest_loyalty_history/intermediate",
+      "detection": "Multiple effective tier events per stable guest",
+      "treatment": "Build full half-open history; retain all events; separate transaction-time and embarkation-time joins",
+      "evidence": "Guests with changes, event/version counts, as-of matches",
+      "injection_config": "quality.Q5",
+      "blocking": "Lost history or ambiguous historical join",
+      "acceptance_test": "Multiple transitions and exact boundaries"
+    },
+    {
+      "id": "Q6",
+      "scope": "transactions/raw→staging",
+      "detection": "Batch/venue-month outlier with corroborated cents unit evidence",
+      "treatment": "Normalize declared affected monetary fields exactly once; quarantine ambiguous evidence",
+      "evidence": "Batch key, outlier diagnostics, unit proof, pre/post money and correction marker",
+      "injection_config": "quality.Q6",
+      "blocking": "Unresolved anomaly, repeat correction or residual mismatch",
+      "acceptance_test": "100× raw amount batch, exact correction, idempotence, unsupported evidence"
+    },
+    {
+      "id": "Q7",
+      "scope": "all referenced sources/staging",
+      "detection": "Unresolved FK, including composite and effective references",
+      "treatment": "Quarantine unresolved row and account for dependent rows",
+      "evidence": "Orphan counts by FK, source row IDs and reason",
+      "injection_config": "quality.Q7",
+      "blocking": "Published orphan or unexplained loss",
+      "acceptance_test": "Missing guest/sailing/product and temporal mapping cases"
+    },
+    {
+      "id": "Q8",
+      "scope": "sailings/itinerary_days/transactions/surveys/intermediate",
+      "detection": "Impossible relationship between distinct date roles; invalid service itinerary or arrival chronology",
+      "treatment": "Quarantine invalid roles; allow legitimate pre-cruise purchase/late refunds and surveys",
+      "evidence": "Role-specific failures, accepted exceptions, row IDs",
+      "injection_config": "quality.Q8",
+      "blocking": "Published impossible roles or cutoff leakage",
+      "acceptance_test": "Pre-cruise booking, port excursion, valid late refund, invalid service date"
+    },
+    {
+      "id": "Q9",
+      "scope": "surveys/venue_ratings/staging",
+      "detection": "Recommendation outside 0–10 or CSAT outside 1–5",
+      "treatment": "Reject invalid score row with evidence; canonical selection only from valid responses",
+      "evidence": "Invalid counts by field and rejected IDs",
+      "injection_config": "quality.Q9",
+      "blocking": "Invalid published score",
+      "acceptance_test": "Boundary valid values, out-of-range values and late duplicate"
+    },
+    {
+      "id": "Q10",
+      "scope": "ships/sailings/venue_operational_events/staging",
+      "detection": "Impossible physical capacity or negative service counts; fulfilled above available/requested",
+      "treatment": "Reject impossible rows; retain valid >100% lower berth occupancy",
+      "evidence": "Capacity, lower berths, occupancy and rejected IDs",
+      "injection_config": "quality.Q10",
+      "blocking": "Impossible published capacity",
+      "acceptance_test": "105% valid if physical capacity permits; above maximum rejected"
+    },
+    {
+      "id": "Q11",
+      "scope": "budget/intermediate→marts",
+      "detection": "Missing/duplicate allocation key, mixed version or exact-cent allocation difference",
+      "treatment": "Fail publication; no unexplained adjustment; retain source and allocation comparison",
+      "evidence": "Every source month/ship/center/version key with expected, actual, difference cents",
+      "injection_config": "quality.Q11",
+      "blocking": "Any missing key or nonzero difference",
+      "acceptance_test": "Residual cent tie-break, zero driver, multiple versions, unmatched key"
+    },
+    {
+      "id": "Q12",
+      "scope": "transactions/intermediate→marts",
+      "detection": "Independent raw lifecycle money totals disagree with recognized/posting totals or invalid lifecycle",
+      "treatment": "Fail publication; explain timing/correction differences using evidence",
+      "evidence": "Expected/actual cents by service/posting date and lifecycle, difference/reason",
+      "injection_config": "quality.Q12",
+      "blocking": "Any unexplained cent or invalid lifecycle",
+      "acceptance_test": "Void/refund/reversal, tax, commission, prepayment, late restatement"
+    },
+    {
+      "id": "Q13",
+      "scope": "guest_loyalty_history/intermediate→marts",
+      "detection": "Overlapping effective intervals, duplicate instant or !=1 current version per guest",
+      "treatment": "Fail publication; no arbitrary match; retain intervals and offending IDs",
+      "evidence": "Overlap/current violations and unmatched/ambiguous temporal joins",
+      "injection_config": "quality.Q13",
+      "blocking": "Any ambiguous temporal join or overlap",
+      "acceptance_test": "Half-open exact boundary accepted; overlap and multiple current rejected"
+    },
+    {
+      "id": "Q14",
+      "scope": "manifest and every source/before load",
+      "detection": "Unknown schema version, missing/extra fields, incompatible type or file/hash/count mismatch",
+      "treatment": "Reject incompatible batch atomically before load or publication",
+      "evidence": "Manifest/schema version, offending file, field/path and reason",
+      "injection_config": "quality.Q14",
+      "blocking": "Any incompatible batch or attempted partial publication",
+      "acceptance_test": "Extra/missing field, retyped column, unsupported version, tampered hash"
+    }
+  ]
+}
