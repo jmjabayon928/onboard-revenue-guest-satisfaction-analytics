@@ -75,14 +75,23 @@ dbt build with the manifest cutoff and any required ingestion run variables.
 No new full-scale synthetic generation or statistical generator run is needed.
 
 ```powershell
-$manifest = Get-Content "$Dataset/manifest.json" -Raw | ConvertFrom-Json
-$dbtVars = @{cutoff = $manifest.cutoff} | ConvertTo-Json -Compress
-uv run dbt build --project-dir warehouse --profiles-dir warehouse --vars $dbtVars
+uv run pytest tests/warehouse -q
+uv run python -m scripts.cli load --environment ci-small --dataset $Dataset
+if ($LASTEXITCODE -ne 0) { throw "Load failed" }
+uv run python -m scripts.cli build --environment ci-small
 if ($LASTEXITCODE -ne 0) { throw "Warehouse build or data test failed" }
+uv run python -m scripts.cli verify --environment ci-small
+if ($LASTEXITCODE -ne 0) { throw "Warehouse verification failed" }
 ```
 
-Use the final ingestion CLI if it supplies additional active-run arguments and
-grants; preserve its release guard. The unit tests are included in dbt build.
+The ingestion CLI supplies the active manifest cutoff and run/build UUIDs,
+retains artifacts and enforces the publication guard. The dbt unit tests are
+included in the build; the orchestrator must account for manifest unit-test
+nodes as well as ordinary model/data-test nodes. Extend the explicit BI
+allowlist only to reviewed safe supporting marts; do not grant raw, staging,
+intermediate or control access. The ingestion lane owns that coordination.
+Use the exact build UUID printed by the CLI to locate artifacts beneath
+`local-verification/warehouse/ci-small/<build UUID>/compiled/aurelia/`.
 Lint compiled PostgreSQL intermediate/mart/test SQL (the repository's existing
 SQLFluff templater is raw; do not lint unresolved Jinja as PostgreSQL).
 The owner must execute SQLFluff on the compiled selected sources and resolve
