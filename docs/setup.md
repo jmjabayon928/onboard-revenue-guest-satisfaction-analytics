@@ -1,9 +1,10 @@
 # Local setup and validation
 
-Prerequisites: Python 3.12, uv, Git and Docker with Compose v2. Use the default
+Prerequisites: Python 3.12, uv 0.7.13, Git and Docker with Compose v2. Use the default
 local Docker context. From a fresh clone, run:
 
 ```sh
+uv lock --check
 uv sync --frozen
 uv run --frozen python -m scripts.cli --help
 uv run --frozen python -m scripts.cli setup --environment ci-small
@@ -21,10 +22,9 @@ explicitly with the CLI. Do not point CI at release data. To remove a disposable
 target, run `uv run --frozen python -m scripts.cli setup --environment ci-small --teardown`.
 This deletes the selected database volume; preserve any needed evidence first.
 
-Direct dependencies are pinned in pyproject.toml. A resolver-generated uv.lock
-and frozen install are required before foundation acceptance. If the lockfile
-is absent, run `uv lock --python 3.12` and review and commit it before using
-the commands above. PostgreSQL image tag: postgres:16.9-bookworm. Record
+Direct dependencies are pinned in pyproject.toml. The committed uv.lock was resolved with uv 0.7.13 on Python 3.12. Update it only
+when intentionally changing dependencies, using `uv lock --python 3.12`.
+Verify the lock and install frozen on every fresh clone. PostgreSQL image tag: postgres:16.9-bookworm. Record
 `docker image inspect postgres:16.9-bookworm` repository digests and
 `SELECT version()` at verification. No dbt packages are selected yet.
 Record the installed Power BI Desktop version from Help > About when available.
