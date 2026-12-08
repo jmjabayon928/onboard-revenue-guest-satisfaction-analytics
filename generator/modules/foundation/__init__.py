@@ -89,6 +89,8 @@ def schedule(config):
                 planned = min(planned, 12)
             completed = debark <= cutoff
             actual = max(1, planned - rounded(planned * rng.uniform(0, 0.025))) if completed else 0
+            if completed and config["scale"] == "fixture":
+                actual = max(1, planned - 2)
             sailings.append({
                 "sailing_id": sailing_id, "ship_id": sid, "itinerary_id": route,
                 "embark_date": embark.isoformat(), "debark_date": debark.isoformat(),
@@ -109,12 +111,12 @@ def schedule(config):
 
 
 def population(config, sailings):
-    guests = []
+    guests = Rows._builder()
     first_booking = {}
     first_embark = {}
     last_debark = {}
     completed_pool = []
-    bookings = []
+    bookings = Rows._builder()
     # Global chronology prevents any repeat guest from overlapping across ships.
     for sailing in sorted(sailings, key=lambda row: (row["embark_at"], row["sailing_id"])):
         sid = sailing["sailing_id"]
@@ -126,7 +128,7 @@ def population(config, sailings):
         # Draw a bounded sample rather than scanning the entire historical population.
         candidates = rng.sample(completed_pool, min(len(completed_pool), repeat_count * 4))
         repeats = []
-        for guest_id in candidates if repeat_count else ():
+        for guest_id in candidates:
             if last_debark[guest_id] <= sailing["embark_at"]:
                 repeats.append(guest_id)
                 if len(repeats) == repeat_count:
@@ -137,7 +139,7 @@ def population(config, sailings):
                 guest_id = repeats[index]
             else:
                 guest_id = f"G{len(guests) + 1:08d}"
-                guests.append({
+                guests._append({
                     "guest_id": guest_id,
                     "age_band": rng.choices(("18-29", "30-44", "45-59", "60+"),
                                             (15, 30, 32, 23))[0],
@@ -147,7 +149,7 @@ def population(config, sailings):
             booking_date = (embark - timedelta(days=rng.randint(7, 240))).isoformat()
             status = ("booked" if sailing["status"] == "scheduled" else "sailed" if index < actual
                       else "cancelled" if index % 2 else "no_show")
-            bookings.append({
+            bookings._append({
                 "guest_id": guest_id, "sailing_id": sid,
                 "cabin_category": rng.choices(("interior", "oceanview", "balcony", "suite"),
                                               (26, 25, 42, 7))[0],
@@ -172,12 +174,12 @@ def population(config, sailings):
     eligible = sorted(first_embark)
     count = requested_count(len(guests), settings["rate"]) if settings["enabled"] else 0
     changes = set(named_rng(config["seed"], "Q5").sample(eligible, min(count, len(eligible))))
-    history = []
+    history = Rows._builder()
     rng = named_rng(config["seed"], "loyalty-base")
     for guest in guests:
         gid = guest["guest_id"]
         tier = rng.choices(range(5), (36, 25, 19, 14, 6))[0]
-        history.append({
+        history._append({
             "loyalty_event_id": f"{gid}-L0", "guest_id": gid, "tier": TIERS[tier],
             "effective_from": utc_at(first_booking[gid], 0, 0),
         })
@@ -185,13 +187,13 @@ def population(config, sailings):
             # Explicit exact-embarkation and in-sailing boundaries, unique instants.
             boundary = first_embark[gid]
             next_tier = tier + 1 if tier < 4 else tier - 1
-            history.append({"loyalty_event_id": f"{gid}-L1", "guest_id": gid,
+            history._append({"loyalty_event_id": f"{gid}-L1", "guest_id": gid,
                             "tier": TIERS[next_tier], "effective_from": boundary})
             later = (datetime.fromisoformat(boundary.replace("Z", "+00:00")) + DAY)
-            history.append({"loyalty_event_id": f"{gid}-L2", "guest_id": gid,
+            history._append({"loyalty_event_id": f"{gid}-L2", "guest_id": gid,
                             "tier": TIERS[tier], "effective_from": later.isoformat(
                                 timespec="seconds").replace("+00:00", "Z")})
-    return Rows(guests), Rows(history), Rows(bookings)
+    return guests._seal(), history._seal(), bookings._seal()
 
 
 def catalog(ships, start):

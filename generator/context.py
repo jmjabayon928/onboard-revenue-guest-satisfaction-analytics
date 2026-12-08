@@ -52,16 +52,29 @@ def guest_preferences(config, guest_id):
 class Rows(Sequence):
     """Compact, immutable, re-iterable rows in stable producer order."""
 
-    def __init__(self, rows):
+    def __init__(self, rows=()):
         self._fields = ()
         self._values = []
         for row in rows:
-            if not self._fields:
-                self._fields = tuple(row)
-            if set(row) != set(self._fields):
-                raise ValueError("Inconsistent row shape")
-            self._values.append(tuple(row[key] for key in self._fields))
+            self._append(row)
+        self._seal()
+
+    @classmethod
+    def _builder(cls):
+        instance = cls()
+        instance._values = []
+        return instance
+
+    def _append(self, row):
+        if not self._fields:
+            self._fields = tuple(row)
+        if set(row) != set(self._fields):
+            raise ValueError("Inconsistent row shape")
+        self._values.append(tuple(row[key] for key in self._fields))
+
+    def _seal(self):
         self._values = tuple(self._values)
+        return self
 
     def __len__(self):
         return len(self._values)
