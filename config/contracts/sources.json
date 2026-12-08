@@ -695,7 +695,7 @@
           "format": null
         }
       },
-      "business_invariants": "Eligibility interval half-open inside sailing; no PCD for cancelled/no-show",
+      "business_invariants": "Eligibility interval half-open inside sailing; no PCD for cancelled/no-show Booking channel is a pre-outcome segment attribute.",
       "raw_identity": [
         "batch_id",
         "source_row_number"
@@ -1154,7 +1154,7 @@
         {
           "field": "original_sale_line_id",
           "target": "transactions.sale_line_id",
-          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+          "semantics": "Resolve exactly one original sale event by sale_line_id, not all lifecycle events."
         }
       ],
       "fields": {
@@ -1418,7 +1418,7 @@
           "format": null
         }
       },
-      "business_invariants": "Original sale links; partial refund limit; tax excluded; service recognition; explicit adjustment reason; retain all raw lifecycle events",
+      "business_invariants": "Original sale links; partial refund limit; tax excluded; service recognition; explicit adjustment reason; retain all raw lifecycle events sale_line_id identifies original completed sale (unique among sale events), not unique across lifecycle rows; refund/void original reference must resolve exactly one sale event.",
       "raw_identity": [
         "batch_id",
         "source_row_number"
@@ -1771,6 +1771,14 @@
           "field": "sailing_id",
           "target": "sailings.sailing_id",
           "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "fields": [
+            "guest_id",
+            "sailing_id"
+          ],
+          "target": "guest_sailings(guest_id,sailing_id)",
+          "semantics": "Validate composite membership after raw capture"
         }
       ],
       "fields": {

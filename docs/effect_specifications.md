@@ -61,3 +61,5 @@ Survey analysis retains response coverage and nonresponse by segment and sailing
 ## Truth boundary
 
 Public controlled targets and tolerances above are design contracts; Phase 2 records truth parameters and preregistered estimands in generator/config/answer_key.yaml. Only the audit harness compares measurements to truth; ordinary notebooks and marts must not read the answer key. Generator reads scenario parameters, not forced realized outputs. Private holdouts are supplied separately by the auditor; never commit or infer them. All E1–E11 generator gates and mandatory analytical rediscovery are later execution gates.
+
+Public acceptance bands apply to standard controlled default settings. For alternate private holdout settings the auditor specifies expected values and tolerance widths independently before generation; no retrospective adjustments and no disclosure to routine analytical code.

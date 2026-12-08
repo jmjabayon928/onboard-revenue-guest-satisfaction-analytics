@@ -74,7 +74,7 @@
     },
     "ships": {
       "type": "array",
-      "description": "Fictional fleet specification; defaults depend on scale",
+      "description": "Fictional fleet specification; one or two for fixture, one for small, two for full; default depends on scale.",
       "x-unit": "ships",
       "minItems": 1,
       "maxItems": 2,

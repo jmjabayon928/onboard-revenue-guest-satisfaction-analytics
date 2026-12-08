@@ -109,7 +109,7 @@
         "hour_key": {
           "type": "string",
           "logical_type": "id",
-          "nullable": false,
+          "nullable": true,
           "unit": null,
           "accepted_values": null,
           "format": null
@@ -221,6 +221,119 @@
           "unit": null,
           "accepted_values": null,
           "format": null
+        },
+        "ship_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sale_line_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "purchase_at": {
+          "type": "string",
+          "logical_type": "timestamp",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "quantity": {
+          "type": "string",
+          "logical_type": "decimal",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "unit_price": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents",
+          "accepted_values": null,
+          "format": null
+        },
+        "booking_value": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": true,
+          "unit": "USD exact cents",
+          "accepted_values": null,
+          "format": null
+        },
+        "commercial_model": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "owned",
+            "commission",
+            "concession",
+            "net_gaming"
+          ],
+          "format": null
+        },
+        "service_status": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "delivered",
+            "cancelled",
+            "unfulfilled"
+          ],
+          "format": null
+        },
+        "cabin_category_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "party_type_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "booking_channel_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "positive_completed_purchase": {
+          "type": "boolean",
+          "logical_type": "boolean",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "embark_loyalty_tier_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
         }
       },
       "relationships": [
@@ -283,9 +396,34 @@
           "field": "channel_key",
           "dimension": "channel",
           "cardinality": "many-to-one"
+        },
+        {
+          "field": "ship_key",
+          "dimension": "ship",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "cabin_category_key",
+          "dimension": "cabin_category",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "party_type_key",
+          "dimension": "party_type",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "booking_channel_key",
+          "dimension": "channel",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "embark_loyalty_tier_key",
+          "dimension": "loyalty_tier",
+          "cardinality": "many-to-one"
         }
       ],
-      "invariants": "One recognized valid financial line event, no void rows; service-date restatement through cutoff, posting view separately; exact raw reconciliation",
+      "invariants": "One recognized valid financial line event, no void rows; service-date restatement through cutoff, posting view separately; exact raw reconciliation Preserve purchase quantities and date for E2/E3, sale_line_id plus original reference, service outcome, commercial model and positive completed purchase flag. Hour is ship-local purchase hour for onboard events, NULL for pre-cruise/unknown hour; label hour analysis accordingly. Refund service attribution uses original sale attributes and date. Revenue components are exact cents; source lifecycle records for undelivered/prepaid events remain intermediate, not recognized revenue.",
       "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
     },
     "fct_sailing_day": {
@@ -465,6 +603,14 @@
           "unit": null,
           "accepted_values": null,
           "format": null
+        },
+        "embark_loyalty_tier_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
         }
       },
       "relationships": [
@@ -506,6 +652,11 @@
         {
           "field": "channel_key",
           "dimension": "channel",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "embark_loyalty_tier_key",
+          "dimension": "loyalty_tier",
           "cardinality": "many-to-one"
         }
       ],
@@ -608,6 +759,14 @@
           "unit": null,
           "accepted_values": null,
           "format": null
+        },
+        "embark_loyalty_tier_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
         }
       },
       "relationships": [
@@ -644,6 +803,11 @@
         {
           "field": "channel_key",
           "dimension": "channel",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "embark_loyalty_tier_key",
+          "dimension": "loyalty_tier",
           "cardinality": "many-to-one"
         }
       ],
@@ -729,6 +893,30 @@
           "unit": "count unless named otherwise",
           "accepted_values": null,
           "format": null
+        },
+        "embark_loyalty_tier_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "any_issue": {
+          "type": "boolean",
+          "logical_type": "boolean",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "issue_count": {
+          "type": "integer",
+          "logical_type": "integer",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
         }
       },
       "relationships": [
@@ -756,9 +944,14 @@
           "field": "embark_guest_version_key",
           "dimension": "guest_version",
           "cardinality": "many-to-one"
+        },
+        {
+          "field": "embark_loyalty_tier_key",
+          "dimension": "loyalty_tier",
+          "cardinality": "many-to-one"
         }
       ],
-      "invariants": "Earliest valid response received by cutoff, tie by response_id; unique guest/sailing; 0–10 and 1–5",
+      "invariants": "Earliest valid response received by cutoff, tie by response_id; unique guest/sailing; 0–10 and 1–5 Issue flags/counts derived from canonical venue ratings before aggregation; one response remains one row.",
       "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
     },
     "fct_venue_rating": {
@@ -1103,6 +1296,30 @@
           "unit": "UTC ISO 8601",
           "accepted_values": null,
           "format": "date-time"
+        },
+        "assignment_method": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "randomized",
+            "matched",
+            "did"
+          ],
+          "format": null
+        },
+        "assignment_unit": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "guest",
+            "sailing",
+            "venue_time"
+          ],
+          "format": null
         }
       },
       "relationships": [
@@ -1302,227 +1519,844 @@
       "primary_key": [
         "date_key"
       ],
-      "fields": [
-        "date_key",
-        "operational_date",
-        "calendar_month",
-        "calendar_year"
-      ],
-      "cardinality": "one row per surrogate key"
+      "fields": {
+        "date_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "operational_date": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "calendar_month": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "calendar_year": {
+          "type": "integer",
+          "logical_type": "integer",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [],
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "hour": {
       "grain": "hour",
       "primary_key": [
         "hour_key"
       ],
-      "fields": [
-        "hour_key",
-        "local_hour"
-      ],
-      "cardinality": "one row per surrogate key"
+      "fields": {
+        "hour_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "local_hour": {
+          "type": "integer",
+          "logical_type": "integer",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [],
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "ship": {
       "grain": "ship",
       "primary_key": [
         "ship_key"
       ],
-      "fields": [
-        "ship_key",
-        "ship_id",
-        "lower_berths",
-        "max_capacity"
-      ],
-      "cardinality": "one row per surrogate key"
+      "fields": {
+        "ship_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "lower_berths": {
+          "type": "integer",
+          "logical_type": "integer",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "max_capacity": {
+          "type": "integer",
+          "logical_type": "integer",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [],
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "sailing": {
       "grain": "sailing",
       "primary_key": [
         "sailing_key"
       ],
-      "fields": [
-        "sailing_key",
-        "sailing_id",
-        "ship_key",
-        "itinerary_key",
-        "embark_date_key",
-        "debark_date_key"
+      "fields": {
+        "sailing_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "itinerary_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "embark_date_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "debark_date_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [
+        {
+          "field": "ship_key",
+          "dimension": "ship",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "itinerary_key",
+          "dimension": "itinerary",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "embark_date_key",
+          "dimension": "date",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "debark_date_key",
+          "dimension": "date",
+          "cardinality": "many-to-one"
+        }
       ],
-      "cardinality": "one row per surrogate key"
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "itinerary": {
       "grain": "itinerary",
       "primary_key": [
         "itinerary_key"
       ],
-      "fields": [
-        "itinerary_key",
-        "itinerary_id",
-        "region",
-        "nights"
-      ],
-      "cardinality": "one row per surrogate key"
+      "fields": {
+        "itinerary_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "itinerary_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "region": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "nights": {
+          "type": "integer",
+          "logical_type": "integer",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [],
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "itinerary_day": {
       "grain": "itinerary_day",
       "primary_key": [
         "itinerary_day_key"
       ],
-      "fields": [
-        "itinerary_day_key",
-        "sailing_key",
-        "date_key",
-        "day_type",
-        "day_number"
+      "fields": {
+        "itinerary_day_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "date_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "day_type": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "day_number": {
+          "type": "integer",
+          "logical_type": "integer",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [
+        {
+          "field": "sailing_key",
+          "dimension": "sailing",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "date_key",
+          "dimension": "date",
+          "cardinality": "many-to-one"
+        }
       ],
-      "cardinality": "one row per surrogate key"
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "guest": {
       "grain": "guest",
       "primary_key": [
         "guest_key"
       ],
-      "fields": [
-        "guest_key",
-        "guest_id",
-        "age_band",
-        "country_code"
-      ],
-      "cardinality": "one row per surrogate key"
+      "fields": {
+        "guest_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "guest_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "age_band": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "country_code": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [],
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "guest_version": {
       "grain": "Guest × effective version",
       "primary_key": [
         "guest_version_key"
       ],
-      "fields": [
-        "guest_version_key",
-        "guest_key",
-        "loyalty_tier",
-        "effective_from",
-        "effective_to",
-        "is_current"
+      "fields": {
+        "guest_version_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "guest_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "loyalty_tier": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "effective_from": {
+          "type": "string",
+          "logical_type": "timestamp",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "effective_to": {
+          "type": "string",
+          "logical_type": "timestamp",
+          "nullable": true,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "is_current": {
+          "type": "boolean",
+          "logical_type": "boolean",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "loyalty_tier_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [
+        {
+          "field": "guest_key",
+          "dimension": "guest",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "loyalty_tier_key",
+          "dimension": "loyalty_tier",
+          "cardinality": "many-to-one"
+        }
       ],
-      "cardinality": "one row per surrogate key"
+      "version": "1.0",
+      "invariants": "Half-open UTC intervals [effective_from,effective_to), NULL end only current row; exactly one current row per guest, no overlaps; as-of transaction event and embarkation instant separately; default segmentation embarkation tier."
     },
     "venue": {
       "grain": "Stable identity × effective version",
       "primary_key": [
         "venue_key"
       ],
-      "fields": [
-        "venue_key",
-        "venue_id",
-        "ship_key",
-        "revenue_center_key",
-        "effective_from",
-        "effective_to"
+      "fields": {
+        "venue_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "venue_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "revenue_center_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "effective_from": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "effective_to": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": true,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [
+        {
+          "field": "ship_key",
+          "dimension": "ship",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "revenue_center_key",
+          "dimension": "revenue_center",
+          "cardinality": "many-to-one"
+        }
       ],
-      "cardinality": "one row per surrogate key"
+      "version": "1.0",
+      "invariants": "Unique nonoverlapping effective versions per stable source identity."
     },
     "revenue_center": {
       "grain": "revenue_center",
       "primary_key": [
         "revenue_center_key"
       ],
-      "fields": [
-        "revenue_center_key",
-        "revenue_center"
-      ],
-      "cardinality": "one row per surrogate key"
+      "fields": {
+        "revenue_center_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "revenue_center": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [],
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "product": {
       "grain": "Stable identity × effective version",
       "primary_key": [
         "product_key"
       ],
-      "fields": [
-        "product_key",
-        "product_id",
-        "revenue_center_key",
-        "effective_from",
-        "effective_to"
+      "fields": {
+        "product_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "product_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "revenue_center_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "effective_from": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "effective_to": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": true,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [
+        {
+          "field": "revenue_center_key",
+          "dimension": "revenue_center",
+          "cardinality": "many-to-one"
+        }
       ],
-      "cardinality": "one row per surrogate key"
+      "version": "1.0",
+      "invariants": "Unique nonoverlapping effective versions per stable source identity."
     },
     "campaign": {
       "grain": "campaign",
       "primary_key": [
         "campaign_key"
       ],
-      "fields": [
-        "campaign_key",
-        "campaign_id"
-      ],
-      "cardinality": "one row per surrogate key"
+      "fields": {
+        "campaign_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "campaign_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [],
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "promotion": {
       "grain": "promotion",
       "primary_key": [
         "promotion_key"
       ],
-      "fields": [
-        "promotion_key",
-        "promotion_id",
-        "campaign_key"
+      "fields": {
+        "promotion_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "promotion_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "campaign_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [
+        {
+          "field": "campaign_key",
+          "dimension": "campaign",
+          "cardinality": "many-to-one"
+        }
       ],
-      "cardinality": "one row per surrogate key"
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "channel": {
       "grain": "channel",
       "primary_key": [
         "channel_key"
       ],
-      "fields": [
-        "channel_key",
-        "channel"
-      ],
-      "cardinality": "one row per surrogate key"
+      "fields": {
+        "channel_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "channel": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [],
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "cabin_category": {
       "grain": "cabin_category",
       "primary_key": [
         "cabin_category_key"
       ],
-      "fields": [
-        "cabin_category_key",
-        "cabin_category"
-      ],
-      "cardinality": "one row per surrogate key"
+      "fields": {
+        "cabin_category_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "cabin_category": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [],
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "party_type": {
       "grain": "party_type",
       "primary_key": [
         "party_type_key"
       ],
-      "fields": [
-        "party_type_key",
-        "party_type"
-      ],
-      "cardinality": "one row per surrogate key"
+      "fields": {
+        "party_type_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "party_type": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [],
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "budget_version": {
       "grain": "budget_version",
       "primary_key": [
         "budget_version_key"
       ],
-      "fields": [
-        "budget_version_key",
-        "budget_version",
-        "version_type",
-        "issue_date"
-      ],
-      "cardinality": "one row per surrogate key"
+      "fields": {
+        "budget_version_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "budget_version": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "version_type": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "issue_date": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [],
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
     },
     "issue_type": {
       "grain": "issue_type",
       "primary_key": [
         "issue_type_key"
       ],
-      "fields": [
-        "issue_type_key",
-        "issue_category"
+      "fields": {
+        "issue_type_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "issue_category": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [],
+      "version": "1.0",
+      "invariants": "Unique stable surrogate key; natural identity preserved."
+    },
+    "loyalty_tier": {
+      "version": "1.0",
+      "grain": "One row per loyalty tier",
+      "primary_key": [
+        "loyalty_tier_key"
       ],
-      "cardinality": "one row per surrogate key"
+      "fields": {
+        "loyalty_tier_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "loyalty_tier": {
+          "type": "string",
+          "logical_type": "category",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "none",
+            "bronze",
+            "silver",
+            "gold",
+            "platinum"
+          ],
+          "format": null
+        }
+      },
+      "cardinality": "one row per surrogate key",
+      "relationships": [],
+      "invariants": "Stable tier dimension, never substitute current tier for historical snapshot."
     }
   },
   "supporting_views": {
@@ -1539,12 +2373,78 @@
       "grain": [
         "date_key",
         "sailing_key",
-        "loyalty_tier",
+        "embark_loyalty_tier_key",
         "cabin_category_key",
         "party_type_key",
         "channel_key"
       ],
-      "invariants": "Integer sum of eligible PCD; retain ship key for RLS; zero-spenders included; exact detailed slice reconciliation; no guest drilldown."
+      "invariants": "Integer sum of eligible PCD; retain ship key for RLS; zero-spenders included; exact detailed slice reconciliation; no guest drilldown.",
+      "fields": {
+        "date_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "embark_loyalty_tier_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "cabin_category_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "party_type_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "channel_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "pcd": {
+          "type": "integer",
+          "logical_type": "integer",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      }
     },
     "int_venue_operations": {
       "grain": [

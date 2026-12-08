@@ -9,7 +9,9 @@
     "config_sha256",
     "generated_at",
     "cutoff",
-    "files"
+    "files",
+    "scale",
+    "variant"
   ],
   "properties": {
     "schema_version": {
@@ -51,7 +53,8 @@
           "sha256",
           "row_count",
           "schema_version",
-          "batch_id"
+          "batch_id",
+          "format"
         ],
         "properties": {
           "entity": {
@@ -98,9 +101,29 @@
           "batch_id": {
             "type": "string",
             "minLength": 1
+          },
+          "format": {
+            "enum": [
+              "csv",
+              "parquet"
+            ]
           }
         }
       }
+    },
+    "scale": {
+      "enum": [
+        "fixture",
+        "small",
+        "full"
+      ]
+    },
+    "variant": {
+      "enum": [
+        "standard",
+        "null_effect",
+        "unprofitable_promotion"
+      ]
     }
   }
 }

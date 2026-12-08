@@ -240,5 +240,6 @@
     "expected_total_cents": 172500,
     "uplift_fraction": 0.15,
     "rounding": "Expected aggregate theoretical value before per-receipt rounding; exact cents per sale, realized uplift subject to preregistered tolerance."
-  }
+  },
+  "holdout_policy": "Public numeric bands apply to standard controlled defaults. For materially different parameters the independent audit harness preregisters parameter-relative estimands and defensible tolerance widths before generation; routine analytics uses no truth file. No post-hoc tolerance changes."
 }

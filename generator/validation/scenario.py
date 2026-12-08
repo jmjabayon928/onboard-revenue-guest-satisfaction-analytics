@@ -68,6 +68,10 @@ def validate_scenario(config):
     result.setdefault("ships", deepcopy(_FLEET if scale == "full" else _FLEET[:1]))
     result.setdefault("scenario", "fixture" if scale == "fixture" else "controlled")
     result.setdefault("itineraries", {}).setdefault("alaska", scale == "full")
+    if result.get("variant") == "unprofitable_promotion":
+        result.setdefault("effects", {}).setdefault("E4", {}).setdefault(
+            "execution_cost_cents", 100000
+        )
     _defaults(result, schema)
     errors = list(validator.iter_errors(result))
     if errors:
@@ -82,7 +86,7 @@ def validate_scenario(config):
     if variant != "standard" and result["scenario"] != "controlled":
         raise ScenarioValidationError("Variants require controlled scenario")
     ships = result["ships"]
-    if len(ships) != (2 if scale == "full" else 1):
+    if scale != "fixture" and len(ships) != (2 if scale == "full" else 1):
         raise ScenarioValidationError("Fleet size must match scale")
     if len({s["id"] for s in ships}) != len(ships):
         raise ScenarioValidationError("Duplicate ship identifier")
