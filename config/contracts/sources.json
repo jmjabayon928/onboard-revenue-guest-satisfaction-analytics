@@ -1,0 +1,2668 @@
+{
+  "contract_version": "1.0",
+  "grain_semantics": "Keys express intended business identity; raw ingestion uses batch and row ordinal to preserve repeated or invalid business keys.",
+  "compatibility": "Exact version and header/types required in v1. Adding, removing, renaming or retyping fields requires a newly reviewed contract; no implicit migration. Business-invalid values (including Q defects) are retained for quality processing; invalid structural batch fails atomically with evidence.",
+  "entities": {
+    "ships": {
+      "grain": "ship_id",
+      "primary_key": [
+        "ship_id"
+      ],
+      "foreign_keys": [],
+      "fields": {
+        "ship_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "name": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "lower_berths": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "max_capacity": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "lower_berths>0; max_capacity>=lower_berths",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "itineraries": {
+      "grain": "itinerary_id",
+      "primary_key": [
+        "itinerary_id"
+      ],
+      "foreign_keys": [],
+      "fields": {
+        "itinerary_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "region": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "nights": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Caribbean=7; Bahamas=4; Alaska=7",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "sailings": {
+      "grain": "sailing_id",
+      "primary_key": [
+        "sailing_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "ship_id",
+          "target": "ships.ship_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "itinerary_id",
+          "target": "itineraries.itinerary_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "sailing_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "itinerary_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "embark_date": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "debark_date": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "planned_guest_count": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "actual_guest_count": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "status": {
+          "type": "string",
+          "logical_type": "enum(scheduled,completed,cancelled)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "scheduled",
+            "completed",
+            "cancelled"
+          ],
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "No overlapping sailings per ship; embark before debark; occupancy physical limit; Alaska Horizon May–September",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "itinerary_days": {
+      "grain": "sailing_id × operational_date",
+      "primary_key": [
+        "sailing_id",
+        "operational_date"
+      ],
+      "foreign_keys": [
+        {
+          "field": "sailing_id",
+          "target": "sailings.sailing_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "sailing_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "operational_date": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "day_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "day_type": {
+          "type": "string",
+          "logical_type": "enum(embark,sea,port,debark)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "embark",
+            "sea",
+            "port",
+            "debark"
+          ],
+          "format": null
+        },
+        "port": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "local_utc_offset_minutes": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "eligible_cruise_day": {
+          "type": "boolean",
+          "logical_type": "bool",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Exactly one day row including debark; port required on port days; debark not eligible",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "guests": {
+      "grain": "guest_id",
+      "primary_key": [
+        "guest_id"
+      ],
+      "foreign_keys": [],
+      "fields": {
+        "guest_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "age_band": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "country_code": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Stable synthetic identity; no names or personal identifiers",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "guest_loyalty_history": {
+      "grain": "loyalty_event_id",
+      "primary_key": [
+        "loyalty_event_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "guest_id",
+          "target": "guests.guest_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "loyalty_event_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "guest_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "tier": {
+          "type": "string",
+          "logical_type": "enum(none,bronze,silver,gold,platinum)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "none",
+            "bronze",
+            "silver",
+            "gold",
+            "platinum"
+          ],
+          "format": null
+        },
+        "effective_from": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "All tier changes retained; unique effective instant per guest; no ambiguous overlaps",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "guest_sailings": {
+      "grain": "guest_id × sailing_id",
+      "primary_key": [
+        "guest_id",
+        "sailing_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "guest_id",
+          "target": "guests.guest_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "sailing_id",
+          "target": "sailings.sailing_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "guest_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "cabin_category": {
+          "type": "string",
+          "logical_type": "enum(interior,oceanview,balcony,suite)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "interior",
+            "oceanview",
+            "balcony",
+            "suite"
+          ],
+          "format": null
+        },
+        "party_type": {
+          "type": "string",
+          "logical_type": "enum(solo,couple,family,group)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "solo",
+            "couple",
+            "family",
+            "group"
+          ],
+          "format": null
+        },
+        "booking_channel": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "booking_date": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "eligible_from": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": true,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "eligible_to_exclusive": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": true,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "booking_status": {
+          "type": "string",
+          "logical_type": "enum(booked,sailed,cancelled,no_show)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "booked",
+            "sailed",
+            "cancelled",
+            "no_show"
+          ],
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Eligibility interval half-open inside sailing; no PCD for cancelled/no-show",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "venues": {
+      "grain": "venue_id × effective_from",
+      "primary_key": [
+        "venue_id",
+        "effective_from"
+      ],
+      "foreign_keys": [
+        {
+          "field": "ship_id",
+          "target": "ships.ship_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "venue_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "name": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "revenue_center": {
+          "type": "string",
+          "logical_type": "rc",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "Bars",
+            "Specialty Dining",
+            "Spa",
+            "Retail",
+            "Shore Excursions",
+            "Casino",
+            "Photo",
+            "Internet",
+            "Beverage Packages"
+          ],
+          "format": null
+        },
+        "effective_from": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "effective_to_exclusive": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": true,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Venue ID stable; nonoverlapping mapping validity",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "products": {
+      "grain": "product_id × effective_from",
+      "primary_key": [
+        "product_id",
+        "effective_from"
+      ],
+      "foreign_keys": [
+        {
+          "field": "venue_id",
+          "target": "venues.venue_id@service_date",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "product_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "name": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "revenue_center": {
+          "type": "string",
+          "logical_type": "rc",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "Bars",
+            "Specialty Dining",
+            "Spa",
+            "Retail",
+            "Shore Excursions",
+            "Casino",
+            "Photo",
+            "Internet",
+            "Beverage Packages"
+          ],
+          "format": null
+        },
+        "venue_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "unit_price": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "unit_cost": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "commercial_model": {
+          "type": "string",
+          "logical_type": "enum(owned,commission,concession,net_gaming)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "owned",
+            "commission",
+            "concession",
+            "net_gaming"
+          ],
+          "format": null
+        },
+        "recognition_rate": {
+          "type": "string",
+          "logical_type": "decimal",
+          "nullable": false,
+          "unit": "decimal, field-specific",
+          "accepted_values": null,
+          "format": null
+        },
+        "effective_from": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "effective_to_exclusive": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": true,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Valid mapping at service date; rates 0–1; net gaming not wager turnover",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "venue_operational_events": {
+      "grain": "operation_event_id",
+      "primary_key": [
+        "operation_event_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "venue_id",
+          "target": "venues.venue_id@operational_date",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "sailing_id",
+          "target": "sailings.sailing_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "operation_event_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "venue_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "operational_date": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "start_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "end_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "available_capacity": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "planned_capacity": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "wait_minutes": {
+          "type": "string",
+          "logical_type": "decimal",
+          "nullable": false,
+          "unit": "decimal, field-specific",
+          "accepted_values": null,
+          "format": null
+        },
+        "disruption_code": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "reservations_requested": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "reservations_fulfilled": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "lost_reservations": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "No negative capacity; fulfilled <= available and requested; independent operational mechanism",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "transactions": {
+      "grain": "event_id",
+      "primary_key": [
+        "event_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "guest_id",
+          "target": "guests.guest_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "sailing_id",
+          "target": "sailings.sailing_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "product_id",
+          "target": "products.product_id@service_date",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "venue_id",
+          "target": "venues.venue_id@service_date",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "original_sale_line_id",
+          "target": "transactions.sale_line_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "event_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "receipt_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sale_line_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "original_sale_line_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "guest_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "product_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "venue_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "purchase_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "event_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "service_date": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "posting_date": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "quantity": {
+          "type": "string",
+          "logical_type": "decimal",
+          "nullable": false,
+          "unit": "decimal, field-specific",
+          "accepted_values": null,
+          "format": null
+        },
+        "unit_price": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "discount_amount": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "tax_amount": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "unit_cost": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "other_variable_cost": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "booking_value": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": true,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "currency": {
+          "type": "string",
+          "logical_type": "currency",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "USD"
+          ],
+          "format": null
+        },
+        "channel": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "status": {
+          "type": "string",
+          "logical_type": "enum(pending,completed,cancelled)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "pending",
+            "completed",
+            "cancelled"
+          ],
+          "format": null
+        },
+        "event_type": {
+          "type": "string",
+          "logical_type": "enum(sale,void,refund,adjustment)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "sale",
+            "void",
+            "refund",
+            "adjustment"
+          ],
+          "format": null
+        },
+        "service_status": {
+          "type": "string",
+          "logical_type": "enum(prepaid,delivered,cancelled,unfulfilled)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "prepaid",
+            "delivered",
+            "cancelled",
+            "unfulfilled"
+          ],
+          "format": null
+        },
+        "money_unit": {
+          "type": "string",
+          "logical_type": "enum(dollars,cents)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "dollars",
+            "cents"
+          ],
+          "format": null
+        },
+        "reason_code": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Original sale links; partial refund limit; tax excluded; service recognition; explicit adjustment reason; retain all raw lifecycle events",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "campaigns": {
+      "grain": "campaign_id",
+      "primary_key": [
+        "campaign_id"
+      ],
+      "foreign_keys": [],
+      "fields": {
+        "campaign_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "objective": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "channel": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Stable campaign ID",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "promotions": {
+      "grain": "promotion_id",
+      "primary_key": [
+        "promotion_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "campaign_id",
+          "target": "campaigns.campaign_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "promotion_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "campaign_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "offer_name": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "discount_rate": {
+          "type": "string",
+          "logical_type": "decimal",
+          "nullable": false,
+          "unit": "decimal, field-specific",
+          "accepted_values": null,
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Discount 0–1; offer distinct from execution",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "promotion_instances": {
+      "grain": "instance_id",
+      "primary_key": [
+        "instance_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "promotion_id",
+          "target": "promotions.promotion_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "ship_id",
+          "target": "ships.ship_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "sailing_id",
+          "target": "sailings.sailing_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "venue_id",
+          "target": "venues.venue_id@window_start_at",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "instance_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "promotion_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "venue_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "assignment_unit": {
+          "type": "string",
+          "logical_type": "enum(guest,sailing,venue_time)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "guest",
+            "sailing",
+            "venue_time"
+          ],
+          "format": null
+        },
+        "eligibility_cutoff_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "window_start_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "window_end_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "evaluation_start_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "evaluation_end_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "outcome_definition": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Eligibility before assignment/exposure; disjoint components in evaluation scope; ship and sailing consistent",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "promotion_eligibility": {
+      "grain": "instance_id × guest_id × sailing_id",
+      "primary_key": [
+        "instance_id",
+        "guest_id",
+        "sailing_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "instance_id",
+          "target": "promotion_instances.instance_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "guest_id",
+          "target": "guests.guest_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "sailing_id",
+          "target": "sailings.sailing_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "instance_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "guest_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "assignment_unit_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "eligibility_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Pre-exposure eligible base; FK (guest_id,sailing_id) to guest_sailings",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "experiment_assignments": {
+      "grain": "instance_id × assignment_unit_id",
+      "primary_key": [
+        "instance_id",
+        "assignment_unit_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "instance_id",
+          "target": "promotion_instances.instance_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "instance_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "assignment_unit_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "assigned_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "arm": {
+          "type": "string",
+          "logical_type": "enum(treatment,control)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "treatment",
+            "control"
+          ],
+          "format": null
+        },
+        "method": {
+          "type": "string",
+          "logical_type": "enum(randomized,matched,did)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "randomized",
+            "matched",
+            "did"
+          ],
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "One assignment per independent unit before exposure; eligibility units match",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "campaign_exposures": {
+      "grain": "exposure_event_id",
+      "primary_key": [
+        "exposure_event_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "instance_id",
+          "target": "promotion_instances.instance_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "guest_id",
+          "target": "guests.guest_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "sailing_id",
+          "target": "sailings.sailing_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "exposure_event_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "instance_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "guest_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "event_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "event_type": {
+          "type": "string",
+          "logical_type": "enum(exposure,engagement)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "exposure",
+            "engagement"
+          ],
+          "format": null
+        },
+        "channel": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Eligibility and time validation; aggregate distinct guest-instances",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "promotion_redemptions": {
+      "grain": "redemption_id",
+      "primary_key": [
+        "redemption_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "instance_id",
+          "target": "promotion_instances.instance_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "guest_id",
+          "target": "guests.guest_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "sailing_id",
+          "target": "sailings.sailing_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "sale_line_id",
+          "target": "transactions.sale_line_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "redemption_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "instance_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "guest_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sale_line_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "redeemed_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Validated completed sale; deduplicate guest-instance flags",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "campaign_costs": {
+      "grain": "cost_id",
+      "primary_key": [
+        "cost_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "campaign_id",
+          "target": "campaigns.campaign_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "instance_id",
+          "target": "promotion_instances.instance_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "cost_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "campaign_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "instance_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "cost_amount": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "currency": {
+          "type": "string",
+          "logical_type": "currency",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "USD"
+          ],
+          "format": null
+        },
+        "posting_date": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "allocation_rule": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Allocate once; no double count between contribution margin and evaluation",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "surveys": {
+      "grain": "response_id",
+      "primary_key": [
+        "response_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "guest_id",
+          "target": "guests.guest_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "sailing_id",
+          "target": "sailings.sailing_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "response_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "guest_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "recommendation_score": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "overall_csat": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "received_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "Recommendation 0–10; CSAT 1–5; canonical earliest valid received response then response_id; cutoff",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "venue_ratings": {
+      "grain": "response_id × venue_id",
+      "primary_key": [
+        "response_id",
+        "venue_id"
+      ],
+      "foreign_keys": [
+        {
+          "field": "response_id",
+          "target": "surveys.response_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        },
+        {
+          "field": "venue_id",
+          "target": "venues.venue_id@service_period",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "response_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "venue_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "csat": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "issue_category": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "issue_severity": {
+          "type": "string",
+          "logical_type": "enum(none,low,medium,high)",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": [
+            "none",
+            "low",
+            "medium",
+            "high"
+          ],
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "CSAT 1–5; multiple venue issues across response; only canonical response in mart",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    },
+    "budget": {
+      "grain": "month × ship_id × revenue_center × budget_version",
+      "primary_key": [
+        "month",
+        "ship_id",
+        "revenue_center",
+        "budget_version"
+      ],
+      "foreign_keys": [
+        {
+          "field": "ship_id",
+          "target": "ships.ship_id",
+          "semantics": "Validate after raw capture; temporal target must be unique where applicable"
+        }
+      ],
+      "fields": {
+        "month": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "ship_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "revenue_center": {
+          "type": "string",
+          "logical_type": "rc",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "Bars",
+            "Specialty Dining",
+            "Spa",
+            "Retail",
+            "Shore Excursions",
+            "Casino",
+            "Photo",
+            "Internet",
+            "Beverage Packages"
+          ],
+          "format": null
+        },
+        "budget_version": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "version_type": {
+          "type": "string",
+          "logical_type": "enum(approved,revised_forecast)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "approved",
+            "revised_forecast"
+          ],
+          "format": null
+        },
+        "issue_date": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "approved_amount": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "currency": {
+          "type": "string",
+          "logical_type": "currency",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "USD"
+          ],
+          "format": null
+        },
+        "allocation_driver": {
+          "type": "string",
+          "logical_type": "enum(planned_pcd)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "planned_pcd"
+          ],
+          "format": null
+        },
+        "source_system": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "batch_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_row_number": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "schema_version": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "business_invariants": "First day of calendar month; immutable source version; independent planned PCD driver; nonnegative amount",
+      "raw_identity": [
+        "batch_id",
+        "source_row_number"
+      ],
+      "version": "1.0"
+    }
+  }
+}

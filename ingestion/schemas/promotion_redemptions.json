@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "promotion_redemptions",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "redemption_id": {
+      "type": "string"
+    },
+    "instance_id": {
+      "type": "string"
+    },
+    "guest_id": {
+      "type": "string"
+    },
+    "sailing_id": {
+      "type": "string"
+    },
+    "sale_line_id": {
+      "type": "string"
+    },
+    "redeemed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "redemption_id",
+    "instance_id",
+    "guest_id",
+    "sailing_id",
+    "sale_line_id",
+    "redeemed_at",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}

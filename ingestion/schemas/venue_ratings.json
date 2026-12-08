@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "venue_ratings",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "response_id": {
+      "type": "string"
+    },
+    "venue_id": {
+      "type": "string"
+    },
+    "csat": {
+      "type": "integer"
+    },
+    "issue_category": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "issue_severity": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "response_id",
+    "venue_id",
+    "csat",
+    "issue_category",
+    "issue_severity",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}

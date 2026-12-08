@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "guest_sailings",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "guest_id": {
+      "type": "string"
+    },
+    "sailing_id": {
+      "type": "string"
+    },
+    "cabin_category": {
+      "type": "string"
+    },
+    "party_type": {
+      "type": "string"
+    },
+    "booking_channel": {
+      "type": "string"
+    },
+    "booking_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "eligible_from": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "eligible_to_exclusive": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "booking_status": {
+      "type": "string"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "guest_id",
+    "sailing_id",
+    "cabin_category",
+    "party_type",
+    "booking_channel",
+    "booking_date",
+    "eligible_from",
+    "eligible_to_exclusive",
+    "booking_status",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ships",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "ship_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "lower_berths": {
+      "type": "integer"
+    },
+    "max_capacity": {
+      "type": "integer"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "ship_id",
+    "name",
+    "lower_berths",
+    "max_capacity",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}

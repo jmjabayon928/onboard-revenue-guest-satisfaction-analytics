@@ -1,0 +1,1585 @@
+{
+  "version": "1.0",
+  "purpose": "Published mart contracts; implementation and certification pending.",
+  "facts": {
+    "fct_transaction_line": {
+      "version": "1.0",
+      "purpose": "transaction line",
+      "grain": "event_id",
+      "primary_key": [
+        "event_id"
+      ],
+      "fields": {
+        "event_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "receipt_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "original_sale_line_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "guest_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "product_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "venue_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "revenue_center_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "purchase_date_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "service_date_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "posting_date_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "event_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "hour_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "transaction_guest_version_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "embark_guest_version_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "channel_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "event_type": {
+          "type": "string",
+          "logical_type": "enum(sale,refund,adjustment)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "sale",
+            "refund",
+            "adjustment"
+          ],
+          "format": null
+        },
+        "gross_sales": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "discount_amount": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "refund_amount": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "net_adjustment": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "net_revenue": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "tax_collected": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "recognized_cogs": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "other_variable_cost": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "completed_sale_receipt": {
+          "type": "boolean",
+          "logical_type": "bool",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "relationships": [
+        {
+          "field": "guest_key",
+          "dimension": "guest",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "sailing_key",
+          "dimension": "sailing",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "product_key",
+          "dimension": "product",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "venue_key",
+          "dimension": "venue",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "revenue_center_key",
+          "dimension": "revenue_center",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "purchase_date_key",
+          "dimension": "date",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "service_date_key",
+          "dimension": "date",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "posting_date_key",
+          "dimension": "date",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "hour_key",
+          "dimension": "hour",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "transaction_guest_version_key",
+          "dimension": "guest_version",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "embark_guest_version_key",
+          "dimension": "guest_version",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "channel_key",
+          "dimension": "channel",
+          "cardinality": "many-to-one"
+        }
+      ],
+      "invariants": "One recognized valid financial line event, no void rows; service-date restatement through cutoff, posting view separately; exact raw reconciliation",
+      "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
+    },
+    "fct_sailing_day": {
+      "version": "1.0",
+      "purpose": "sailing day",
+      "grain": "sailing_key × date_key",
+      "primary_key": [
+        "sailing_key",
+        "date_key"
+      ],
+      "fields": {
+        "sailing_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "date_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "itinerary_day_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "pcd": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "apcd": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "day_type": {
+          "type": "string",
+          "logical_type": "enum(embark,sea,port,debark)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "embark",
+            "sea",
+            "port",
+            "debark"
+          ],
+          "format": null
+        }
+      },
+      "relationships": [
+        {
+          "field": "sailing_key",
+          "dimension": "sailing",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "ship_key",
+          "dimension": "ship",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "date_key",
+          "dimension": "date",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "itinerary_day_key",
+          "dimension": "itinerary_day",
+          "cardinality": "many-to-one"
+        }
+      ],
+      "invariants": "Every itinerary day including debark with zero PCD/APCD; counts independent of transactions",
+      "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
+    },
+    "fct_guest_cruise_day": {
+      "version": "1.0",
+      "purpose": "guest cruise day",
+      "grain": "guest_key × sailing_key × date_key",
+      "primary_key": [
+        "guest_key",
+        "sailing_key",
+        "date_key"
+      ],
+      "fields": {
+        "guest_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "date_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "embark_guest_version_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "cabin_category_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "party_type_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "channel_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "eligible_pcd": {
+          "type": "boolean",
+          "logical_type": "bool",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "relationships": [
+        {
+          "field": "guest_key",
+          "dimension": "guest",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "sailing_key",
+          "dimension": "sailing",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "date_key",
+          "dimension": "date",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "ship_key",
+          "dimension": "ship",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "embark_guest_version_key",
+          "dimension": "guest_version",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "cabin_category_key",
+          "dimension": "cabin_category",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "party_type_key",
+          "dimension": "party_type",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "channel_key",
+          "dimension": "channel",
+          "cardinality": "many-to-one"
+        }
+      ],
+      "invariants": "Eligibility through night before debark; include zero spend; one row per guest/sailing/day",
+      "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
+    },
+    "fct_guest_sailing": {
+      "version": "1.0",
+      "purpose": "guest sailing",
+      "grain": "guest_key × sailing_key",
+      "primary_key": [
+        "guest_key",
+        "sailing_key"
+      ],
+      "fields": {
+        "guest_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "embark_guest_version_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "cabin_category_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "party_type_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "channel_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "eligible": {
+          "type": "boolean",
+          "logical_type": "bool",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "net_revenue": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "purchaser": {
+          "type": "boolean",
+          "logical_type": "bool",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "survey_responded": {
+          "type": "boolean",
+          "logical_type": "bool",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "relationships": [
+        {
+          "field": "guest_key",
+          "dimension": "guest",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "sailing_key",
+          "dimension": "sailing",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "ship_key",
+          "dimension": "ship",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "embark_guest_version_key",
+          "dimension": "guest_version",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "cabin_category_key",
+          "dimension": "cabin_category",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "party_type_key",
+          "dimension": "party_type",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "channel_key",
+          "dimension": "channel",
+          "cardinality": "many-to-one"
+        }
+      ],
+      "invariants": "One guest sailing; no daily spend use; includes eligible zero-spend guests",
+      "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
+    },
+    "fct_survey_response": {
+      "version": "1.0",
+      "purpose": "survey response",
+      "grain": "response_id",
+      "primary_key": [
+        "response_id"
+      ],
+      "fields": {
+        "response_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "guest_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "received_date_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "received_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "embark_guest_version_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "recommendation_score": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "overall_csat": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "relationships": [
+        {
+          "field": "guest_key",
+          "dimension": "guest",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "sailing_key",
+          "dimension": "sailing",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "ship_key",
+          "dimension": "ship",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "received_date_key",
+          "dimension": "date",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "embark_guest_version_key",
+          "dimension": "guest_version",
+          "cardinality": "many-to-one"
+        }
+      ],
+      "invariants": "Earliest valid response received by cutoff, tie by response_id; unique guest/sailing; 0–10 and 1–5",
+      "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
+    },
+    "fct_venue_rating": {
+      "version": "1.0",
+      "purpose": "venue rating",
+      "grain": "response_id × venue_key",
+      "primary_key": [
+        "response_id",
+        "venue_key"
+      ],
+      "fields": {
+        "response_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "venue_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "csat": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        },
+        "issue_type_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "severity": {
+          "type": "string",
+          "logical_type": "enum(none,low,medium,high)",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": [
+            "none",
+            "low",
+            "medium",
+            "high"
+          ],
+          "format": null
+        }
+      },
+      "relationships": [
+        {
+          "field": "venue_key",
+          "dimension": "venue",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "sailing_key",
+          "dimension": "sailing",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "ship_key",
+          "dimension": "ship",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "issue_type_key",
+          "dimension": "issue_type",
+          "cardinality": "many-to-one"
+        }
+      ],
+      "invariants": "Only canonical response; 1–5 score; response and venue compatible with sailing",
+      "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
+    },
+    "fct_budget_allocated": {
+      "version": "1.0",
+      "purpose": "budget allocated",
+      "grain": "sailing_key × date_key × revenue_center_key × budget_version_key",
+      "primary_key": [
+        "sailing_key",
+        "date_key",
+        "revenue_center_key",
+        "budget_version_key"
+      ],
+      "fields": {
+        "sailing_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "date_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "revenue_center_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "budget_version_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "source_month": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
+        },
+        "allocated_amount": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "planned_pcd": {
+          "type": "integer",
+          "logical_type": "int",
+          "nullable": false,
+          "unit": "count unless named otherwise",
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "relationships": [
+        {
+          "field": "sailing_key",
+          "dimension": "sailing",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "date_key",
+          "dimension": "date",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "revenue_center_key",
+          "dimension": "revenue_center",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "budget_version_key",
+          "dimension": "budget_version",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "ship_key",
+          "dimension": "ship",
+          "cardinality": "many-to-one"
+        }
+      ],
+      "invariants": "Daily grain only; exact cents per month/ship/revenue center/version; no realized driver; unmatched/duplicate keys fail",
+      "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
+    },
+    "fct_campaign_exposure": {
+      "version": "1.0",
+      "purpose": "campaign exposure",
+      "grain": "instance_id × guest_key × sailing_key",
+      "primary_key": [
+        "instance_id",
+        "guest_key",
+        "sailing_key"
+      ],
+      "fields": {
+        "instance_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "guest_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "promotion_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "campaign_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "assignment_unit_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "arm": {
+          "type": "string",
+          "logical_type": "enum(treatment,control)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "treatment",
+            "control"
+          ],
+          "format": null
+        },
+        "eligibility_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "assigned_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "exposed": {
+          "type": "boolean",
+          "logical_type": "bool",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "engaged": {
+          "type": "boolean",
+          "logical_type": "bool",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "redeemed": {
+          "type": "boolean",
+          "logical_type": "bool",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "converted": {
+          "type": "boolean",
+          "logical_type": "bool",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "window_start_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "window_end_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        }
+      },
+      "relationships": [
+        {
+          "field": "guest_key",
+          "dimension": "guest",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "sailing_key",
+          "dimension": "sailing",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "ship_key",
+          "dimension": "ship",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "promotion_key",
+          "dimension": "promotion",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "campaign_key",
+          "dimension": "campaign",
+          "cardinality": "many-to-one"
+        }
+      ],
+      "invariants": "All eligible guests including untreated; distinct flags; pre-exposure assignment; ITT",
+      "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
+    },
+    "fct_promotion_evaluation": {
+      "version": "1.0",
+      "purpose": "promotion evaluation",
+      "grain": "instance_id × component_id × evaluation_unit_id",
+      "primary_key": [
+        "instance_id",
+        "component_id",
+        "evaluation_unit_id"
+      ],
+      "fields": {
+        "instance_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "component_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "evaluation_unit_id": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "sailing_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "ship_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "promotion_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "campaign_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "component_type": {
+          "type": "string",
+          "logical_type": "enum(window,adjacent,affected_venue)",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": [
+            "window",
+            "adjacent",
+            "affected_venue"
+          ],
+          "format": null
+        },
+        "start_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "end_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "observed_net_revenue": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "counterfactual_net_revenue": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "observed_margin": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "counterfactual_margin": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        },
+        "execution_cost": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null
+        }
+      },
+      "relationships": [
+        {
+          "field": "sailing_key",
+          "dimension": "sailing",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "ship_key",
+          "dimension": "ship",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "promotion_key",
+          "dimension": "promotion",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "campaign_key",
+          "dimension": "campaign",
+          "cardinality": "many-to-one"
+        }
+      ],
+      "invariants": "Disjoint units/windows; cost counted once; no sum of CI bounds",
+      "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
+    }
+  },
+  "dimensions": {
+    "date": {
+      "grain": "date",
+      "primary_key": [
+        "date_key"
+      ],
+      "fields": [
+        "date_key",
+        "operational_date",
+        "calendar_month",
+        "calendar_year"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "hour": {
+      "grain": "hour",
+      "primary_key": [
+        "hour_key"
+      ],
+      "fields": [
+        "hour_key",
+        "local_hour"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "ship": {
+      "grain": "ship",
+      "primary_key": [
+        "ship_key"
+      ],
+      "fields": [
+        "ship_key",
+        "ship_id",
+        "lower_berths",
+        "max_capacity"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "sailing": {
+      "grain": "sailing",
+      "primary_key": [
+        "sailing_key"
+      ],
+      "fields": [
+        "sailing_key",
+        "sailing_id",
+        "ship_key",
+        "itinerary_key",
+        "embark_date_key",
+        "debark_date_key"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "itinerary": {
+      "grain": "itinerary",
+      "primary_key": [
+        "itinerary_key"
+      ],
+      "fields": [
+        "itinerary_key",
+        "itinerary_id",
+        "region",
+        "nights"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "itinerary_day": {
+      "grain": "itinerary_day",
+      "primary_key": [
+        "itinerary_day_key"
+      ],
+      "fields": [
+        "itinerary_day_key",
+        "sailing_key",
+        "date_key",
+        "day_type",
+        "day_number"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "guest": {
+      "grain": "guest",
+      "primary_key": [
+        "guest_key"
+      ],
+      "fields": [
+        "guest_key",
+        "guest_id",
+        "age_band",
+        "country_code"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "guest_version": {
+      "grain": "Guest × effective version",
+      "primary_key": [
+        "guest_version_key"
+      ],
+      "fields": [
+        "guest_version_key",
+        "guest_key",
+        "loyalty_tier",
+        "effective_from",
+        "effective_to",
+        "is_current"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "venue": {
+      "grain": "Stable identity × effective version",
+      "primary_key": [
+        "venue_key"
+      ],
+      "fields": [
+        "venue_key",
+        "venue_id",
+        "ship_key",
+        "revenue_center_key",
+        "effective_from",
+        "effective_to"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "revenue_center": {
+      "grain": "revenue_center",
+      "primary_key": [
+        "revenue_center_key"
+      ],
+      "fields": [
+        "revenue_center_key",
+        "revenue_center"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "product": {
+      "grain": "Stable identity × effective version",
+      "primary_key": [
+        "product_key"
+      ],
+      "fields": [
+        "product_key",
+        "product_id",
+        "revenue_center_key",
+        "effective_from",
+        "effective_to"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "campaign": {
+      "grain": "campaign",
+      "primary_key": [
+        "campaign_key"
+      ],
+      "fields": [
+        "campaign_key",
+        "campaign_id"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "promotion": {
+      "grain": "promotion",
+      "primary_key": [
+        "promotion_key"
+      ],
+      "fields": [
+        "promotion_key",
+        "promotion_id",
+        "campaign_key"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "channel": {
+      "grain": "channel",
+      "primary_key": [
+        "channel_key"
+      ],
+      "fields": [
+        "channel_key",
+        "channel"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "cabin_category": {
+      "grain": "cabin_category",
+      "primary_key": [
+        "cabin_category_key"
+      ],
+      "fields": [
+        "cabin_category_key",
+        "cabin_category"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "party_type": {
+      "grain": "party_type",
+      "primary_key": [
+        "party_type_key"
+      ],
+      "fields": [
+        "party_type_key",
+        "party_type"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "budget_version": {
+      "grain": "budget_version",
+      "primary_key": [
+        "budget_version_key"
+      ],
+      "fields": [
+        "budget_version_key",
+        "budget_version",
+        "version_type",
+        "issue_date"
+      ],
+      "cardinality": "one row per surrogate key"
+    },
+    "issue_type": {
+      "grain": "issue_type",
+      "primary_key": [
+        "issue_type_key"
+      ],
+      "fields": [
+        "issue_type_key",
+        "issue_category"
+      ],
+      "cardinality": "one row per surrogate key"
+    }
+  },
+  "supporting_views": {
+    "int_budget_monthly_source": {
+      "grain": [
+        "month",
+        "ship_key",
+        "revenue_center_key",
+        "budget_version_key"
+      ],
+      "invariants": "Immutable approved and revised versions; never mix versions; tie out every source key to zero cents."
+    },
+    "mart_bi_pcd_aggregate": {
+      "grain": [
+        "date_key",
+        "sailing_key",
+        "loyalty_tier",
+        "cabin_category_key",
+        "party_type_key",
+        "channel_key"
+      ],
+      "invariants": "Integer sum of eligible PCD; retain ship key for RLS; zero-spenders included; exact detailed slice reconciliation; no guest drilldown."
+    },
+    "int_venue_operations": {
+      "grain": [
+        "operation_event_id"
+      ],
+      "invariants": "Source/intermediate only; capacity and reservation evidence."
+    },
+    "int_financial_posting": {
+      "grain": [
+        "event_id"
+      ],
+      "invariants": "Posting date view; service-period reconciliation."
+    }
+  },
+  "rules": {
+    "money": "PostgreSQL numeric(18,2), USD; no float; exact cent tie-out.",
+    "budget": "Largest remainder on integer cents weighted by nonnegative planned PCD; floor exact rational shares, distribute remaining cents by descending fractional remainder then sailing_key/date_key ascending; fail positive budget without eligible allocation driver; never use actual revenue or PCD.",
+    "unsupported_budget_filters": [
+      "venue",
+      "product",
+      "guest",
+      "guest_version",
+      "loyalty_tier",
+      "cabin_category",
+      "party_type",
+      "channel",
+      "hour",
+      "campaign",
+      "promotion",
+      "issue_type",
+      "unsupported drilldown"
+    ],
+    "scd2": "Half-open UTC intervals [effective_from,effective_to), NULL end only current row; exactly one current row per guest, no overlaps; as-of transaction event and embarkation instant separately; default segmentation embarkation tier.",
+    "relationships": "Dimension to fact many-to-one FK; role-playing dates; no fact-to-fact joins in BI, except governed upstream aggregation. Derived ship keys agree with sailing. Temporal mappings must be unique. Forecast notebook outputs and quality controls are not facts.",
+    "compatibility": "Grain/key/type/nullability/semantics changes require new reviewed version. Additive optional descriptive fields only after explicit compatibility review.",
+    "pcd": "Guest-day eligibility includes zero spend; no debark PCD; APCD lower berths per eligible sailing-day; no segment APCD; unsupported hour/debark-only yield blank."
+  }
+}

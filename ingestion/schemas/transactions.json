@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "transactions",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "receipt_id": {
+      "type": "string"
+    },
+    "sale_line_id": {
+      "type": "string"
+    },
+    "original_sale_line_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "guest_id": {
+      "type": "string"
+    },
+    "sailing_id": {
+      "type": "string"
+    },
+    "product_id": {
+      "type": "string"
+    },
+    "venue_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "purchase_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "event_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "service_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "posting_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "quantity": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "unit_price": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$"
+    },
+    "discount_amount": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$"
+    },
+    "tax_amount": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$"
+    },
+    "unit_cost": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$"
+    },
+    "other_variable_cost": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$"
+    },
+    "booking_value": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "channel": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "service_status": {
+      "type": "string"
+    },
+    "money_unit": {
+      "type": "string"
+    },
+    "reason_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "event_id",
+    "receipt_id",
+    "sale_line_id",
+    "original_sale_line_id",
+    "guest_id",
+    "sailing_id",
+    "product_id",
+    "venue_id",
+    "purchase_at",
+    "event_at",
+    "service_date",
+    "posting_date",
+    "quantity",
+    "unit_price",
+    "discount_amount",
+    "tax_amount",
+    "unit_cost",
+    "other_variable_cost",
+    "booking_value",
+    "currency",
+    "channel",
+    "status",
+    "event_type",
+    "service_status",
+    "money_unit",
+    "reason_code",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}

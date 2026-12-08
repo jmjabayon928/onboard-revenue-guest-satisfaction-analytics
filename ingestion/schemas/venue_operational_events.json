@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "venue_operational_events",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "operation_event_id": {
+      "type": "string"
+    },
+    "venue_id": {
+      "type": "string"
+    },
+    "sailing_id": {
+      "type": "string"
+    },
+    "operational_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "start_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "available_capacity": {
+      "type": "integer"
+    },
+    "planned_capacity": {
+      "type": "integer"
+    },
+    "wait_minutes": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "disruption_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reservations_requested": {
+      "type": "integer"
+    },
+    "reservations_fulfilled": {
+      "type": "integer"
+    },
+    "lost_reservations": {
+      "type": "integer"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "operation_event_id",
+    "venue_id",
+    "sailing_id",
+    "operational_date",
+    "start_at",
+    "end_at",
+    "available_capacity",
+    "planned_capacity",
+    "wait_minutes",
+    "disruption_code",
+    "reservations_requested",
+    "reservations_fulfilled",
+    "lost_reservations",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}

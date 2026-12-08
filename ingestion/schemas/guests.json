@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "guests",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "guest_id": {
+      "type": "string"
+    },
+    "age_band": {
+      "type": "string"
+    },
+    "country_code": {
+      "type": "string"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "guest_id",
+    "age_band",
+    "country_code",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}

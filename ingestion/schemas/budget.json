@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "budget",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "month": {
+      "type": "string",
+      "format": "date"
+    },
+    "ship_id": {
+      "type": "string"
+    },
+    "revenue_center": {
+      "type": "string"
+    },
+    "budget_version": {
+      "type": "string"
+    },
+    "version_type": {
+      "type": "string"
+    },
+    "issue_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "approved_amount": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "allocation_driver": {
+      "type": "string"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "month",
+    "ship_id",
+    "revenue_center",
+    "budget_version",
+    "version_type",
+    "issue_date",
+    "approved_amount",
+    "currency",
+    "allocation_driver",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}
