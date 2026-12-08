@@ -477,7 +477,8 @@
               "other_variable_cost": 0.25,
               "refund_amount": 0,
               "net_adjustment": 0,
-              "cogs_delta": 0
+              "cogs_delta": 0,
+              "money_unit": "dollars"
             },
             {
               "event_id": "r",
@@ -497,7 +498,8 @@
               "refund_amount": 9.01,
               "net_adjustment": 0,
               "cogs_delta": 0,
-              "reason_code": "price_concession"
+              "reason_code": "price_concession",
+              "money_unit": "dollars"
             },
             {
               "event_id": "r2",
@@ -517,7 +519,8 @@
               "refund_amount": 0.5,
               "net_adjustment": 0,
               "cogs_delta": 0,
-              "reason_code": "price_concession"
+              "reason_code": "price_concession",
+              "money_unit": "dollars"
             }
           ]
         },
@@ -561,7 +564,8 @@
               "negative_tax_adjustments": 0,
               "negative_cogs_adjustments": 0,
               "negative_variable_adjustments": 0,
-              "recognition_state": "delivered"
+              "recognition_state": "delivered",
+              "money_unit": "dollars"
             }
           ]
         }
