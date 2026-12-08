@@ -1387,7 +1387,7 @@
         "service_status": {
           "type": "string",
           "logical_type": "enum(prepaid,delivered,cancelled,unfulfilled)",
-          "nullable": false,
+          "nullable": true,
           "unit": null,
           "accepted_values": [
             "prepaid",
@@ -1396,7 +1396,7 @@
             "unfulfilled"
           ],
           "format": null,
-          "description": "Sale records service outcome (prepaid/delivered/cancelled/unfulfilled). Non-sale inherits original outcome if linked; standalone adjustment declares attributed service outcome. Never use outcome known after cutoff."
+          "description": "Sale: required recorded outcome. Linked void/refund/adjustment: null; inherit original outcome at cutoff. Standalone adjustment: required delivered status, known by event_at."
         },
         "money_unit": {
           "type": "string",
@@ -1532,7 +1532,8 @@
               "quantity",
               "unit_price",
               "unit_cost",
-              "service_status_at"
+              "service_status_at",
+              "service_status"
             ],
             "required_null": [
               "original_sale_line_id",
@@ -1553,7 +1554,7 @@
               "tax_amount",
               "other_variable_cost"
             ],
-            "rule": "Completed nonvoid sale has gross = round(quantity × unit_price), discount <= gross, booked net = gross − discount, COGS basis = round(quantity × unit_cost). Pending/cancelled financial event without completed payment is excluded with evidence. Financially completed sale remains completed when service is subsequently cancelled."
+            "rule": "Completed nonvoid sale has gross = round(quantity × unit_price), discount <= gross, booked net = gross − discount, COGS basis = round(quantity × unit_cost). Pending/cancelled financial event without completed payment is excluded with evidence. Financially completed sale remains completed when service is subsequently cancelled. Optional booking_value is nonnegative. Require purchase_at <= event_at and service_status_at >= purchase_at; delivered status cannot be known before service delivery. Cancelled/unfulfilled requires reason_code."
           },
           "void": {
             "required_nonnull": [
@@ -1569,7 +1570,8 @@
               "unit_cost",
               "booking_value",
               "service_status_at",
-              "adjustment_authority_ref"
+              "adjustment_authority_ref",
+              "service_status"
             ],
             "zero": [
               "discount_amount",
@@ -1595,7 +1597,8 @@
               "unit_cost",
               "booking_value",
               "service_status_at",
-              "adjustment_authority_ref"
+              "adjustment_authority_ref",
+              "service_status"
             ],
             "zero": [
               "discount_amount",
@@ -1636,11 +1639,11 @@
               "cogs_delta",
               "other_variable_cost"
             ],
-            "rule": "Completed nonzero governed delta, positive or negative; at least one of signed monetary components nonzero. Linked adjustment inherits original attribution; standalone adjustment has explicit valid guest/sailing/product/venue/service date and delivered service status for recognized revenue. Authority evidence must explain each nonzero component and economic cost reversal. No adjustment may disguise a refund or bypass original refundable or tax limits, revive a void or recognize undelivered service."
+            "rule": "Completed nonzero governed delta, positive or negative; at least one of signed monetary components nonzero. Linked adjustment inherits original attribution; standalone adjustment has explicit valid guest/sailing/product/venue/service date and delivered service status for recognized revenue. Authority evidence must explain each nonzero component and economic cost reversal. No adjustment may disguise a refund or bypass original refundable or tax limits, revive a void or recognize undelivered service. Linked adjustment must have null service_status; standalone adjustment must have delivered status known by event_at."
           }
         },
         "recognition": {
-          "as_of": "Use completed events whose event_at UTC date and posting_date are on/before inclusive cutoff. Sale service_status_at is the instant of observed current service outcome; before a later terminal outcome is known treat as prepaid. Version 1 permits one terminal service resolution after prepayment. Delivered recognition requires known delivery and service_date on/before cutoff. Do not leak future outcomes. Non-sale service_status is validated against original outcome as of evaluation cutoff; original sale is authoritative.",
+          "as_of": "Use completed events whose event_at UTC date and posting_date are on/before inclusive cutoff. Sale service_status_at is the instant of observed current service outcome; before a later terminal outcome is known treat as prepaid. Version 1 permits one terminal service resolution after prepayment. Delivered recognition requires known delivery and service_date on/before cutoff. Do not leak future outcomes. Linked non-sale service_status is null; resolve original outcome at evaluation cutoff from the original sale, never a duplicated mutable status. Standalone adjustment has delivered status known at event_at.",
           "delivered": "Recognized sale contributes gross, discount, tax and actual recognized costs once. Refunds/adjustments attributed to recognized original service contribute only their respective direct signed/magnitude components. Standalone governed delivered adjustment can contribute only its signed delta components. Valid full refund retains sale gross and receipt identity but nets revenue to zero.",
           "not_delivered": "Prepaid undelivered has no recognized service gross, discount, refund, net revenue, tax or cost until delivery. Cancelled/unfulfilled service without delivery requires full monetary refund of original completed net sale and corresponding tax by cutoff once cancellation is known (or valid void); no recognized sale or refund components for never-delivered service. Costs of never-delivered services are not recognized as delivery COGS; preserve independent economic cost and reversal evidence in posting/lifecycle controls. Delivered sale later reversed commercially uses refund/adjustment on original service period. No cancellation-fee revenue.",
           "posting": "Retain independent posting components and original identities for all valid completed financial events, including prepaid payments and subsequent refunds. Sale gross/discount/tax/cost bases use raw values; refund and adjustment use explicit amounts; void reversal of original posting is a derived posting-control delta, not an additional raw monetary event. Reconcile posting-date totals to service-date totals using explicit void, timing, delivery, cancellation, cost and cutoff differences. A void after cutoff cannot suppress earlier sale. Posting cost bases are reconciliation inputs, not automatically recognized COGS."

@@ -127,8 +127,11 @@
       "type": "string"
     },
     "service_status": {
-      "type": "string",
-      "description": "Sale records service outcome (prepaid/delivered/cancelled/unfulfilled). Non-sale inherits original outcome if linked; standalone adjustment declares attributed service outcome. Never use outcome known after cutoff."
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Sale: required recorded outcome. Linked void/refund/adjustment: null; inherit original outcome at cutoff. Standalone adjustment: required delivered status, known by event_at."
     },
     "money_unit": {
       "type": "string",
