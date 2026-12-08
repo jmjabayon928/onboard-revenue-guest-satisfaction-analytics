@@ -43,7 +43,7 @@ def test_help():
     assert exc.value.code == 0
 
 
-@pytest.mark.parametrize("name", ["generate", "load", "build", "analyze", "all"])
+@pytest.mark.parametrize("name", ["generate", "analyze", "all"])
 def test_pending(name):
     assert cli.main([name, "--environment", "ci-small"]) == 3
 
@@ -185,3 +185,27 @@ def test_fresh_setup_rejects_existing_target_before_mutation(monkeypatch):
         monkeypatch.setattr(database, name, forbidden)
     with pytest.raises(ValueError, match="pre-existing"):
         database.setup(target, require_fresh=True)
+
+
+def test_load_requires_explicit_dataset():
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["load", "--environment", "ci-small"])
+    assert exc.value.code == 2
+
+
+def test_warehouse_cli_delegation(monkeypatch, tmp_path):
+    from ingestion import load
+    from scripts import pipeline
+
+    calls = []
+    monkeypatch.setattr(load, "load_dataset",
+                        lambda target, path: calls.append(("load", target, path)) or "run")
+    monkeypatch.setattr(pipeline, "build_warehouse",
+                        lambda target: calls.append(("build", target)) or "build")
+    monkeypatch.setattr(pipeline, "verify_warehouse",
+                        lambda target: calls.append(("verify", target)) or "build")
+    target = target_for("ci-small")
+    assert cli.main(["load", "--environment", "ci-small", "--dataset", str(tmp_path)]) == 0
+    assert cli.main(["build", "--environment", "ci-small"]) == 0
+    assert cli.main(["verify", "--environment", "ci-small"]) == 0
+    assert calls == [("load", target, tmp_path), ("build", target), ("verify", target)]

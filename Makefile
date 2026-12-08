@@ -1,9 +1,11 @@
 ENVIRONMENT ?= ci-small
-COMMANDS := setup load build test analyze verify all
+COMMANDS := setup build test analyze verify all
 SCENARIO ?= config/scenarios/small.json
-.PHONY: $(COMMANDS) teardown generate generator-foundation-test
+.PHONY: $(COMMANDS) teardown generate load generator-foundation-test
 $(COMMANDS):
 	uv run --frozen python -m scripts.cli $@ --environment $(ENVIRONMENT)
+load:
+	uv run --frozen python -m scripts.cli load --environment $(ENVIRONMENT) --dataset "$(DATASET)"
 generate:
 	uv run --frozen python -m scripts.cli generate --environment $(ENVIRONMENT) --scenario "$(SCENARIO)" $(if $(OUTPUT),--output "$(OUTPUT)") $(if $(FOUNDATION_ONLY),--foundation-only)
 generator-foundation-test:

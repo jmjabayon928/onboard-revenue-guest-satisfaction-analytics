@@ -24,6 +24,8 @@ def parser() -> argparse.ArgumentParser:
                                    help="Delete only the explicitly selected, verified local target")
             lifecycle.add_argument("--fresh", action="store_true",
                                    help="Refuse to reuse any pre-existing Compose resources")
+        if name == "load":
+            cmd.add_argument("--dataset", required=True, type=Path)
         if name == "generate":
             cmd.add_argument("--scenario", type=str)
             cmd.add_argument("--output", type=str, help="Relative dataset name under data/generated")
@@ -49,12 +51,20 @@ def main(argv=None) -> int:
                 teardown(target)
             else:
                 setup(target, require_fresh=args.fresh)
-        elif args.command in ("test", "verify"):
-            tests = ["tests/foundation" if args.command == "verify" else "tests"]
-            if args.command == "verify":
-                tests += ["-m", "database and not native_isolation"]
-            else:
-                tests += ["-m", "not database"]
+        elif args.command == "load":
+            from ingestion.load import load_dataset
+            run_id = load_dataset(target, args.dataset)
+            print(f"Loaded dataset: {run_id}")
+        elif args.command == "build":
+            from scripts.pipeline import build_warehouse
+            build_id = build_warehouse(target)
+            print(f"Accepted warehouse build: {build_id}")
+        elif args.command == "verify":
+            from scripts.pipeline import verify_warehouse
+            build_id = verify_warehouse(target)
+            print(f"Verified accepted warehouse build: {build_id}")
+        elif args.command == "test":
+            tests = ["tests", "-m", "not database"]
             subprocess.run([sys.executable, "-m", "pytest", *tests], cwd=ROOT, check=True,
                            env={**os.environ, "AURELIA_TEST_ENVIRONMENT": target.environment})
         elif args.command == "generate" and args.scenario:
