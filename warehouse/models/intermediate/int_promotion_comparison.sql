@@ -1,8 +1,8 @@
-{{ config(materialized='table', schema='intermediate') }}
+{{ config(materialized='table', schema='intermediate', indexes=[{'columns': ['instance_id', 'component_id', 'evaluation_unit_id']}]) }}
 
 with controls as (
     select
-        promotion_id, ship_id, itinerary_id, season_group, day_type, local_start_hour,
+        promotion_id, ship_id, itinerary_id, season_group, day_type, local_start_hour, weekday,
         component_id, assignment_unit,
         case when assignment_unit = 'guest' then instance_id else '' end as instance_scope,
         count(distinct sailing_id) as control_sailings,
@@ -12,7 +12,7 @@ with controls as (
         sum(observed_margin) as control_margin
     from {{ ref('int_promotion_observed') }}
     where arm = 'control' and assignment_method = 'randomized'
-    group by promotion_id, ship_id, itinerary_id, season_group, day_type, local_start_hour,
+    group by promotion_id, ship_id, itinerary_id, season_group, day_type, local_start_hour, weekday,
         component_id, assignment_unit,
         case when assignment_unit = 'guest' then instance_id else '' end
 ), matched as (
@@ -26,6 +26,7 @@ with controls as (
     left join controls as c on t.promotion_id = c.promotion_id and t.ship_id = c.ship_id
         and t.itinerary_id = c.itinerary_id and t.season_group = c.season_group
         and t.day_type = c.day_type and t.local_start_hour = c.local_start_hour
+        and t.weekday = c.weekday
         and t.component_id = c.component_id and t.assignment_unit = c.assignment_unit
         and c.instance_scope = case when t.assignment_unit = 'guest' then t.instance_id else '' end
     where t.arm = 'treatment'
@@ -33,9 +34,9 @@ with controls as (
 select *,
     bool_and(comparison_supported) over (partition by instance_id) as complete_scope_supported,
     case when comparison_supported then
-        round(control_revenue * eligible_guests / nullif(control_guests, 0), 2)
+        round(control_revenue / nullif(control_units, 0), 2)
     end::numeric(18,2) as counterfactual_net_revenue,
     case when comparison_supported then
-        round(control_margin * eligible_guests / nullif(control_guests, 0), 2)
+        round(control_margin / nullif(control_units, 0), 2)
     end::numeric(18,2) as counterfactual_margin
 from matched

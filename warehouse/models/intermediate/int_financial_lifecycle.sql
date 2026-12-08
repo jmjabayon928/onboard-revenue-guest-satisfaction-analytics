@@ -1,4 +1,4 @@
-{{ config(materialized='table', schema='intermediate') }}
+{{ config(materialized='table', schema='intermediate', indexes=[{'columns': ['sale_line_id']}]) }}
 
 with linked as (
     select original_sale_line_id,

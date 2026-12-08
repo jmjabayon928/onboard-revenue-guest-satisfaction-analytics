@@ -20,7 +20,7 @@ select c.instance_id, c.component_id, c.component_type,
     u.assignment_unit_id as evaluation_unit_id, u.arm, u.assignment_method,
     i.assignment_unit, u.eligible_guests, i.promotion_id,
     i.sailing_id, i.ship_id, i.itinerary_id, i.season_group,
-    i.day_type, i.local_start_hour, i.operational_date,
+    i.day_type, i.local_start_hour, i.operational_date, i.weekday,
     i.sailing_key, i.ship_key, i.promotion_key, i.campaign_key, c.start_at, c.end_at,
     coalesce(o.observed_net_revenue, 0)::numeric(18,2) as observed_net_revenue,
     coalesce(o.observed_margin, 0)::numeric(18,2) as observed_margin

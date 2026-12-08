@@ -1,4 +1,4 @@
-{{ config(materialized='table', schema='intermediate') }}
+{{ config(materialized='table', schema='intermediate', indexes=[{'columns': ['instance_id', 'guest_id']}, {'columns': ['sailing_id', 'guest_id']}]) }}
 
 select
     e.instance_id, e.guest_id, e.sailing_id, g.guest_key,

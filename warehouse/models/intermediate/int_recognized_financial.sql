@@ -1,4 +1,4 @@
-{{ config(materialized='table', schema='intermediate') }}
+{{ config(materialized='table', schema='intermediate', indexes=[{'columns': ['sailing_id', 'guest_id', 'venue_id', 'service_at']}, {'columns': ['sale_line_id']}, {'columns': ['event_id']}]) }}
 
 select
     p.event_id, p.event_type, p.receipt_id, p.sale_line_id, p.original_sale_line_id,

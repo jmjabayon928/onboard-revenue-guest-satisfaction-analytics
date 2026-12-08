@@ -1,4 +1,4 @@
-{{ config(materialized='table', schema='marts') }}
+{{ config(materialized='table', schema='marts', indexes=[{'columns': ['instance_id', 'guest_key']}]) }}
 
 select instance_id, guest_key, sailing_key, ship_key, promotion_key, campaign_key,
     assignment_unit_id, arm, eligibility_at, assigned_at, exposed, engaged, redeemed,

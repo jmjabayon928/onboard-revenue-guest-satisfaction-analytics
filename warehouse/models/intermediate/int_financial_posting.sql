@@ -1,5 +1,6 @@
-{{ config(materialized='table', schema='intermediate') }}
+{{ config(materialized='table', schema='intermediate', indexes=[{'columns': ['event_id']}]) }}
 
+-- depends_on: {{ ref('int_financial_violations') }}
 select
     e.event_id, e.event_type, e.sale_line_id, e.original_sale_line_id,
     e.guest_id, e.sailing_id, e.product_id, e.venue_id,

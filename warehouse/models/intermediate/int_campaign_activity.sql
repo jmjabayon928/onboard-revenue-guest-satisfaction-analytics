@@ -1,4 +1,4 @@
-{{ config(materialized='table', schema='intermediate') }}
+{{ config(materialized='table', schema='intermediate', indexes=[{'columns': ['instance_id', 'guest_id']}]) }}
 
 with activity as (
     select x.instance_id, x.guest_id,
@@ -17,7 +17,8 @@ with activity as (
     left join {{ ref('int_recognized_financial') }} as f on r.sale_line_id = f.sale_line_id
         and r.guest_id = f.guest_id and r.sailing_id = f.sailing_id
         and f.venue_id = i.venue_id and f.discount_amount > 0
-        and f.gross_sales > f.discount_amount and f.purchase_at = r.redeemed_at
+        and f.gross_sales > f.discount_amount
+        and r.redeemed_at >= i.window_start_at and r.redeemed_at < i.window_end_at
         and f.service_at >= i.window_start_at and f.service_at < i.window_end_at
     where {{ utc_date('r.redeemed_at') }} <= {{ cutoff_date() }}
     group by r.instance_id, r.guest_id

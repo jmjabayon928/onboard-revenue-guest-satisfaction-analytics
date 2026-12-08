@@ -1,4 +1,4 @@
-{{ config(materialized='table', schema='intermediate') }}
+{{ config(materialized='table', schema='intermediate', indexes=[{'columns': ['event_id']}]) }}
 
 -- Independent control starts from typed, normalized staging events, not the
 -- posting or recognition projection. Amounts are compared by event identity.
@@ -57,6 +57,7 @@ with raw_events as (
 ), recognized as (
     select f.event_id, f.event_type, f.sale_line_id, f.original_sale_line_id,
         f.service_date_key, f.posting_date_key, f.sailing_key, f.guest_key,
+        f.product_key, f.venue_key,
         f.gross_sales * 100 as gross_cents, f.discount_amount * 100 as discount_cents,
         f.refund_amount * 100 as refund_cents, f.net_adjustment * 100 as adjustment_cents,
         f.tax_collected * 100 as tax_cents, f.recognized_cogs * 100 as cogs_cents,
@@ -106,10 +107,12 @@ with raw_events as (
         case when e.difference_reason = 'delivered' then (
             f.event_id is not null
             and row(f.event_type, f.sale_line_id, f.original_sale_line_id,
-                f.service_date_key, f.posting_date_key, f.sailing_key, f.guest_key)
+                f.service_date_key, f.posting_date_key, f.sailing_key, f.guest_key,
+                f.product_key, f.venue_key)
                 is not distinct from row(e.event_type, e.sale_line_id, e.original_sale_line_id,
                     to_char(e.service_date, 'YYYY-MM-DD'), to_char(e.posting_date, 'YYYY-MM-DD'),
-                    {{ analytics_key(['e.sailing_id']) }}, {{ analytics_key(['e.guest_id']) }})
+                    {{ analytics_key(['e.sailing_id']) }}, {{ analytics_key(['e.guest_id']) }},
+                    dp.product_key, dv.venue_key)
             and row(f.gross_cents, f.discount_cents, f.refund_cents, f.adjustment_cents,
                 f.tax_cents, f.cogs_cents, f.variable_cents, f.net_cents)
                 is not distinct from row(e.gross_cents, e.discount_cents, e.refund_cents,
@@ -120,6 +123,12 @@ with raw_events as (
     left join expected as e using (event_id)
     left join posting as p using (event_id)
     left join recognized as f using (event_id)
+    left join {{ ref('dim_product') }} as dp on e.product_id = dp.product_id
+        and e.service_date >= dp.effective_from
+        and (e.service_date < dp.effective_to or dp.effective_to is null)
+    left join {{ ref('dim_venue') }} as dv on e.venue_id = dv.venue_id
+        and e.service_date >= dv.effective_from
+        and (e.service_date < dv.effective_to or dv.effective_to is null)
 )
 select *,
     expected_service_net_cents - expected_service_cogs_cents - expected_service_variable_cents

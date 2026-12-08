@@ -1,4 +1,4 @@
-{{ config(materialized='table', schema='marts') }}
+{{ config(materialized='table', schema='marts', indexes=[{'columns': ['guest_key', 'effective_from']}, {'columns': ['guest_version_key']}]) }}
 
 with history as (
     select

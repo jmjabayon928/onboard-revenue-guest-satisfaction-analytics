@@ -1,4 +1,4 @@
-{{ config(materialized='table', schema='marts') }}
+{{ config(materialized='table', schema='marts', indexes=[{'columns': ['guest_key', 'sailing_key']}]) }}
 
 with spend as (
     select guest_key, sailing_key, sum(net_revenue)::numeric(18,2) as net_revenue,

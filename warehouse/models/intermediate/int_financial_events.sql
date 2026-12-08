@@ -1,4 +1,4 @@
-{{ config(materialized='table', schema='intermediate') }}
+{{ config(materialized='table', schema='intermediate', indexes=[{'columns': ['sale_line_id']}, {'columns': ['original_sale_line_id']}, {'columns': ['event_id']}]) }}
 
 select *,
     case when event_type = 'sale' then round(quantity * unit_price, 2) else 0 end

@@ -1,4 +1,4 @@
-{{ config(materialized='table', schema='intermediate') }}
+{{ config(materialized='table', schema='intermediate', indexes=[{'columns': ['instance_id']}]) }}
 
 select i.*, p.campaign_id,
     {{ analytics_key(["i.promotion_id"]) }} as promotion_key,
@@ -6,6 +6,7 @@ select i.*, p.campaign_id,
     {{ analytics_key(["i.sailing_id"]) }} as sailing_key, {{ analytics_key(["i.ship_id"]) }} as ship_key,
     s.itinerary_id, s.embark_date,
     d.day_type, d.day_number, d.operational_date, d.local_utc_offset_minutes,
+    extract(isodow from d.operational_date)::integer as weekday,
     extract(hour from (i.window_start_at at time zone 'UTC'
         + d.local_utc_offset_minutes * interval '1 minute'))::integer as local_start_hour,
     case when extract(month from d.operational_date) in (6, 7, 8)
