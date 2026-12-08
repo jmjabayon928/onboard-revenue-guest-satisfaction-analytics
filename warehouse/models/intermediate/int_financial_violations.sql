@@ -7,7 +7,7 @@ with events as (
 ), bad_fields as (
     select event_id, 'event_field_policy' as violation
     from events
-    where currency is distinct from 'USD'
+    where currency is distinct from 'USD' or money_unit is distinct from 'dollars'
         or status not in ('completed', 'pending', 'cancelled')
         or event_type not in ('sale', 'void', 'refund', 'adjustment')
         or discount_amount is null or tax_amount is null or refund_amount is null

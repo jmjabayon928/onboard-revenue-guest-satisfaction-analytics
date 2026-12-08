@@ -6,7 +6,11 @@ where {{ utc_date('s.evaluation_end_at') }} <= {{ cutoff_date() }}
         or i.evaluation_start_at <> i.window_start_at
         or i.evaluation_end_at < i.window_end_at
         or i.window_start_at >= i.window_end_at
-        or i.promotion_id not in ('happy_hour', 'spa_port', 'retail_timing'))
+        or i.promotion_id not in ('happy_hour', 'spa_port', 'retail_timing')
+        or i.outcome_definition is distinct from case when i.promotion_id = 'happy_hour' then
+            'Valid positive completed purchase in offer venue and window; '
+            || 'adjacent Bars and Photo 18-20 are disjoint spillover components'
+            else 'Valid positive completed purchase in offer venue and window' end)
 union all
 select instance_id from {{ ref('int_promotion_instances') }}
 group by instance_id having count(*) <> 1

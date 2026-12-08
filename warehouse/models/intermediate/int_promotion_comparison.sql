@@ -21,7 +21,7 @@ with controls as (
         c.control_revenue, c.control_margin,
         coalesce(t.assignment_method = 'randomized' and t.window_attribution_complete and (
             (t.assignment_unit = 'guest' and c.control_units >= 2)
-            or (t.assignment_unit = 'sailing' and c.control_sailings >= 2)
+            or (t.assignment_unit in ('sailing', 'venue_time') and c.control_sailings >= 2)
         ) and c.control_guests > 0, false) as comparison_supported
     from {{ ref('int_promotion_observed') }} as t
     left join controls as c on t.promotion_id = c.promotion_id and t.ship_id = c.ship_id

@@ -98,6 +98,9 @@ No guest, venue, product, campaign or hour budget denominator. Survey
 denominator is eligible whole-sailing cohort; received date applies only to
 release cutoff. Unsupported scope returns blank in subsequent BI measures.
 
+`mart_sailing_day_context` retains the ship-local offset, day role, schedule and
+planned/actual passenger counts for observed date-role and occupancy analysis.
+
 `mart_venue_operations` exposes observed capacity, waits, fulfilled and lost
 reservations, at source operation identity; not a fact. No target-based revenue
 or satisfaction is introduced. `mart_financial_posting_daily`,
@@ -131,11 +134,14 @@ positive eligible support are required for descriptive point components.
 This is not statistical certification; Phase 4 must enforce the approved
 independent cluster/sample minima, balance, placebo, and clustered uncertainty.
 Nonrandomized methods are unsupported rather than falsely labeled causal.
+Only the source-declared direct instance cost allocation is supported; other
+campaign-level cost allocation rules require explicit authority and block
+publication rather than silently allocate or discard costs.
 Unknown service hours on relevant venue-days invalidate the comparison scope.
-`mart_promotion_comparison_status` identifies unsupported treatment instances;
-omit all components for an unsupported instance, never encode missing
+`mart_promotion_comparison_status` identifies unsupported treatment instances, control-only and empty instances,
+and actual posted costs even without comparison support. Omit all components for an unsupported instance, never encode missing
 counterfactual as zero. BI must return blank when the selected scope includes
-unsupported instances rather than silently evaluating a subset. Execution cost
+unsupported treatment or no-eligible instances rather than silently evaluating a subset. Execution cost
 is allocated once, equally over treated window units with deterministic
 residual cents; adjacent and affected-venue cost is zero. Contribution margin
 uses actual net revenue less recognized COGS and other variable costs, then
