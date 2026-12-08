@@ -85,26 +85,45 @@ def invalid_publication_fixtures(config, foundation):
         expected = int(row["approved_amount"].replace(".", ""))
         kind = ("cent_mismatch", "duplicate_key", "missing_key", "mixed_version",
                 "zero_driver")[index % 5]
-        sailing = next(s for s in foundation["sailings"] if s["ship_id"] == row["ship_id"]
-                       and s["embark_date"][:7] <= row["month"][:7] <= s["debark_date"][:7])
-        day = max(row["month"], sailing["embark_date"])
-        allocation = {
-            "sailing_id": sailing["sailing_id"], "operational_date": day,
-            "ship_id": row["ship_id"], "revenue_center": row["revenue_center"],
-            "budget_version": row["budget_version"],
-            "allocated_cents": expected + int(kind == "cent_mismatch"),
-            "planned_pcd": 0 if kind == "zero_driver" else sailing["planned_guest_count"],
-        }
-        if kind == "mixed_version":
-            allocation["budget_version"] = (
+        # Independent fixture oracle: all eligible keys in this source month, exact
+        # cent shares using integer division and stable largest remainder tie-break.
+        days = []
+        sailings = {s["sailing_id"]: s for s in foundation["sailings"]}
+        for day in foundation["itinerary_days"]:
+            sailing = sailings[day["sailing_id"]]
+            if (day["eligible_cruise_day"] and day["operational_date"][:7] == row["month"][:7]
+                    and sailing["ship_id"] == row["ship_id"]):
+                days.append((sailing["sailing_id"], day["operational_date"],
+                             sailing["planned_guest_count"]))
+        days.sort()
+        total = sum(day[2] for day in days)
+        values = [divmod(expected * day[2], total) for day in days]
+        residual = expected - sum(value[0] for value in values)
+        winners = set(sorted(range(len(days)), key=lambda i: (-values[i][1], days[i][:2]))
+                      [:residual])
+        clean = [{
+            "sailing_id": sid, "operational_date": day, "ship_id": row["ship_id"],
+            "revenue_center": row["revenue_center"], "budget_version": row["budget_version"],
+            "allocated_cents": values[i][0] + int(i in winners), "planned_pcd": driver,
+        } for i, (sid, day, driver) in enumerate(days)]
+        allocations = [dict(value) for value in clean]
+        if kind == "cent_mismatch":
+            allocations[0]["allocated_cents"] += 1
+        elif kind == "duplicate_key":
+            allocations.append(dict(allocations[0]))
+        elif kind == "missing_key":
+            allocations.pop(0)
+        elif kind == "mixed_version":
+            allocations[0]["budget_version"] = (
                 "forecast-v2" if row["budget_version"] == "approved-v1" else "approved-v1"
             )
-        allocations = [] if kind == "missing_key" else [allocation]
-        if kind == "duplicate_key":
-            allocations.append(dict(allocation))
+        elif kind == "zero_driver":
+            for allocation in allocations:
+                allocation["planned_pcd"] = 0
         cases.append({
             "case_id": f"Q11-{index + 1:04d}", "kind": kind, "source": row,
-            "source_cents": expected, "candidate_allocations": allocations,
+            "source_cents": expected, "valid_reference_allocations": clean,
+            "candidate_allocations": allocations,
             "expected_publication": "fail",
         })
     result["Q11"] = cases
@@ -112,8 +131,8 @@ def invalid_publication_fixtures(config, foundation):
     count = q13["count"] if q13["enabled"] else 0
     history = foundation["guest_loyalty_history"]
     cases = []
-    for index in range(min(count, len(history))):
-        original = dict(history[index])
+    for index in range(count if history else 0):
+        original = dict(history[index % len(history)])
         duplicate = {**original, "loyalty_event_id": f"Q13-{index + 1:04d}",
                      "tier": "gold" if original["tier"] != "gold" else "silver"}
         # Event-only source contract represents ambiguity as competing events at an instant.
@@ -124,7 +143,8 @@ def invalid_publication_fixtures(config, foundation):
             "case_id": duplicate["loyalty_event_id"], "raw_events": [original, duplicate],
             "invalid_intervals": [
                 {"guest_id": original["guest_id"], "effective_from": start,
-                 "effective_to_exclusive": end, "is_current": False},
+                 "effective_to_exclusive": None if index % 2 else end,
+                 "is_current": bool(index % 2)},
                 {"guest_id": original["guest_id"], "effective_from": start,
                  "effective_to_exclusive": None, "is_current": True},
             ],

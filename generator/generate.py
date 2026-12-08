@@ -23,6 +23,7 @@ from generator.modules.foundation.quality import invalid_publication_fixtures, q
 from generator.validation.scenario import validate_scenario
 
 ROOT = Path(__file__).resolve().parents[1]
+FORMAT_CHECKER = FormatChecker()
 COMMERCIAL_ENTITIES = (
     "transactions", "campaigns", "promotions", "promotion_instances", "promotion_eligibility",
     "experiment_assignments", "campaign_exposures", "promotion_redemptions", "campaign_costs",
@@ -70,7 +71,7 @@ def source_record(entity, row, ordinal, batch, schema):
 
 @lru_cache(maxsize=8192)
 def valid_format(kind, value):
-    return FormatChecker().conforms(value, kind)
+    return FORMAT_CHECKER.conforms(value, kind)
 
 
 def compile_validator(schema):
@@ -176,6 +177,10 @@ def incompatible_batches(directory, config, manifest):
             with source.open(encoding="utf-8", newline="") as handle:
                 reader = csv.reader(handle)
                 header, row = next(reader), next(reader, None)
+            invalid_batch = f"{case}-{entry['entity']}"
+            if row is not None:
+                row[header.index("batch_id")] = invalid_batch
+                row[header.index("source_row_number")] = "1"
             if entry["entity"] == "ships":
                 if kind == "extra_field":
                     header.append("unexpected_field")
@@ -192,7 +197,8 @@ def incompatible_batches(directory, config, manifest):
                 writer.writerow(header)
                 if row is not None:
                     writer.writerow(row)
-            files.append({**entry, "sha256": file_hash(dest), "row_count": int(row is not None)})
+            files.append({**entry, "batch_id": invalid_batch, "sha256": file_hash(dest),
+                          "row_count": int(row is not None)})
         invalid = {**manifest, "files": files}
         if kind == "unknown_version":
             invalid["schema_version"] = "99.0"
@@ -275,16 +281,21 @@ def generate_dataset(config, output, *, foundation_only=False, commercial_factor
                 entry["entity"]: entry["row_count"] for entry in files
             }, "status": "generated_not_loaded_or_certified",
         })
+        if commercial is not None and callable(getattr(commercial, "close", None)):
+            commercial.close()
+            commercial = None
         # A successful directory rename publishes complete local output, never partial CSVs.
         if output.exists():
             raise FileExistsError("Output directory already exists")
         os.rename(stage, output)
         return manifest
     finally:
-        if commercial is not None and callable(getattr(commercial, "close", None)):
-            commercial.close()
-        if stage.exists():
-            shutil.rmtree(stage)
+        try:
+            if commercial is not None and callable(getattr(commercial, "close", None)):
+                commercial.close()
+        finally:
+            if stage.exists():
+                shutil.rmtree(stage)
 
 
 def main(argv=None):
