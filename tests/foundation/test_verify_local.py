@@ -129,7 +129,7 @@ def test_partial_setup_cleans_only_successful_target(monkeypatch, tmp_path):
         lambda *args, **kwargs: subprocess.CompletedProcess(args, 0, stdout="empty-tree"),
     )
     with pytest.raises(verify_local.GateFailure) as exc:
-        verify_local.run_acceptance(evidence, "uv")
+        verify_local.run_database(evidence, "uv")
     assert exc.value.code == 7
     assert "setup-ci-small" in calls
     assert "setup-release-full" in calls

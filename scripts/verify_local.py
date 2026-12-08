@@ -16,6 +16,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .environments import ROOT, docker_environment, docker_output, inspect_resources, target_for
+from .verification_receipts import GATES, RUNTIME_GATES, ReceiptBook, read_prior
 
 SCANNER = (
     "zricethezav/gitleaks:v8.24.2@"
@@ -96,7 +97,8 @@ class Evidence:
         self.directory = directory
         self.path = directory / "verification.json"
         self.data = {
-            "schema_version": 1,
+            "schema_version": 2,
+            "receipt_id": directory.name,
             "started_utc": datetime.now(UTC).isoformat(),
             "expected_commit": commit,
             "expected_tree": tree,
@@ -152,7 +154,7 @@ class Evidence:
             self.save()
             result = subprocess.run(
                 args, cwd=ROOT, env=run_env, check=False,
-                capture_output=capture or private, text=True, encoding="utf-8",
+                capture_output=True, text=True, encoding="utf-8",
                 errors="replace",
             )
             entry["exit_code"] = result.returncode
@@ -162,16 +164,44 @@ class Evidence:
                 entry["test_counts"] = test_counts(pytest_report)
                 print(json.dumps(entry["test_counts"]), flush=True)
             if result.returncode != expected:
+                entry["diagnostics"] = sanitized_diagnostics(
+                    result.stdout or "", result.stderr or "", pytest_report
+                )
+                print(json.dumps(entry["diagnostics"]), flush=True)
                 raise GateFailure(result.returncode)
             if pytest_report is not None:
                 counts = entry.get("test_counts")
                 if not counts or counts["passed"] < 1 or any(
                     counts[key] for key in ("failures", "errors", "skipped")
                 ):
+                    entry["diagnostics"] = sanitized_diagnostics(
+                        result.stdout or "", result.stderr or "", pytest_report
+                    )
                     raise GateFailure(1)
             return {}
 
         self.step(name, action)
+
+
+def sanitized_diagnostics(stdout, stderr, report=None):
+    """Persist only structured diagnostics, never raw command or test failure text."""
+    codes = sorted(set(re.findall(r"\b(?:[EFWI][0-9]{3,4}|[A-Z]{2}[0-9]{2})\b",
+                                  stdout + "\n" + stderr)))
+    exceptions = sorted(set(re.findall(r"Command failed: ([A-Za-z_][A-Za-z0-9_]*)",
+                                       stdout + "\n" + stderr)))
+    failed = []
+    if report is not None and report.is_file():
+        for case in ET.parse(report).getroot().iter("testcase"):
+            if any(case.find(tag) is not None for tag in ("failure", "error", "skipped")):
+                # Strip parameter values and allow only Python identifier components.
+                name = case.get("name", "").split("[", 1)[0]
+                module = case.get("classname", "")
+                if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) and re.fullmatch(
+                    r"[A-Za-z0-9_.]+", module
+                ):
+                    failed.append(f"{module}::{name}")
+    return {"diagnostic_codes": codes, "exception_types": exceptions,
+            "failed_test_names": sorted(set(failed)), "raw_output_retained": False}
 
 
 def check_no_hosted_workflows():
@@ -255,48 +285,80 @@ def run_suite(evidence, uv, name, args, target="ci-small"):
         )
 
 
-def run_acceptance(evidence, uv):
-    run = evidence.run
-    uv_run = [uv, "run", "--frozen", "--no-sync"]
-    cli = [*uv_run, "python", "-m", "scripts.cli"]
-    evidence.step("source-only-governance", check_no_hosted_workflows)
-    run("uv-version", [uv, "--version"], capture=True)
-    uv_version = evidence.data["steps"][-1]["output"]
-    def check_uv_version():
-        if uv_version.split()[:2] != ["uv", "0.7.13"]:
-            raise ValueError("Use uv 0.7.13")
-        return {"version": "0.7.13"}
-    evidence.step("uv-version-pin", check_uv_version)
-    run("lock-check", [uv, "lock", "--check"])
-    run("frozen-install", [uv, "sync", "--frozen"])
-    run("python-version", [*uv_run, "python", "--version"], capture=True)
-    python_version = evidence.data["steps"][-1]["output"]
-    def check_python_version():
-        if not python_version.startswith("Python 3.12."):
-            raise ValueError("Use Python 3.12")
-        return {"version": python_version}
-    evidence.step("python-version-pin", check_python_version)
-    run("dependency-inventory", [uv, "pip", "list", "--format", "json"], capture=True)
-    run("git-version", ["git", "--version"], capture=True)
-    run("docker-version", ["docker", "--context", "default", "version",
-                           "--format", "{{.Server.Version}}"],
-        env=docker_environment(), capture=True)
-    run("compose-version", ["docker", "--context", "default", "compose", "version"],
-        env=docker_environment(), capture=True)
+
+def probe_runtime(evidence, uv):
+    commands = [
+        [uv, "run", "--frozen", "--no-sync", "python", "-c",
+         "import sys; print(sys.version.split()[0]); print(sys.executable)"],
+        [uv, "pip", "list", "--format", "json"],
+        [uv, "pip", "check"],
+    ]
+    record = {}
+    def probe():
+        results = [subprocess.run(cmd, cwd=ROOT, env=command_environment(),
+                                  capture_output=True, text=True, check=False)
+                   for cmd in commands]
+        record["commands"] = [{"command": cmd, "exit_code": result.returncode}
+                              for cmd, result in zip(commands, results)]
+        if any(result.returncode for result in results):
+            return {**record, "available": False}
+        version, executable = results[0].stdout.strip().splitlines()
+        if not version.startswith("3.12.") or not Path(executable).resolve().is_file():
+            return {**record, "available": False}
+        # Compare the actual project environment, not an unrelated activated environment.
+        if not (ROOT / ".venv").resolve() in Path(executable).absolute().parents:
+            return {**record, "available": False}
+        packages = json.loads(results[1].stdout)
+        record["identity"] = {
+            "python_version": version, "executable": executable,
+            "machine": platform.node(), "platform": platform.platform(),
+            "uv": "0.7.13",
+            "packages": sorted(packages, key=lambda package: package["name"]),
+        }
+        return {**record, "available": True}
+    evidence.step("runtime-inventory-probe", probe)
+    return record.get("identity")
+
+
+def runtime_gate(evidence, uv, book, selected, forced):
+    evidence.run("uv-version", [uv, "--version"], capture=True)
+    if evidence.data["steps"][-1]["output"].split()[:2] != ["uv", "0.7.13"]:
+        raise GateFailure(1)
+    book.runtime = probe_runtime(evidence, uv)
+    def install():
+        evidence.run("lock-check", [uv, "lock", "--check"])
+        evidence.run("frozen-install", [uv, "sync", "--frozen"])
+        book.runtime = probe_runtime(evidence, uv)
+        if book.runtime is None:
+            raise GateFailure(1)
+    book.reuse_or_run("runtime", install, selected, force=forced)
+    if book.runtime is None:
+        raise GateFailure(1)
+
+
+def docker_identity(evidence):
     evidence.step("local-docker-boundary", check_local_docker)
-    # Check the entire committed tree for Git whitespace errors, not just the last diff.
+    docker = ["docker", "--context", "default"]
+    evidence.run("docker-version", [*docker, "version", "--format", "{{.Server.Version}}"],
+                 env=docker_environment(), capture=True)
+    server = evidence.data["steps"][-1]["output"]
+    evidence.run("compose-version", [*docker, "compose", "version"],
+                 env=docker_environment(), capture=True)
+    compose = evidence.data["steps"][-1]["output"]
+    return {"server": server, "compose": compose, "machine": platform.node()}
+
+
+def formatting_gate(evidence):
     empty = subprocess.run(
         ["git", "hash-object", "-t", "tree", "--stdin"], input="",
         cwd=ROOT, env=command_environment(), check=True, capture_output=True, text=True,
     ).stdout.strip()
-    run("formatting-whitespace", ["git", "diff", "--check", empty, "HEAD"])
-    run("ruff", [*uv_run, "ruff", "check", "."])
-    run("python-whitespace", [*uv_run, "ruff", "check", "--select", "W", "."])
-    sql_files = tracked_sql()
-    if not sql_files:
-        raise GateFailure(1)
-    run("sqlfluff", [*uv_run, "sqlfluff", "lint", *sql_files])
-    secret_scan(evidence)
+    evidence.run("formatting-whitespace", ["git", "diff", "--check", empty, "HEAD"])
+
+
+def cli_gate(evidence, uv):
+    cli = [uv, "run", "--frozen", "--no-sync", "python", "-m", "scripts.cli"]
+    run = evidence.run
     run("cli-help", [*cli, "--help"])
     run("cli-invalid-environment", [*cli, "setup", "--environment", "postgres"], expected=2)
     run("cli-unimplemented", [*cli, "all", "--environment", "ci-small"], expected=3)
@@ -313,7 +375,22 @@ def run_acceptance(evidence, uv):
             "name": "windows-powershell", "status": "not_applicable_on_platform"
         })
         evidence.save()
-    run_suite(evidence, uv, "unit-and-contract-tests", ["tests", "-m", "not database"])
+
+
+def contract_gate(evidence, uv):
+    # Combined Phase 1 must contain actual non-foundation tests. No empty-suite pass.
+    files = git("ls-files", "--", "tests").splitlines()
+    if not any(not path.startswith("tests/foundation/") and
+               (Path(path).name.startswith("test_") or Path(path).name.endswith("_test.py"))
+               and path.endswith(".py") for path in files):
+        raise ValueError("Combined contract tests are not present")
+    run_suite(evidence, uv, "contract-tests",
+              ["tests", "--ignore=tests/foundation", "-m", "not database"])
+
+
+def run_database(evidence, uv):
+    cli = [uv, "run", "--frozen", "--no-sync", "python", "-m", "scripts.cli"]
+    run = evidence.run
     evidence.step("fresh-target-preflight", fresh_targets)
 
     created = []
@@ -356,6 +433,50 @@ def run_acceptance(evidence, uv):
         raise failure
 
 
+
+def run_acceptance(evidence, uv, prior=None, focus=None):
+    selected = set(focus or GATES)
+    # Runtime prerequisites are required for any Python-dependent gate. On resume,
+    # probe the actual environment before accepting previous runtime receipts.
+    if selected & RUNTIME_GATES or prior:
+        selected.add("runtime")
+    identity = assert_checkout(evidence.data["expected_commit"], evidence.data["expected_tree"])
+    book = ReceiptBook(evidence, git, identity, prior)
+    evidence.step("source-only-governance", check_no_hosted_workflows)
+    if "runtime" in selected:
+        runtime_gate(evidence, uv, book, selected, bool(focus and "runtime" in focus))
+    if selected & {"database", "secrets"} or (
+        prior and any(prior.get("gates", {}).get(gate, {}).get("status") in
+                      ("EXECUTED — PASS", "CARRIED FORWARD — JUSTIFIED")
+                      for gate in ("database", "secrets"))
+    ):
+        book.docker = docker_identity(evidence)
+    uv_run = [uv, "run", "--frozen", "--no-sync"]
+    def ruff_gate():
+        evidence.run("ruff", [*uv_run, "ruff", "check", "."])
+        evidence.run("python-whitespace", [*uv_run, "ruff", "check", "--select", "W", "."])
+    def sql_gate():
+        files = tracked_sql()
+        if not files:
+            raise GateFailure(1)
+        evidence.run("sqlfluff", [*uv_run, "sqlfluff", "lint", *files])
+    actions = {
+        "formatting": lambda: formatting_gate(evidence),
+        "ruff": ruff_gate,
+        "sqlfluff": sql_gate,
+        "secrets": lambda: secret_scan(evidence),
+        "cli": lambda: cli_gate(evidence, uv),
+        "foundation-tests": lambda: run_suite(
+            evidence, uv, "foundation-tests", ["tests/foundation", "-m", "not database"]
+        ),
+        "contract-tests": lambda: contract_gate(evidence, uv),
+        "database": lambda: run_database(evidence, uv),
+    }
+    for gate, action in actions.items():
+        book.reuse_or_run(gate, action, selected, force=bool(focus and gate in focus))
+    return book.complete()
+
+
 def parser():
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("--environment", choices=["ci-small"], required=True)
@@ -363,6 +484,9 @@ def parser():
                         help="Explicitly permit creation and deletion of a fresh release-full target")
     result.add_argument("--expected-commit", required=True)
     result.add_argument("--expected-tree", required=True)
+    result.add_argument("--resume", type=Path, help="Prior local verification.json receipt")
+    result.add_argument("--gate", action="append", choices=GATES,
+                        help="Force a focused gate; repeat for multiple gates")
     return result
 
 
@@ -381,6 +505,7 @@ def main(argv=None):
         return 1
     try:
         identity = assert_checkout(args.expected_commit, args.expected_tree)
+        prior = read_prior(args.resume)
     except Exception:
         print("Checkout identity or cleanliness check failed", file=sys.stderr)
         return 1
@@ -393,7 +518,9 @@ def main(argv=None):
     evidence.save()
     code = 0
     try:
-        run_acceptance(evidence, uv)
+        complete = run_acceptance(evidence, uv, prior, args.gate)
+        if not complete:
+            code = 4
     except GateFailure as exc:
         code = exc.code
     except KeyboardInterrupt:
@@ -409,7 +536,7 @@ def main(argv=None):
             evidence.data["identity_recheck"] = "failed"
             code = code or 1
         evidence.data.update(
-            status="pass" if code == 0 else "fail",
+            status="pass" if code == 0 else ("incomplete" if code == 4 else "fail"),
             exit_code=code,
             finished_utc=datetime.now(UTC).isoformat(),
         )

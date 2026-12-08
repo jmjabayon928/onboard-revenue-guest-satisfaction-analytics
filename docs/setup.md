@@ -78,3 +78,28 @@ About separately on Windows; do not infer it.
 Generation, loading, dbt builds, reconciliation, notebooks, statistical
 recovery and Power BI verification remain later-phase gates, not foundation
 passes. Extend the local harness when those implementations are available.
+
+## Resume and focused verification
+
+After a failed gate, retain its `verification.json`. Use the same command with
+`--resume <prior-verification.json>` and the reviewed current commit/tree.
+Successful gates are reused only when their original source identity, exact
+Git object diff, dependency scope and required runtime identity permit it.
+The report preserves each original command, tested commit/tree and the
+impact justification. Source changes invalidate affected gates; history
+scanning runs again after any commit change. A matching installed package
+inventory and Python environment avoid repeating frozen installation.
+
+Use `--gate foundation-tests`, `--gate contract-tests`, `--gate ruff`, or
+another named gate to force only selected work plus prerequisites. Repeat
+`--gate` for several gates. Other successful receipts may carry forward.
+An incomplete focused run exits 4; only a complete accepted gate inventory
+exits 0. Use its new receipt with `--resume` to continue outstanding work.
+The database gate is indivisible: fresh setup, both permission checks,
+isolation and successful teardown are required. A failed or affected database
+gate runs again from fresh targets, never from stale live assumptions.
+
+Full acceptance requires actual non-foundation contract tests in the combined
+checkout. Do not run separate full acceptance for each foundation workstream.
+Local receipts retain structured failure codes and test names without raw
+failure output. Reports are trusted workstation evidence, not signed attestations.
