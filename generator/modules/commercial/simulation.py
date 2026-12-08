@@ -282,7 +282,7 @@ class Simulation:
         def purchase(guest, item, itinerary_day, *, hour=13, minute=0, discount=0,
                      precruise=False, price=None, offer=None, treatment=False,
                      exposed=False, random_lifecycle=True, outcome="delivered", wait=0,
-                     negative_gaming=False):
+                     negative_gaming=False, variable_unit_cost=None):
             nonlocal serial
             venue, product = item
             serial += 1
@@ -303,6 +303,7 @@ class Simulation:
                 guest=guest, sailing=sailing, product=product, venue=venue,
                 service_date=d, purchase_at=purchase_at, service_at=service_at,
                 key=key, discount=discount, price=price, outcome=outcome,
+                variable_unit_cost=variable_unit_cost,
             )
             if negative_gaming:
                 delta = gaming_loss(original, service_at, Decimal(original["unit_price"]))
@@ -446,6 +447,7 @@ class Simulation:
                             tr, exp = members[guest["guest_id"]]
                             purchase(guest, item, itinerary_day, hour=hour + random.randrange(2),
                                      minute=random.randrange(60), price=Decimal(price) / 100,
+                                     variable_unit_cost=Decimal(e4["variable_cost_cents"]) / 100,
                                      discount=self.discount["happy_hour"] if active and hour == 16 else 0,
                                      offer=iid if hour == 16 else None, treatment=tr, exposed=exp)
             if kind in ("sea", "port") and catalogs["Spa"]:

@@ -6,11 +6,11 @@ from generator.modules.commercial.common import ZERO, amount, day, ident, instan
 
 
 def sale(*, guest, sailing, product, venue, service_date, purchase_at, service_at,
-         key, discount=0, quantity=1, outcome="delivered", price=None):
+         key, discount=0, quantity=1, outcome="delivered", price=None, variable_unit_cost=None):
     """Create a complete source sale with company-share, tax-exclusive unit price."""
     units = Decimal(str(quantity))
     unit_price = money(product["unit_price"] if price is None else price)
-    unit_cost = money(product["unit_cost"])
+    unit_cost = money(product["unit_cost"] if variable_unit_cost is None else variable_unit_cost)
     model = product["commercial_model"]
     booking = None
     if model in ("commission", "concession"):
@@ -27,7 +27,8 @@ def sale(*, guest, sailing, product, venue, service_date, purchase_at, service_a
         tax = ZERO
     else:
         tax = money(net * Decimal("0.05"))
-    delivery_cost = money(net * Decimal("0.025"))
+    # A configured all-in variable unit cost already includes delivery cost.
+    delivery_cost = ZERO if variable_unit_cost is not None else money(net * Decimal("0.025"))
     sale_line_id = ident("line", key)
     outcome_at = service_at if outcome != "prepaid" else purchase_at
     return {

@@ -37,7 +37,9 @@ projection is not production recognition, ingestion, or reconciliation.
 
 Happy hour uses randomized sailing arms in ship/itinerary pairs and separate
 16–18 and 18–20 bar windows; Photo 18–20 is an additional spillover component.
-Control sailings supply observed counterfactuals. Port spa uses guest-level
+Both bar windows use the configured E4 all-in variable cost per unit, represented
+as unit COGS with no additional delivery-cost deduction. Control sailings
+supply observed counterfactuals. Port spa uses guest-level
 randomization before exposure; requests are limited by observed venue capacity.
 Retail timing uses separate randomized sailing arms with two windows (last
 sea day and debark morning). Eligibility retains all qualifying guests,

@@ -446,8 +446,12 @@ def observed(config, foundation, commercial):
                 placebo = [r for r in relevant if begin - timedelta(hours=4) <= instant(
                     r["service_at"]
                 ) < begin - timedelta(hours=2)]
-                rev = lambda rows: sum(r["net_cents"] for r in rows)
-                margin = lambda rows: sum(r["margin_cents"] for r in rows)
+                def rev(rows):
+                    return sum(r["net_cents"] for r in rows)
+
+                def margin(rows):
+                    return sum(r["margin_cents"] for r in rows)
+
                 data["E4"].append({
                     "sailing": sid, "arm": arm, "ship": ship, "itinerary": itinerary,
                     "values": [

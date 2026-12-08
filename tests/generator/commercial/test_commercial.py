@@ -311,3 +311,26 @@ def test_fixture_effect_audit_never_certifies_insufficient_samples(foundation):
         json.dumps(report, allow_nan=False)
     finally:
         commercial.close()
+
+
+def test_happy_hour_configured_all_in_variable_cost(foundation):
+    cfg = config(effects={"E4": {"variable_cost_cents": 673}})
+    cfg["quality"] = {key: {**value, "enabled": False} for key, value in cfg["quality"].items()}
+    commercial = generate_commercial(cfg, foundation)
+    try:
+        instances = [r for r in commercial["promotion_instances"] if r["promotion_id"] == "happy_hour"]
+        matched = []
+        for row in commercial["transactions"]:
+            if row["event_type"] != "sale":
+                continue
+            for instance in instances:
+                if (row["sailing_id"] == instance["sailing_id"]
+                        and row["venue_id"] == instance["venue_id"]
+                        and instant(instance["window_start_at"]) <= instant(row["service_status_at"])
+                        < instant(instance["evaluation_end_at"])):
+                    matched.append(row)
+        assert matched
+        assert all(r["unit_cost"] == "6.73" and r["other_variable_cost"] == "0.00"
+                   for r in matched)
+    finally:
+        commercial.close()

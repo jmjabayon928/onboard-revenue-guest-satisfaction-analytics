@@ -18,7 +18,9 @@ def test_public_answer_key_preserves_accepted_bounds_and_seed_set():
 
 def test_cluster_intervals_are_reproducible():
     rows = [[i, 10] for i in range(1, 13)]
-    statistic = lambda a: {"share": a[0] / a[1]}
+    def statistic(a):
+        return {"share": a[0] / a[1]}
+
     a = cluster_bootstrap(rows, statistic, label="test", replicates=100)
     b = cluster_bootstrap(rows, statistic, label="test", replicates=100)
     assert a == b
