@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16.9-bookworm
+    environment:
+      POSTGRES_DB: ${AURELIA_DATABASE:?select an environment through the CLI}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${AURELIA_ADMIN_PASSWORD:?use CLI setup}
+    ports:
+      - "127.0.0.1:${AURELIA_PORT:?use CLI setup}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+volumes:
+  postgres-data:

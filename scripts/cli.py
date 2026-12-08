@@ -1,0 +1,65 @@
+"""Shared entry point for the local analytics lifecycle."""
+
+import argparse
+import os
+import subprocess
+import sys
+
+from .database import setup, teardown
+from .environments import ROOT, TARGETS, target_for
+
+COMMANDS = ("setup", "generate", "load", "build", "test", "analyze", "verify", "all")
+
+
+def parser() -> argparse.ArgumentParser:
+    root = argparse.ArgumentParser(description=__doc__)
+    commands = root.add_subparsers(dest="command", required=True)
+    for name in COMMANDS:
+        cmd = commands.add_parser(name)
+        cmd.add_argument("--environment", required=True, choices=TARGETS)
+        if name == "setup":
+            cmd.add_argument("--teardown", action="store_true",
+                             help="Delete only the explicitly selected, verified local target")
+        if name == "generate":
+            cmd.add_argument("--scenario", type=str)
+    return root
+
+
+def validate_scenario_file(path: str):
+    import yaml
+    from generator.validation.scenario import validate_scenario
+
+    with open(path, encoding="utf-8") as stream:
+        return validate_scenario(yaml.safe_load(stream))
+
+
+def main(argv=None) -> int:
+    args = parser().parse_args(argv)
+    try:
+        target = target_for(args.environment)
+        if args.command == "setup":
+            (teardown if args.teardown else setup)(target)
+        elif args.command in ("test", "verify"):
+            tests = ["tests/foundation"]
+            if args.command == "verify":
+                tests += ["-m", "database"]
+            else:
+                tests += ["-m", "not database"]
+            subprocess.run([sys.executable, "-m", "pytest", *tests], cwd=ROOT, check=True,
+                           env={**os.environ, "AURELIA_TEST_ENVIRONMENT": target.environment})
+        else:
+            if args.command == "generate" and args.scenario:
+                validate_scenario_file(args.scenario)
+            print(f"{args.command}: not implemented in the current phase", file=sys.stderr)
+            return 3
+        return 0
+    except subprocess.CalledProcessError as exc:
+        return exc.returncode if exc.returncode > 0 else 1
+    except Exception as exc:
+        # Avoid printing exception strings that may contain database credentials.
+        print(f"Command failed: {type(exc).__name__}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,81 @@
+"""Bootstrap roles and verify the local database identity before use."""
+
+from .environments import ROOT, Target, compose, credentials
+
+
+def connect(target: Target, passwords: dict[str, str], role: str):
+    import psycopg
+
+    users = {"admin": "postgres", "pipeline": "aurelia_pipeline", "bi": "aurelia_bi"}
+    return psycopg.connect(
+        host="127.0.0.1", port=target.port, dbname=target.database,
+        user=users[role], password=passwords[role], connect_timeout=5,
+        options="-c search_path=pg_catalog",
+    )
+
+
+def assert_identity(conn, target: Target) -> None:
+    row = conn.execute(
+        "SELECT current_database(), current_setting('server_version_num')::integer"
+    ).fetchone()
+    if row[0] != target.database or not 160000 <= row[1] < 170000:
+        raise ValueError("Unexpected PostgreSQL target or major version")
+    marker = conn.execute("SELECT environment FROM foundation.identity").fetchall()
+    if marker != [(target.environment,)]:
+        raise ValueError("Database ownership marker does not match selected environment")
+
+
+def setup(target: Target) -> None:
+    from psycopg import sql
+
+    passwords = credentials(target, create=True)
+    compose(target, passwords, "up", "-d", "--wait")
+    with connect(target, passwords, "admin") as conn:
+        row = conn.execute(
+            "SELECT current_database(), current_setting('server_version_num')::integer"
+        ).fetchone()
+        if row[0] != target.database or not 160000 <= row[1] < 170000:
+            raise ValueError("Unexpected database identity")
+        exists = conn.execute("SELECT to_regclass('foundation.identity')").fetchone()[0]
+        if exists is not None:
+            assert_identity(conn, target)
+        else:
+            schemas = conn.execute(
+                "SELECT nspname FROM pg_namespace WHERE nspname NOT LIKE 'pg_%' "
+                "AND nspname NOT IN ('public', 'information_schema')"
+            ).fetchall()
+            roles = conn.execute(
+                "SELECT rolname FROM pg_roles WHERE rolname IN "
+                "('aurelia_pipeline', 'aurelia_bi')"
+            ).fetchall()
+            if schemas or roles:
+                raise ValueError("Refusing to bootstrap a nonempty or unrecognized target")
+        for role in ("pipeline", "bi"):
+            name = f"aurelia_{role}"
+            if not conn.execute(
+                "SELECT 1 FROM pg_roles WHERE rolname = %s", (name,)
+            ).fetchone():
+                conn.execute(sql.SQL("CREATE ROLE {} LOGIN").format(sql.Identifier(name)))
+            conn.execute(sql.SQL(
+                "ALTER ROLE {} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
+                "NOINHERIT NOREPLICATION NOBYPASSRLS PASSWORD {}"
+            ).format(sql.Identifier(name), sql.Literal(passwords[role])))
+        conn.execute(sql.SQL("REVOKE CONNECT, TEMPORARY ON DATABASE {} FROM PUBLIC")
+                     .format(sql.Identifier(target.database)))
+        conn.execute(sql.SQL("GRANT CONNECT ON DATABASE {} TO aurelia_pipeline, aurelia_bi")
+                     .format(sql.Identifier(target.database)))
+        conn.execute((ROOT / "infrastructure" / "bootstrap.sql").read_text())
+        conn.execute(
+            "INSERT INTO foundation.identity (environment) VALUES (%s) ON CONFLICT DO NOTHING",
+            (target.environment,),
+        )
+        assert_identity(conn, target)
+
+
+def teardown(target: Target) -> None:
+    passwords = credentials(target)
+    # Authenticate and check identity before any deletion. Never delete a volume
+    # merely because its name resembles this project's name.
+    with connect(target, passwords, "admin") as conn:
+        assert_identity(conn, target)
+    compose(target, passwords, "down", "--volumes")
