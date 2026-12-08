@@ -1,0 +1,106 @@
+"""Validate and normalize the public version 1 scenario contract."""
+from collections.abc import Mapping
+from copy import deepcopy
+from datetime import date
+import json
+import math
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+
+class ScenarioValidationError(ValueError):
+    """Invalid scenario configuration."""
+
+
+_SCHEMA = Path(__file__).resolve().parents[2] / "config" / "scenarios" / "schema.json"
+_FLEET = [
+    {"id": "dawn", "lower_berths": 2800, "max_capacity": 3200},
+    {"id": "horizon", "lower_berths": 1600, "max_capacity": 1850},
+]
+_PERIODS = {
+    "fixture": ("2025-06-28", "2025-07-06", "2025-08-05"),
+    "small": ("2025-07-01", "2025-09-30", "2025-10-30"),
+    "full": ("2023-01-01", "2025-12-31", "2026-01-30"),
+}
+
+
+def _defaults(value, schema):
+    if isinstance(value, dict):
+        for key, rule in schema.get("properties", {}).items():
+            if key not in value:
+                if "default" in rule:
+                    value[key] = deepcopy(rule["default"])
+                elif rule.get("type") == "object":
+                    value[key] = {}
+            if key in value:
+                _defaults(value[key], rule)
+    elif isinstance(value, list):
+        for item in value:
+            _defaults(item, schema.get("items", {}))
+
+
+def _finite(value):
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ScenarioValidationError("Non-finite numeric value")
+    if isinstance(value, dict):
+        for item in value.values():
+            _finite(item)
+    elif isinstance(value, list):
+        for item in value:
+            _finite(item)
+
+
+def validate_scenario(config):
+    """Return a new JSON-compatible mapping; reject invalid values with ValueError."""
+    if not isinstance(config, Mapping):
+        raise ScenarioValidationError("Scenario must be a mapping")
+    result = deepcopy(dict(config))
+    _finite(result)
+    schema = json.loads(_SCHEMA.read_text(encoding="utf-8"))
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    errors = sorted(validator.iter_errors(result), key=lambda e: list(map(str, e.path)))
+    if errors:
+        raise ScenarioValidationError(f"{errors[0].json_path}: {errors[0].message}")
+    scale = result.get("scale", "small")
+    for key, value in zip(("reporting_start", "reporting_end", "cutoff"), _PERIODS[scale]):
+        result.setdefault(key, value)
+    result.setdefault("ships", deepcopy(_FLEET if scale == "full" else _FLEET[:1]))
+    result.setdefault("scenario", "fixture" if scale == "fixture" else "controlled")
+    result.setdefault("itineraries", {}).setdefault("alaska", scale == "full")
+    _defaults(result, schema)
+    errors = list(validator.iter_errors(result))
+    if errors:
+        raise ScenarioValidationError(f"{errors[0].json_path}: {errors[0].message}")
+    start, end, cutoff = (date.fromisoformat(result[k]) for k in
+                          ("reporting_start", "reporting_end", "cutoff"))
+    if not start <= end <= cutoff:
+        raise ScenarioValidationError("Require reporting_start <= reporting_end <= cutoff")
+    if (scale == "fixture") != (result["scenario"] == "fixture"):
+        raise ScenarioValidationError("Fixture scale and scenario must be paired")
+    variant = result["variant"]
+    if variant != "standard" and result["scenario"] != "controlled":
+        raise ScenarioValidationError("Variants require controlled scenario")
+    ships = result["ships"]
+    if len(ships) != (2 if scale == "full" else 1):
+        raise ScenarioValidationError("Fleet size must match scale")
+    if len({s["id"] for s in ships}) != len(ships):
+        raise ScenarioValidationError("Duplicate ship identifier")
+    itinerary = result["itineraries"]
+    if not any(itinerary[k] for k in ("caribbean", "bahamas", "alaska")):
+        raise ScenarioValidationError("At least one itinerary must be enabled")
+    if itinerary["alaska"] and not any(s["id"] == "horizon" for s in ships):
+        raise ScenarioValidationError("Alaska requires Horizon")
+    if itinerary["alaska"] and not (itinerary["caribbean"] or itinerary["bahamas"]):
+        raise ScenarioValidationError("Alaska-only scheduling is not supported")
+    if itinerary["occupancy_min"] > itinerary["occupancy_max"]:
+        raise ScenarioValidationError("Occupancy minimum exceeds maximum")
+    for ship in ships:
+        if ship["max_capacity"] < ship["lower_berths"]:
+            raise ScenarioValidationError("Physical capacity is below lower berths")
+        if itinerary["occupancy_max"] * ship["lower_berths"] > ship["max_capacity"]:
+            raise ScenarioValidationError("Occupancy exceeds physical capacity")
+    quality = result["quality"]
+    if quality["Q2"]["rate"] + quality["Q2"]["refund_rate"] > 1:
+        raise ScenarioValidationError("Void and refund shares exceed original sales")
+    return result
