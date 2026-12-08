@@ -1,0 +1,398 @@
+{
+  "version": "1.0",
+  "status": "preregistered_public_generator_audit_truth",
+  "source": "Phase 1 accepted effect specifications; no post-observation modifications",
+  "seed_set": [
+    42,
+    104729,
+    130363
+  ],
+  "bootstrap": {
+    "replicates": 2000,
+    "seed": 7301,
+    "level": 0.95
+  },
+  "standard_effect_parameters": {
+    "E1": {
+      "sea_port_yield_ratio": 1.6
+    },
+    "E2": {
+      "precruise_booking_share": 0.7
+    },
+    "E3": {
+      "embark_package_share": 0.65
+    },
+    "E4": {
+      "window_volume_multiplier": 1.35,
+      "adjacent_volume_multiplier": 0.9,
+      "window_baseline_units": 100,
+      "adjacent_baseline_units": 50,
+      "window_price_cents": 1000,
+      "adjacent_price_cents": 1000,
+      "discount_rate": 0.05555555555555555,
+      "variable_cost_cents": 400,
+      "execution_cost_cents": 0
+    },
+    "E5": {
+      "discount_rate": 0.2,
+      "booking_multiplier": 1.4
+    },
+    "E6": {
+      "last_sea_sales_multiplier": 1.5,
+      "debark_sales_multiplier": 0.85
+    },
+    "E7": {
+      "top_tier_multiplier": 1.8,
+      "suite_multiplier": 2.5,
+      "family_per_capita_multiplier": 0.8,
+      "family_photo_multiplier": 1.4
+    },
+    "E8": {
+      "seasonal_propensity_multiplier": 1.2
+    },
+    "E9": {
+      "start_date": "2025-07-01",
+      "capacity_multiplier": 0.8,
+      "wait_minutes_per_utilization": 20,
+      "conversion_wait_slope": 0.01,
+      "csat_wait_slope": 0.04
+    },
+    "E10": {
+      "recommendation_spend_correlation": 0.3
+    },
+    "E11": {
+      "issue_csat_decrement": 1.2
+    }
+  },
+  "bounds": {
+    "E1": {
+      "sea_port_yield_uplift": [
+        0.5,
+        0.7
+      ]
+    },
+    "E2": {
+      "precruise_booking_share": [
+        0.65,
+        0.75
+      ],
+      "port_service_share": [
+        1,
+        1
+      ]
+    },
+    "E3": {
+      "embark_unit_share": [
+        0.6,
+        0.7
+      ]
+    },
+    "E4": {
+      "window_volume_ratio": [
+        1.25,
+        1.45
+      ],
+      "adjacent_volume_ratio": [
+        0.82,
+        0.98
+      ],
+      "two_window_net_uplift": [
+        0.08,
+        0.22
+      ]
+    },
+    "E5": {
+      "booking_ratio": [
+        1.25,
+        1.55
+      ],
+      "net_uplift": [
+        0.05,
+        0.19
+      ]
+    },
+    "E6": {
+      "last_sea_sales_ratio": [
+        1.35,
+        1.65
+      ],
+      "debark_sales_ratio": [
+        0.75,
+        0.95
+      ]
+    },
+    "E7": {
+      "top_tier_ratio": [
+        1.5,
+        2.1
+      ],
+      "suite_ratio": [
+        2.1,
+        2.9
+      ],
+      "family_ratio": [
+        0.65,
+        0.95
+      ],
+      "family_photo_ratio": [
+        1.1,
+        1.7
+      ]
+    },
+    "E8": {
+      "season_ratio": [
+        1.1,
+        1.3
+      ]
+    },
+    "E9": {
+      "dining_csat_did": [
+        -1.35,
+        -0.65
+      ],
+      "revenue_budget_variance": [
+        -0.24,
+        -0.12
+      ]
+    },
+    "E10": {
+      "pearson": [
+        0.2,
+        0.4
+      ]
+    },
+    "E11": {
+      "issue_csat_difference": [
+        -1.5,
+        -0.9
+      ]
+    }
+  },
+  "diagnostic_policy": {
+    "note": "Operationalize Phase 1 material-placebo/pretrend requirement prospectively. Diagnostic thresholds are not effect recovery tolerances.",
+    "promotion_placebo_absolute_fraction": 0.1,
+    "dining_placebo_absolute_points": 0.25,
+    "dining_pretrend_absolute_points_per_month": 0.05
+  },
+  "null_promotion": {
+    "full_scope_uplift": [
+      -0.08,
+      0.08
+    ],
+    "maximum_positive_exclusions_across_three_seeds": 1
+  },
+  "unprofitable_promotion": {
+    "incremental_margin_upper_exclusive": 0
+  },
+  "effect_specifications": [
+    {
+      "id": "E1",
+      "population": "Spa, eligible guest-days on sea or port days; aggregate sailing/day",
+      "design": "Within ship/itinerary and comparable season/day-of-week; matched sea/port days, no conditioning on purchasers",
+      "estimand": "Ratio of net service revenue per eligible PCD, sea/port minus 1",
+      "target": "0.60",
+      "tolerance": "0.50–0.70",
+      "seed_set": [
+        42,
+        104729,
+        130363
+      ],
+      "minimum_sample": "12 independent sailings, ≥24 sea and ≥24 port days",
+      "uncertainty": "Sailing-cluster bootstrap; report 95% CI",
+      "diagnostics": "Eligibility/zero-spend, open hours, mix and day coverage",
+      "acceptance": "Ratio in range per qualifying controlled seed; positive estimate; disclose CI and underpowering",
+      "generator_validation_required": true,
+      "analytical_rediscovery_required": true
+    },
+    {
+      "id": "E2",
+      "population": "All excursion bookings and delivered service events; booking/service line",
+      "design": "Classify purchases by timestamp before embarkation; verify service against itinerary port days",
+      "estimand": "Pre-cruise booking share; port-day service fraction",
+      "target": "0.70; port-day fraction 1",
+      "tolerance": "0.65–0.75; port-day fraction exactly 1",
+      "seed_set": [
+        42,
+        104729,
+        130363
+      ],
+      "minimum_sample": "≥400 bookings across ≥8 sailings",
+      "uncertainty": "Sailing-cluster bootstrap for share; exact invariant for dates",
+      "diagnostics": "Separate purchase, posting and service dates; no conflation",
+      "acceptance": "Share in range and every excursion service on port day",
+      "generator_validation_required": true,
+      "analytical_rediscovery_required": false
+    },
+    {
+      "id": "E3",
+      "population": "All beverage-package units for eligible sailing cohort, including pre-cruise",
+      "design": "Classify purchase ship-local date relative to embarkation",
+      "estimand": "Embarkation-day units / all units",
+      "target": "0.65",
+      "tolerance": "0.60–0.70",
+      "seed_set": [
+        42,
+        104729,
+        130363
+      ],
+      "minimum_sample": "≥400 units across ≥8 sailings",
+      "uncertainty": "Sailing-cluster bootstrap",
+      "diagnostics": "Purchase timestamp/date role, quantity denominator, zero-spend not denominator here",
+      "acceptance": "Share in range; retain pre-cruise units in denominator",
+      "generator_validation_required": true,
+      "analytical_rediscovery_required": false
+    },
+    {
+      "id": "E4",
+      "population": "Comparable bar venue-time clusters; all valid service sales 16–18 and 18–20 local time",
+      "design": "Preassigned cluster treatment/control or matched untreated windows with DID; same itinerary, season, weekday and venue type",
+      "estimand": "Volume ratios by window and full two-window net revenue increment / counterfactual",
+      "target": "1.35; 0.90; +0.15",
+      "tolerance": "1.25–1.45; 0.82–0.98; +0.08–0.22",
+      "seed_set": [
+        42,
+        104729,
+        130363
+      ],
+      "minimum_sample": "≥24 independent treatment and ≥24 control clusters; ≥200 baseline receipts per arm per window",
+      "uncertainty": "Cluster bootstrap at assignment/dependence unit, 95% CI",
+      "diagnostics": "Balance, pre-trend if DID, preperiod placebo, overlap and spillover; disjoint windows; discounts/costs once",
+      "acceptance": "All estimates in ranges in standard controlled scenario; report adjacent displacement and full-scope incremental margin",
+      "generator_validation_required": true,
+      "analytical_rediscovery_required": true
+    },
+    {
+      "id": "E5",
+      "population": "Spa port-day eligible guest/sailing or venue-time units, adequate available slots",
+      "design": "Prespecified assignment, ITT; comparable untreated port days, match service mix and capacity",
+      "estimand": "Booking ratio and net service revenue ratio minus 1",
+      "target": "1.40; +0.12",
+      "tolerance": "1.25–1.55; +0.05–0.19",
+      "seed_set": [
+        42,
+        104729,
+        130363
+      ],
+      "minimum_sample": "≥24 clusters per arm for cluster design or ≥400 assigned guests per arm over ≥12 sailings",
+      "uncertainty": "Clustered 95% CI at assignment/dependence unit",
+      "diagnostics": "Capacity constraints, service mix, discount exactly 20%, preperiod placebo, pre-trend if DID",
+      "acceptance": "Both targets in range; adequate capacity documented; no conditioning on redeemers",
+      "generator_validation_required": true,
+      "analytical_rediscovery_required": true
+    },
+    {
+      "id": "E6",
+      "population": "Retail service sales last sea day and debark morning, sailing/day",
+      "design": "Matched day type, local hours, ship/itinerary and season",
+      "estimand": "Sales ratios vs comparable baseline, both windows",
+      "target": "1.50; 0.85",
+      "tolerance": "1.35–1.65; 0.75–0.95",
+      "seed_set": [
+        42,
+        104729,
+        130363
+      ],
+      "minimum_sample": "≥24 sailings with both applicable windows",
+      "uncertainty": "Sailing-cluster bootstrap",
+      "diagnostics": "Separate service windows including debark; report combined net revenue, no debark PCD",
+      "acceptance": "Both ratios within range",
+      "generator_validation_required": true,
+      "analytical_rediscovery_required": false
+    },
+    {
+      "id": "E7",
+      "population": "Eligible guest-sailings including zero spend",
+      "design": "Prespecified adjusted propensity model with loyalty, cabin, family, itinerary, season and ship; interactions documented",
+      "estimand": "Conditional top-tier, suite, family per-capita and family Photo propensity ratios, holding other factors fixed",
+      "target": "1.8; 2.5; 0.8; 1.4",
+      "tolerance": "1.5–2.1; 2.1–2.9; 0.65–0.95; 1.1–1.7",
+      "seed_set": [
+        42,
+        104729,
+        130363
+      ],
+      "minimum_sample": "≥400 guest-sailings in each focal segment, ≥12 sailings",
+      "uncertainty": "Sailing-cluster bootstrap/model robust covariance",
+      "diagnostics": "Support/overlap, adjusted effects not raw ratios, sparse strata",
+      "acceptance": "Ratios within bounds; family per capita lower and Photo higher; no causal claim",
+      "generator_validation_required": true,
+      "analytical_rediscovery_required": false
+    },
+    {
+      "id": "E8",
+      "population": "Eligible guest-days/guest-sailings across seasons",
+      "design": "Compare prespecified summer/holiday and ordinary periods with ship/itinerary/price/occupancy controls",
+      "estimand": "Adjusted spending propensity ratio",
+      "target": "1.20",
+      "tolerance": "1.10–1.30",
+      "seed_set": [
+        42,
+        104729,
+        130363
+      ],
+      "minimum_sample": "≥12 sailings in each season group",
+      "uncertainty": "Sailing-cluster bootstrap",
+      "diagnostics": "Occupancy separate from PCD yield, price/mix adjustment, date coverage",
+      "acceptance": "Adjusted ratio within range",
+      "generator_validation_required": true,
+      "analytical_rediscovery_required": false
+    },
+    {
+      "id": "E9",
+      "population": "Horizon specialty dining venue-days July 2025 onward; comparator preperiod and unaffected comparable venues/ship",
+      "design": "Operational capacity reduction; reservations lost via capacity/wait conversion; CSAT responds to waits; controlled DID with season/day-type adjustment; independent approved budget",
+      "estimand": "Mean CSAT change and realized net revenue / allocated independent budget minus 1; mechanism diagnostics",
+      "target": "−1 point; −18%",
+      "tolerance": "−1.35 to −0.65; −0.24 to −0.12",
+      "seed_set": [
+        42,
+        104729,
+        130363
+      ],
+      "minimum_sample": "≥12 pre and ≥12 post Horizon sailings; ≥200 valid dining ratings per period; ≥12 comparator sailings per period",
+      "uncertainty": "Sailing-cluster bootstrap/DID with 95% CI",
+      "diagnostics": "Available vs planned slots, waits, requests, fulfilled/lost reservations, conversion; pre-trend and pre-onset placebo; budget independent; survey coverage",
+      "acceptance": "Both design targets in ranges plus mechanism direction evidence; do not force either realized target; missing Horizon not a pass",
+      "generator_validation_required": true,
+      "analytical_rediscovery_required": true
+    },
+    {
+      "id": "E10",
+      "population": "Canonical responding guest-sailings, individual 0–10 recommendation score and total spend",
+      "design": "Observational Pearson and Spearman; adjusted sensitivity with loyalty/cabin/ship/itinerary/coverage",
+      "estimand": "Pearson correlation",
+      "target": "0.30",
+      "tolerance": "0.20–0.40",
+      "seed_set": [
+        42,
+        104729,
+        130363
+      ],
+      "minimum_sample": "≥400 valid responding guest-sailings over ≥12 sailings",
+      "uncertainty": "Sailing-cluster bootstrap 95% CI",
+      "diagnostics": "Score distribution, spend skew, nonresponse, adjusted sensitivity, individual score not NPS",
+      "acceptance": "Positive correlation within controlled range; association only",
+      "generator_validation_required": true,
+      "analytical_rediscovery_required": true
+    },
+    {
+      "id": "E11",
+      "population": "Canonical responding guest-sailings, any issue across linked venues vs no issue",
+      "design": "Compare overall CSAT, adjust for prespecified composition/coverage; severity and multi-issue sensitivity",
+      "estimand": "Mean CSAT issue minus no issue",
+      "target": "−1.20",
+      "tolerance": "−1.50 to −0.90",
+      "seed_set": [
+        42,
+        104729,
+        130363
+      ],
+      "minimum_sample": "≥200 issue and ≥200 no-issue responses over ≥12 sailings",
+      "uncertainty": "Sailing-cluster bootstrap 95% CI",
+      "diagnostics": "Issue aggregation at response level; severity, selection and nonresponse; avoid duplicate responses",
+      "acceptance": "Negative difference in range; association only",
+      "generator_validation_required": true,
+      "analytical_rediscovery_required": true
+    }
+  ]
+}
