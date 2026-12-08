@@ -74,7 +74,8 @@ def _known(row, cutoff):
     )
 
 
-def recognized_sales(rows, cutoff, *, repairs=None, invalid=(), batches=(), duplicates=()):
+def recognized_sales(rows, cutoff, *, repairs=None, invalid=(), batches=(), duplicates=(),
+                     bookings=None):
     """Independent audit projection of observed valid lifecycle components, in cents.
 
     Original sale timestamps remain attached to the collapsed observation only
@@ -160,6 +161,8 @@ def recognized_sales(rows, cutoff, *, repairs=None, invalid=(), batches=(), dupl
         known = [e for e in completed if _known(e, cutoff)]
         if not _known(row, cutoff) or any(e["event_type"] == "void" for e in known):
             continue
+        if bookings is not None and net_sale > 0:
+            bookings.append({**row, "sale_units": float(Decimal(row["quantity"]))})
         status_known = row["service_status_at"] and instant(row["service_status_at"]).date() <= cutoff
         if not status_known or row["service_status"] != "delivered":
             if status_known and row["service_status"] in ("cancelled", "unfulfilled"):
@@ -230,6 +233,11 @@ def planned_budget(foundation, sailings, days, start, end, onset):
                     (sid, d, int(sailing["planned_guest_count"]))
                 )
     allocations = defaultdict(int)
+    expected_keys = {key for key, items in weights.items() if key[1] == "horizon" and any(
+        start <= d <= end and d >= onset and sailings[sid]["status"] == "completed"
+        for sid, d, _ in items
+    )}
+    seen = set()
     for row in foundation["budget"]:
         if (
             row["version_type"] != "approved"
@@ -237,7 +245,11 @@ def planned_budget(foundation, sailings, days, start, end, onset):
             or row["ship_id"] != "horizon"
         ):
             continue
-        items = weights.get((row["month"], row["ship_id"]), [])
+        key = (row["month"], row["ship_id"])
+        if key in seen:
+            raise ValueError("Multiple approved budget rows per monthly ship/center scope")
+        seen.add(key)
+        items = weights.get(key, [])
         total = sum(x[2] for x in items)
         value = cents(row["approved_amount"])
         if total <= 0:
@@ -255,6 +267,8 @@ def planned_budget(foundation, sailings, days, start, end, onset):
                 allocations[sid] += amount + (pos < residual)
         if sum(x[2] for x in ranked) + residual != value:
             raise ValueError("Budget allocation not reconciled")
+    if expected_keys - seen:
+        raise ValueError("Missing independently approved Horizon dining budget months")
     return allocations
 
 
@@ -326,8 +340,9 @@ def observed(config, foundation, commercial):
             return sum(g["eligible_from"] <= d and (
                 d <= g["eligible_to_exclusive"] if debark else d < g["eligible_to_exclusive"]
             ) for g in eligible_guests.values())
+        bookings = []
         sales = recognized_sales(tx_stream.take(sid), cutoff, repairs=repairs, invalid=invalid,
-                                 batches=batches, duplicates=duplicates)
+                                 batches=batches, duplicates=duplicates, bookings=bookings)
         by_center_date = defaultdict(list)
         spends = Counter()
         for row in sales:
@@ -373,14 +388,17 @@ def observed(config, foundation, commercial):
                 "sea_revenue", "sea_pcd", "port_revenue", "port_pcd", "sea_days", "port_days"
             )])
         if cohort:
-            excursion = [r for (center, _), rows in by_center_date.items()
+            excursion = [r for r in bookings
+                         if products[r["product_id"]]["revenue_center"] == "Shore Excursions"]
+            delivered = [r for (center, _), rows in by_center_date.items()
                          if center == "Shore Excursions" for r in rows if r["paid_purchase"]]
-            packages = [r for (center, _), rows in by_center_date.items()
-                        if center == "Beverage Packages" for r in rows if r["paid_purchase"]]
+            packages = [r for r in bookings
+                        if products[r["product_id"]]["revenue_center"] == "Beverage Packages"]
             data["E2"].append([
                 sum(instant(r["purchase_at"]) < instant(sailing["embark_at"]) for r in excursion),
                 len(excursion),
-                sum(date_rows[r["service_date"]]["day_type"] == "port" for r in excursion),
+                sum(date_rows[r["service_date"]]["day_type"] == "port" for r in delivered),
+                len(delivered),
             ])
             embark_offset = date_rows[sailing["embark_date"]]["local_utc_offset_minutes"]
             data["E3"].append([
@@ -451,6 +469,8 @@ def observed(config, foundation, commercial):
                     arm = members[row["guest_id"]]
                     spa_stats[arm + "_bookings"] += int(row["paid_purchase"])
                     spa_stats[arm + "_revenue"] += row["net_cents"]
+                    spa_stats[arm + "_margin"] += row["margin_cents"]
+                spa_stats["treatment_cost"] += costs[iid]
                 if prior:
                     for row in by_center_date["Spa", prior]:
                         if row["guest_id"] in members:
@@ -471,7 +491,7 @@ def observed(config, foundation, commercial):
         if spa_stats["treatment_eligible"] and spa_stats["control_eligible"]:
             data["E5"].append([spa_stats[arm + "_" + field] for arm in ("treatment", "control")
                                for field in ("eligible", "bookings", "revenue",
-                                             "placebo", "placebo_eligible")])
+                                             "placebo", "placebo_eligible", "margin", "cost")])
         if set(retail) == {"last_sea", "debark"}:
             a, rev, n = retail["last_sea"]
             b, rev2, n2 = retail["debark"]

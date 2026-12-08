@@ -37,7 +37,9 @@ def _finite(value):
         return {str(k): _finite(v) for k, v in value.items()}
     if isinstance(value, (list, tuple, np.ndarray)):
         return [_finite(v) for v in value]
-    if isinstance(value, (np.integer,)):
+    if isinstance(value, np.bool_):
+        return bool(value)
+    if isinstance(value, np.integer):
         return int(value)
     if isinstance(value, (float, np.floating)):
         return float(value) if math.isfinite(value) else None
@@ -224,15 +226,18 @@ def _e4(data, boot, policy):
 def _e5(data, boot, policy):
     rows = data["E5"]
     def estimate(a):
-        t, c = a[:5], a[5:]
+        t, c = a[:7], a[7:]
         return {
             "booking_ratio": ratio(ratio(t[1], t[0]), ratio(c[1], c[0])),
             "net_uplift": ratio(ratio(t[2], t[0]), ratio(c[2], c[0])) - 1,
             "full_scope_uplift": ratio(ratio(t[2], t[0]), ratio(c[2], c[0])) - 1,
             "placebo_uplift": ratio(ratio(t[3], t[4]), ratio(c[3], c[4])) - 1,
+            "incremental_margin_usd_per_eligible": (
+                ratio(t[5] - t[6], t[0]) - ratio(c[5] - c[6], c[0])
+            ) / 100,
         }
     point, ci = cluster_bootstrap(rows, estimate, label="E5", **boot)
-    t, c = sum(r[0] for r in rows), sum(r[5] for r in rows)
+    t, c = sum(r[0] for r in rows), sum(r[7] for r in rows)
     enough = len(rows) >= 12 and min(t, c) >= 400
     cap = dict(data["E5_capacity"])
     failures = []
@@ -549,6 +554,7 @@ def summarize_runs(runs):
     truth = read_truth()
     seeds = [r["seed"] for r in runs]
     seed_complete = sorted(seeds) == sorted(truth["seed_set"])
+    comparable_runs = len({(r["scale"], r["scenario"], r["variant"]) for r in runs}) == 1
     null = bool(runs) and all(r["variant"] == "null_effect" for r in runs)
     if null:
         required = ("E2", "E3", "E4", "E5")
@@ -562,11 +568,12 @@ def summarize_runs(runs):
         )
     else:
         required, positives, positive_ok = IDS, {}, True
-    passed = seed_complete and positive_ok and all(
+    passed = seed_complete and comparable_runs and positive_ok and all(
         all(r["effects"][e]["status"] == "passed" for e in required)
         and not r["quality_audit"]["invalid_financial_fixture_cases"] for r in runs
     )
-    return {"seed_set_complete": seed_complete, "required_effects": list(required),
+    return {"seed_set_complete": seed_complete, "comparable_runs": comparable_runs,
+            "required_effects": list(required),
             "null_positive_exclusions": positives, "status": "passed" if passed else "not_certified",
             "runs": runs}
 

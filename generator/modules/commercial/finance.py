@@ -117,7 +117,7 @@ def lifecycle(original, service_at, random, quality, *, allow_random=True):
     cost = original_cost(original)
     variable = Decimal(original["other_variable_cost"])
     if original["service_status"] in ("cancelled", "unfulfilled"):
-        when = service_at + timedelta(hours=1)
+        when = service_at
         if net > ZERO or tax > ZERO:
             rows.append(linked_event(original, "refund", when, refund=net, tax=-tax,
                                      cogs=-cost, variable=-variable, reason="never_delivered"))
