@@ -10,7 +10,7 @@ Scope: transactions/raw→staging. Detection: Same event ID and identical busine
 
 ## Q2
 
-Scope: transactions/staging→intermediate. Detection: Void or refund link missing/invalid, invalid state or cumulative refunds exceed original net sale. Treatment: Resolve valid lifecycle; exclude voided sale and void event from recognized revenue; preserve partial/late refund and cost evidence; quarantine invalid lifecycle. Evidence: Counts by sale/void/refund and signed amounts, original references. Configuration: `quality.Q2`. Blocks publication: Unresolved lifecycle or money mismatch. Acceptance fixture: Full/partial/late refund, invalid link, over-refund, cancelled service.
+Scope: transactions/staging→intermediate. Detection: Invalid event-field applicability/sign, void/refund original-sale link or state, cumulative refund/tax/cost reversal above original limits, adjustment without reason/authority or cancellation not fully reversed. Treatment: Apply financial_event_policy after raw capture; exclude valid voided sale and void from recognized revenue; explicit monetary refunds/adjustments and signed tax/cost evidence; quarantine invalid lifecycle. Evidence: Counts by sale/void/refund/adjustment, original links, signed amounts, refundable balances, authority and delivery/reversal evidence. Configuration: `quality.Q2`. Blocks publication: Unresolved lifecycle or money mismatch. Acceptance fixture: Arbitrary partial/full/late monetary refunds, tax-only reversal, signed adjustment, invalid link/sign/over-refund, void, cancelled service.
 
 ## Q3
 
@@ -26,7 +26,7 @@ Scope: guest_loyalty_history/intermediate. Detection: Multiple effective tier ev
 
 ## Q6
 
-Scope: transactions/raw→staging. Detection: Batch/venue-month outlier with corroborated cents unit evidence. Treatment: Normalize declared affected monetary fields exactly once; quarantine ambiguous evidence. Evidence: Batch key, outlier diagnostics, unit proof, pre/post money and correction marker. Configuration: `quality.Q6`. Blocks publication: Unresolved anomaly, repeat correction or residual mismatch. Acceptance fixture: 100× raw amount batch, exact correction, idempotence, unsupported evidence.
+Scope: transactions/raw→staging. Detection: Batch/venue-month outlier with corroborated cents unit evidence. Treatment: Normalize every nonnull monetary field listed in financial_event_policy.amounts.money_unit_fields exactly once from corroborated integer cents; preserve sign/null and never scale quantity; quarantine ambiguous evidence. Evidence: Batch key, outlier diagnostics, unit proof, pre/post money and correction marker. Configuration: `quality.Q6`. Blocks publication: Unresolved anomaly, repeat correction or residual mismatch. Acceptance fixture: 100× raw amount batch including signed refund/tax/adjustment/cost components; exact correction, idempotence and unsupported evidence.
 
 ## Q7
 
@@ -50,7 +50,7 @@ Scope: budget/intermediate→marts. Detection: Missing/duplicate allocation key,
 
 ## Q12
 
-Scope: transactions/intermediate→marts. Detection: Independent raw lifecycle money totals disagree with recognized/posting totals or invalid lifecycle. Treatment: Fail publication; explain timing/correction differences using evidence. Evidence: Expected/actual cents by service/posting date and lifecycle, difference/reason. Configuration: `quality.Q12`. Blocks publication: Any unexplained cent or invalid lifecycle. Acceptance fixture: Void/refund/reversal, tax, commission, prepayment, late restatement.
+Scope: transactions/intermediate→marts. Detection: Independent normalized raw event components and lifecycle controls disagree with recognized/posting component totals, unexplained cents, invalid recognition or adjustment authority. Treatment: Fail publication; explain timing/correction differences using evidence. Evidence: Expected/actual cents by event component, original sale/service and actual posting date; explicit timing, void, delivery, cancellation and cost differences. Configuration: `quality.Q12`. Blocks publication: Any unexplained cent or invalid lifecycle. Acceptance fixture: Void, arbitrary monetary partial/full/late refund, signed adjustments, tax and appropriate cost reversal, commission/concession, net gaming, prepaid/cancelled and late restatement.
 
 ## Q13
 

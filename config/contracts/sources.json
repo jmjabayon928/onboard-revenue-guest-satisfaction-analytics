@@ -1185,18 +1185,20 @@
         "receipt_id": {
           "type": "string",
           "logical_type": "id",
-          "nullable": false,
+          "nullable": true,
           "unit": null,
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Sale receipt ID; non-sale null. Original receipt recovered by original sale reference, never counted again."
         },
         "sale_line_id": {
           "type": "string",
           "logical_type": "id",
-          "nullable": false,
+          "nullable": true,
           "unit": null,
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Unique original sale line ID on sale only; non-sale null."
         },
         "original_sale_line_id": {
           "type": "string",
@@ -1204,7 +1206,8 @@
           "nullable": true,
           "unit": null,
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Null on sale; mandatory on void/refund; optional on governed adjustment. Resolve exactly one original sale event."
         },
         "guest_id": {
           "type": "string",
@@ -1241,10 +1244,11 @@
         "purchase_at": {
           "type": "string",
           "logical_type": "ts",
-          "nullable": false,
+          "nullable": true,
           "unit": "UTC ISO 8601",
           "accepted_values": null,
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Original purchase UTC timestamp on sale only; non-sale null; event_at is the actual event timestamp."
         },
         "event_at": {
           "type": "string",
@@ -1252,7 +1256,8 @@
           "nullable": false,
           "unit": "UTC ISO 8601",
           "accepted_values": null,
-          "format": "date-time"
+          "format": "date-time",
+          "description": "UTC instant of this financial event, including late refund or adjustment; never overwritten with original purchase time."
         },
         "service_date": {
           "type": "string",
@@ -1260,7 +1265,8 @@
           "nullable": false,
           "unit": "calendar date",
           "accepted_values": null,
-          "format": "date"
+          "format": "date",
+          "description": "Ship-local original service date for sale and linked events; explicitly attributed service date for standalone adjustment."
         },
         "posting_date": {
           "type": "string",
@@ -1268,23 +1274,26 @@
           "nullable": false,
           "unit": "calendar date",
           "accepted_values": null,
-          "format": "date"
+          "format": "date",
+          "description": "Actual financial posting calendar date of this event, independent of service date."
         },
         "quantity": {
           "type": "string",
           "logical_type": "decimal",
-          "nullable": false,
+          "nullable": true,
           "unit": "decimal, field-specific",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Positive decimal commercial units on sale; null on void, monetary refund and adjustment."
         },
         "unit_price": {
           "type": "string",
           "logical_type": "money",
-          "nullable": false,
+          "nullable": true,
           "unit": "USD exact cents (decimal text)",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Nonnegative undiscounted tax-exclusive company-recognizable unit selling price on sale; null otherwise. Not third-party booking value or wager turnover."
         },
         "discount_amount": {
           "type": "string",
@@ -1292,7 +1301,8 @@
           "nullable": false,
           "unit": "USD exact cents (decimal text)",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Nonnegative total company-borne sale discount, zero on non-sale; cannot exceed rounded gross sale."
         },
         "tax_amount": {
           "type": "string",
@@ -1300,15 +1310,17 @@
           "nullable": false,
           "unit": "USD exact cents (decimal text)",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Signed event tax amount independent of revenue: sale nonnegative, refund nonpositive, adjustment signed, void zero."
         },
         "unit_cost": {
           "type": "string",
           "logical_type": "money",
-          "nullable": false,
+          "nullable": true,
           "unit": "USD exact cents (decimal text)",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Nonnegative unit COGS for sale, null on non-sale. Non-sale COGS uses cogs_delta."
         },
         "other_variable_cost": {
           "type": "string",
@@ -1316,7 +1328,8 @@
           "nullable": false,
           "unit": "USD exact cents (decimal text)",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Signed total attributable variable delivery cost delta, excluding COGS and campaign execution cost: sale nonnegative, refund nonpositive, adjustment signed, void zero."
         },
         "booking_value": {
           "type": "string",
@@ -1324,7 +1337,8 @@
           "nullable": true,
           "unit": "USD exact cents (decimal text)",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Optional nonnegative third-party customer booking value on sale only; informational, never recognized as company revenue or used as refundable revenue limit."
         },
         "currency": {
           "type": "string",
@@ -1354,7 +1368,8 @@
             "completed",
             "cancelled"
           ],
-          "format": null
+          "format": null,
+          "description": "Financial event status, independent of service status. Only completed valid events contribute; a financially completed prepaid or subsequently cancelled service remains a completed payment event."
         },
         "event_type": {
           "type": "string",
@@ -1380,7 +1395,8 @@
             "cancelled",
             "unfulfilled"
           ],
-          "format": null
+          "format": null,
+          "description": "Sale records service outcome (prepaid/delivered/cancelled/unfulfilled). Non-sale inherits original outcome if linked; standalone adjustment declares attributed service outcome. Never use outcome known after cutoff."
         },
         "money_unit": {
           "type": "string",
@@ -1391,7 +1407,8 @@
             "dollars",
             "cents"
           ],
-          "format": null
+          "format": null,
+          "description": "Dollars normally; explicitly corroborated integer cents batch encoding for Q6. Normalize all monetary fields exactly once, preserving null and signs."
         },
         "reason_code": {
           "type": "string",
@@ -1399,7 +1416,8 @@
           "nullable": true,
           "unit": null,
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Required for void, refund, adjustment and cancelled/unfulfilled sale; documents lifecycle, reversal and commercial reason."
         },
         "source_system": {
           "type": "string",
@@ -1432,14 +1450,241 @@
           "unit": null,
           "accepted_values": null,
           "format": null
+        },
+        "refund_amount": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null,
+          "description": "Nonnegative tax-exclusive refund of original company net sale; zero for nonrefund."
+        },
+        "net_adjustment": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null,
+          "description": "Signed tax-exclusive governed revenue delta; zero for nonadjustment."
+        },
+        "cogs_delta": {
+          "type": "string",
+          "logical_type": "money",
+          "nullable": false,
+          "unit": "USD exact cents (decimal text)",
+          "accepted_values": null,
+          "format": null,
+          "description": "Signed event-level COGS delta for refund or adjustment; zero on sale or void."
+        },
+        "service_status_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": true,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time",
+          "description": "Sale only: UTC instant at which the recorded service outcome became known. For a prepaid sale use purchase instant. Non-sale null."
+        },
+        "adjustment_authority_ref": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null,
+          "description": "Stable synthetic approval/evidence reference; mandatory for adjustment, null otherwise."
         }
       },
-      "business_invariants": "Original sale links; partial refund limit; tax excluded; service recognition; explicit adjustment reason; retain all raw lifecycle events sale_line_id identifies original completed sale (unique among sale events), not unique across lifecycle rows; refund/void original reference must resolve exactly one sale event.",
+      "business_invariants": "Apply financial_event_policy after raw structural capture. Unique event_id and sale_line_id among original sale events. Validate original-sale links, same guest/sailing/product/venue and service-date attribution, refundable company net sale and tax limits, event/posting chronology, delivery cutoff, exact-cent values, explicit adjustment authority and cost reversal evidence. Retain every raw lifecycle row and explain exclusions; void is not a refund.",
       "raw_identity": [
         "batch_id",
         "source_row_number"
       ],
-      "version": "1.0"
+      "version": "1.0",
+      "financial_event_policy": {
+        "version": "1.0",
+        "stage": "Business rules after raw capture; structural schema intentionally permits invalid signs, combinations, orphan keys and duplicate events for Q evidence. No production recognition implementation in Phase 1.",
+        "amounts": {
+          "currency": "USD",
+          "storage": "Normalized decimal text to PostgreSQL numeric(18,2); no binary float. All monetary event totals are exact cents; preserve source raw values.",
+          "rounding": "Round extended sale quantity × unit price and quantity × unit_cost separately to cents, decimal ROUND_HALF_UP; subtract total discount exactly. Do not recompute non-sale amounts from units.",
+          "money_unit_fields": [
+            "unit_price",
+            "discount_amount",
+            "tax_amount",
+            "unit_cost",
+            "other_variable_cost",
+            "booking_value",
+            "refund_amount",
+            "net_adjustment",
+            "cogs_delta"
+          ],
+          "q6": "For corroborated cents encoding, all nonnull listed amounts are integer cents; divide by 100 exactly once and record original unit and correction evidence. Quantity is never scaled."
+        },
+        "event_fields": {
+          "sale": {
+            "required_nonnull": [
+              "receipt_id",
+              "sale_line_id",
+              "purchase_at",
+              "quantity",
+              "unit_price",
+              "unit_cost",
+              "service_status_at"
+            ],
+            "required_null": [
+              "original_sale_line_id",
+              "adjustment_authority_ref"
+            ],
+            "zero": [
+              "refund_amount",
+              "net_adjustment",
+              "cogs_delta"
+            ],
+            "positive": [
+              "quantity"
+            ],
+            "nonnegative": [
+              "unit_price",
+              "unit_cost",
+              "discount_amount",
+              "tax_amount",
+              "other_variable_cost"
+            ],
+            "rule": "Completed nonvoid sale has gross = round(quantity × unit_price), discount <= gross, booked net = gross − discount, COGS basis = round(quantity × unit_cost). Pending/cancelled financial event without completed payment is excluded with evidence. Financially completed sale remains completed when service is subsequently cancelled."
+          },
+          "void": {
+            "required_nonnull": [
+              "original_sale_line_id",
+              "reason_code"
+            ],
+            "required_null": [
+              "receipt_id",
+              "sale_line_id",
+              "purchase_at",
+              "quantity",
+              "unit_price",
+              "unit_cost",
+              "booking_value",
+              "service_status_at",
+              "adjustment_authority_ref"
+            ],
+            "zero": [
+              "discount_amount",
+              "tax_amount",
+              "refund_amount",
+              "net_adjustment",
+              "cogs_delta",
+              "other_variable_cost"
+            ],
+            "rule": "Completed void invalidates original completed sale from commercial totals as of cutoff; exclude both, not a signed refund. One effective void per original; cannot coexist with completed monetary refund/adjustment against same sale; retain raw lifecycle and explain posting void timing."
+          },
+          "refund": {
+            "required_nonnull": [
+              "original_sale_line_id",
+              "reason_code"
+            ],
+            "required_null": [
+              "receipt_id",
+              "sale_line_id",
+              "purchase_at",
+              "quantity",
+              "unit_price",
+              "unit_cost",
+              "booking_value",
+              "service_status_at",
+              "adjustment_authority_ref"
+            ],
+            "zero": [
+              "discount_amount",
+              "net_adjustment"
+            ],
+            "nonnegative": [
+              "refund_amount"
+            ],
+            "nonpositive": [
+              "tax_amount",
+              "cogs_delta",
+              "other_variable_cost"
+            ],
+            "rule": "Positive monetary refund magnitude independent of units; at least refund_amount > 0 or tax_amount < 0 for evidenced tax-only refund. Link original completed nonvoid sale. Sum completed refunds through cutoff <= original company net sale, sum absolute refunded tax <= original tax. Cumulative linked refund COGS/other cost reversals <= original respective costs, and only where economically recovered/avoided; consumed service may have zero reversal. Full and arbitrary partial refund amounts allowed, including later posting; no new sale receipt."
+          },
+          "adjustment": {
+            "required_nonnull": [
+              "reason_code",
+              "adjustment_authority_ref"
+            ],
+            "required_null": [
+              "receipt_id",
+              "sale_line_id",
+              "purchase_at",
+              "quantity",
+              "unit_price",
+              "unit_cost",
+              "booking_value",
+              "service_status_at"
+            ],
+            "zero": [
+              "discount_amount",
+              "refund_amount"
+            ],
+            "signed": [
+              "net_adjustment",
+              "tax_amount",
+              "cogs_delta",
+              "other_variable_cost"
+            ],
+            "rule": "Completed nonzero governed delta, positive or negative; at least one of signed monetary components nonzero. Linked adjustment inherits original attribution; standalone adjustment has explicit valid guest/sailing/product/venue/service date and delivered service status for recognized revenue. Authority evidence must explain each nonzero component and economic cost reversal. No adjustment may disguise a refund or bypass original refundable or tax limits, revive a void or recognize undelivered service."
+          }
+        },
+        "recognition": {
+          "as_of": "Use completed events whose event_at UTC date and posting_date are on/before inclusive cutoff. Sale service_status_at is the instant of observed current service outcome; before a later terminal outcome is known treat as prepaid. Version 1 permits one terminal service resolution after prepayment. Delivered recognition requires known delivery and service_date on/before cutoff. Do not leak future outcomes. Non-sale service_status is validated against original outcome as of evaluation cutoff; original sale is authoritative.",
+          "delivered": "Recognized sale contributes gross, discount, tax and actual recognized costs once. Refunds/adjustments attributed to recognized original service contribute only their respective direct signed/magnitude components. Standalone governed delivered adjustment can contribute only its signed delta components. Valid full refund retains sale gross and receipt identity but nets revenue to zero.",
+          "not_delivered": "Prepaid undelivered has no recognized service gross, discount, refund, net revenue, tax or cost until delivery. Cancelled/unfulfilled service without delivery requires full monetary refund of original completed net sale and corresponding tax by cutoff once cancellation is known (or valid void); no recognized sale or refund components for never-delivered service. Costs of never-delivered services are not recognized as delivery COGS; preserve independent economic cost and reversal evidence in posting/lifecycle controls. Delivered sale later reversed commercially uses refund/adjustment on original service period. No cancellation-fee revenue.",
+          "posting": "Retain independent posting components and original identities for all valid completed financial events, including prepaid payments and subsequent refunds. Sale gross/discount/tax/cost bases use raw values; refund and adjustment use explicit amounts; void reversal of original posting is a derived posting-control delta, not an additional raw monetary event. Reconcile posting-date totals to service-date totals using explicit void, timing, delivery, cancellation, cost and cutoff differences. A void after cutoff cannot suppress earlier sale. Posting cost bases are reconciliation inputs, not automatically recognized COGS."
+        },
+        "commercial_model": {
+          "owned": "Company undiscounted selling price and company-borne discount; booking_value optional informational.",
+          "commission_concession": "Use effective product commercial model and recognition_rate as evidence of company fee/share. unit_price is already the undiscounted company-recognizable amount per unit; discount is only company-borne. booking_value records underlying customer booking value where applicable; do not multiply company price by recognition_rate again, or recognize pass-through. Refund amount is the company tax-exclusive net sale share reversed, not gross customer refund.",
+          "net_gaming": "Use modeled net gaming settlement, not wager turnover; positive settlement uses one settlement unit and net gaming amount as price, zero commercial discount unless supported by actual company-borne discount. Negative net gaming settlement uses a separately governed signed net adjustment, not a fictitious negative quantity or wager sale. Preserve settlement reason/evidence."
+        },
+        "mart_projection": {
+          "sale": {
+            "gross_sales": "rounded quantity × unit_price",
+            "discount_amount": "source discount_amount",
+            "refund_amount": "0",
+            "net_adjustment": "0",
+            "tax_collected": "source tax_amount",
+            "recognized_cogs": "rounded quantity × unit_cost",
+            "other_variable_cost": "source other_variable_cost"
+          },
+          "refund": {
+            "gross_sales": "0",
+            "discount_amount": "0",
+            "refund_amount": "source refund_amount",
+            "net_adjustment": "0",
+            "tax_collected": "source tax_amount",
+            "recognized_cogs": "source cogs_delta",
+            "other_variable_cost": "source other_variable_cost"
+          },
+          "adjustment": {
+            "gross_sales": "0",
+            "discount_amount": "0",
+            "refund_amount": "0",
+            "net_adjustment": "source net_adjustment",
+            "tax_collected": "source tax_amount",
+            "recognized_cogs": "source cogs_delta",
+            "other_variable_cost": "source other_variable_cost"
+          },
+          "net_revenue": "gross_sales - discount_amount - refund_amount + net_adjustment",
+          "gross_profit": "net_revenue - recognized_cogs",
+          "contribution_margin": "net_revenue - recognized_cogs - other_variable_cost",
+          "receipt": "Only recognized completed nonvoid sale rows set completed_sale_receipt=true; positive_completed_purchase only for valid positive completed purchase. Linked non-sale rows may inherit original receipt and purchase timestamp for attribution, but never count as sale or contribute quantities.",
+          "reconciliation": "Independent expected amounts calculated from normalized raw lifecycle events, not by summing mart-derived fields; compare component cents and totals by original sale/service and actual posting date, classify excluded events and preserve corrections. Unexplained difference or invalid lifecycle blocks publication."
+        }
+      }
     },
     "campaigns": {
       "grain": "campaign_id",

@@ -37,12 +37,12 @@
     {
       "id": "Q2",
       "scope": "transactions/staging→intermediate",
-      "detection": "Void or refund link missing/invalid, invalid state or cumulative refunds exceed original net sale",
-      "treatment": "Resolve valid lifecycle; exclude voided sale and void event from recognized revenue; preserve partial/late refund and cost evidence; quarantine invalid lifecycle",
-      "evidence": "Counts by sale/void/refund and signed amounts, original references",
+      "detection": "Invalid event-field applicability/sign, void/refund original-sale link or state, cumulative refund/tax/cost reversal above original limits, adjustment without reason/authority or cancellation not fully reversed",
+      "treatment": "Apply financial_event_policy after raw capture; exclude valid voided sale and void from recognized revenue; explicit monetary refunds/adjustments and signed tax/cost evidence; quarantine invalid lifecycle",
+      "evidence": "Counts by sale/void/refund/adjustment, original links, signed amounts, refundable balances, authority and delivery/reversal evidence",
       "injection_config": "quality.Q2",
       "blocking": "Unresolved lifecycle or money mismatch",
-      "acceptance_test": "Full/partial/late refund, invalid link, over-refund, cancelled service"
+      "acceptance_test": "Arbitrary partial/full/late monetary refunds, tax-only reversal, signed adjustment, invalid link/sign/over-refund, void, cancelled service"
     },
     {
       "id": "Q3",
@@ -78,11 +78,11 @@
       "id": "Q6",
       "scope": "transactions/raw→staging",
       "detection": "Batch/venue-month outlier with corroborated cents unit evidence",
-      "treatment": "Normalize declared affected monetary fields exactly once; quarantine ambiguous evidence",
+      "treatment": "Normalize every nonnull monetary field listed in financial_event_policy.amounts.money_unit_fields exactly once from corroborated integer cents; preserve sign/null and never scale quantity; quarantine ambiguous evidence",
       "evidence": "Batch key, outlier diagnostics, unit proof, pre/post money and correction marker",
       "injection_config": "quality.Q6",
       "blocking": "Unresolved anomaly, repeat correction or residual mismatch",
-      "acceptance_test": "100× raw amount batch, exact correction, idempotence, unsupported evidence"
+      "acceptance_test": "100× raw amount batch including signed refund/tax/adjustment/cost components; exact correction, idempotence and unsupported evidence"
     },
     {
       "id": "Q7",
@@ -137,12 +137,12 @@
     {
       "id": "Q12",
       "scope": "transactions/intermediate→marts",
-      "detection": "Independent raw lifecycle money totals disagree with recognized/posting totals or invalid lifecycle",
+      "detection": "Independent normalized raw event components and lifecycle controls disagree with recognized/posting component totals, unexplained cents, invalid recognition or adjustment authority",
       "treatment": "Fail publication; explain timing/correction differences using evidence",
-      "evidence": "Expected/actual cents by service/posting date and lifecycle, difference/reason",
+      "evidence": "Expected/actual cents by event component, original sale/service and actual posting date; explicit timing, void, delivery, cancellation and cost differences",
       "injection_config": "quality.Q12",
       "blocking": "Any unexplained cent or invalid lifecycle",
-      "acceptance_test": "Void/refund/reversal, tax, commission, prepayment, late restatement"
+      "acceptance_test": "Void, arbitrary monetary partial/full/late refund, signed adjustments, tax and appropriate cost reversal, commission/concession, net gaming, prepaid/cancelled and late restatement"
     },
     {
       "id": "Q13",

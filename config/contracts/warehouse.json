@@ -21,10 +21,11 @@
         "receipt_id": {
           "type": "string",
           "logical_type": "id",
-          "nullable": false,
+          "nullable": true,
           "unit": null,
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Original sale receipt on sale and linked non-sale rows; null for standalone adjustment; only sale flag contributes receipt counts."
         },
         "original_sale_line_id": {
           "type": "string",
@@ -77,7 +78,7 @@
         "purchase_date_key": {
           "type": "string",
           "logical_type": "id",
-          "nullable": false,
+          "nullable": true,
           "unit": null,
           "accepted_values": null,
           "format": null
@@ -156,7 +157,8 @@
           "nullable": false,
           "unit": "USD exact cents (decimal text)",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Per-event recognized component per sources.json financial_event_policy.mart_projection; nonnegative. Zero on event types for which component is not applicable."
         },
         "discount_amount": {
           "type": "string",
@@ -164,7 +166,8 @@
           "nullable": false,
           "unit": "USD exact cents (decimal text)",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Per-event recognized component per sources.json financial_event_policy.mart_projection; nonnegative. Zero on event types for which component is not applicable."
         },
         "refund_amount": {
           "type": "string",
@@ -172,7 +175,8 @@
           "nullable": false,
           "unit": "USD exact cents (decimal text)",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Per-event recognized component per sources.json financial_event_policy.mart_projection; nonnegative. Zero on event types for which component is not applicable."
         },
         "net_adjustment": {
           "type": "string",
@@ -180,7 +184,8 @@
           "nullable": false,
           "unit": "USD exact cents (decimal text)",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Per-event recognized component per sources.json financial_event_policy.mart_projection; signed where applicable. Zero on event types for which component is not applicable."
         },
         "net_revenue": {
           "type": "string",
@@ -196,7 +201,8 @@
           "nullable": false,
           "unit": "USD exact cents (decimal text)",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Per-event recognized component per sources.json financial_event_policy.mart_projection; signed where applicable. Zero on event types for which component is not applicable."
         },
         "recognized_cogs": {
           "type": "string",
@@ -204,7 +210,8 @@
           "nullable": false,
           "unit": "USD exact cents (decimal text)",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Per-event recognized component per sources.json financial_event_policy.mart_projection; signed where applicable. Zero on event types for which component is not applicable."
         },
         "other_variable_cost": {
           "type": "string",
@@ -212,7 +219,8 @@
           "nullable": false,
           "unit": "USD exact cents (decimal text)",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Per-event recognized component per sources.json financial_event_policy.mart_projection; signed where applicable. Zero on event types for which component is not applicable."
         },
         "completed_sale_receipt": {
           "type": "boolean",
@@ -233,34 +241,38 @@
         "sale_line_id": {
           "type": "string",
           "logical_type": "id",
-          "nullable": false,
+          "nullable": true,
           "unit": null,
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Unique original sale line identity on sale only; linked non-sale rows use original_sale_line_id."
         },
         "purchase_at": {
           "type": "string",
           "logical_type": "timestamp",
-          "nullable": false,
+          "nullable": true,
           "unit": "UTC ISO 8601",
           "accepted_values": null,
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Original purchase timestamp on sale and linked non-sale rows; null for standalone adjustment."
         },
         "quantity": {
           "type": "string",
           "logical_type": "decimal",
-          "nullable": false,
+          "nullable": true,
           "unit": null,
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Positive original sale quantity on sale row only; null on refund and adjustment."
         },
         "unit_price": {
           "type": "string",
           "logical_type": "money",
-          "nullable": false,
+          "nullable": true,
           "unit": "USD exact cents",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Tax-exclusive company unit price on sale row only; null on refund and adjustment."
         },
         "booking_value": {
           "type": "string",
@@ -268,7 +280,8 @@
           "nullable": true,
           "unit": "USD exact cents",
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Informational sale-only booking value, not recognized revenue."
         },
         "commercial_model": {
           "type": "string",
@@ -289,11 +302,10 @@
           "nullable": false,
           "unit": null,
           "accepted_values": [
-            "delivered",
-            "cancelled",
-            "unfulfilled"
+            "delivered"
           ],
-          "format": null
+          "format": null,
+          "description": "Published recognized events have delivered service; never-delivered lifecycle stays in controls."
         },
         "cabin_category_key": {
           "type": "string",
@@ -334,6 +346,24 @@
           "unit": null,
           "accepted_values": null,
           "format": null
+        },
+        "adjustment_authority_ref": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null,
+          "description": "Stable synthetic approval/evidence reference; mandatory for adjustment, null otherwise."
+        },
+        "reason_code": {
+          "type": "string",
+          "logical_type": "text",
+          "nullable": true,
+          "unit": null,
+          "accepted_values": null,
+          "format": null,
+          "description": "Required for void, refund, adjustment and cancelled/unfulfilled sale; documents lifecycle, reversal and commercial reason."
         }
       },
       "relationships": [
@@ -423,7 +453,7 @@
           "cardinality": "many-to-one"
         }
       ],
-      "invariants": "One recognized valid financial line event, no void rows; service-date restatement through cutoff, posting view separately; exact raw reconciliation Preserve purchase quantities and date for E2/E3, sale_line_id plus original reference, service outcome, commercial model and positive completed purchase flag. Hour is ship-local purchase hour for onboard events, NULL for pre-cruise/unknown hour; label hour analysis accordingly. Refund service attribution uses original sale attributes and date. Revenue components are exact cents; source lifecycle records for undelivered/prepaid events remain intermediate, not recognized revenue.",
+      "invariants": "One valid recognized completed financial line event (sale/refund/adjustment); void and never-delivered rows excluded with raw/control evidence. Use sources.json transactions.financial_event_policy.mart_projection. Gross/discount/refund nonnegative, signed net_adjustment/tax_collected/recognized_cogs/other_variable_cost. net_revenue = gross_sales - discount_amount - refund_amount + net_adjustment. Tax separate. Sale-only quantity/price, no fabricated non-sale units; original-sale link on refunds and linked adjustments, inherited service attributes, original purchase context, actual event_at and posting date. Standalone adjustment has null receipt/purchase date and explicit governed service attribution. Independent raw exact-cent reconciliation mandatory.",
       "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
     },
     "fct_sailing_day": {
@@ -811,7 +841,7 @@
           "cardinality": "many-to-one"
         }
       ],
-      "invariants": "One guest sailing; no daily spend use; includes eligible zero-spend guests",
+      "invariants": "One guest sailing; no daily spend use; includes eligible zero-spend guests channel_key is booking channel. survey_responded is true iff a canonical valid response exists for this eligible guest-sailing at cutoff; same ship, sailing and four embarkation segment keys as response fact.",
       "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
     },
     "fct_survey_response": {
@@ -900,7 +930,8 @@
           "nullable": false,
           "unit": null,
           "accepted_values": null,
-          "format": null
+          "format": null,
+          "description": "Same embarkation snapshot value as eligible guest-sailing."
         },
         "any_issue": {
           "type": "boolean",
@@ -917,6 +948,33 @@
           "unit": null,
           "accepted_values": null,
           "format": null
+        },
+        "cabin_category_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null,
+          "description": "Same embarkation snapshot value as eligible guest-sailing."
+        },
+        "party_type_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null,
+          "description": "Same embarkation snapshot value as eligible guest-sailing."
+        },
+        "channel_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null,
+          "description": "Booking channel from eligible guest-sailing, not survey delivery channel or transaction channel."
         }
       },
       "relationships": [
@@ -949,9 +1007,24 @@
           "field": "embark_loyalty_tier_key",
           "dimension": "loyalty_tier",
           "cardinality": "many-to-one"
+        },
+        {
+          "field": "cabin_category_key",
+          "dimension": "cabin_category",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "party_type_key",
+          "dimension": "party_type",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "channel_key",
+          "dimension": "channel",
+          "cardinality": "many-to-one"
         }
       ],
-      "invariants": "Earliest valid response received by cutoff, tie by response_id; unique guest/sailing; 0–10 and 1–5 Issue flags/counts derived from canonical venue ratings before aggregation; one response remains one row.",
+      "invariants": "Earliest valid response received by cutoff, tie by response_id; unique guest/sailing; 0–10 and 1–5 Issue flags/counts derived from canonical venue ratings before aggregation; one response remains one row. Only eligible guest-sailings; canonical selection and issue aggregation upstream. Copy all four embarkation segment keys from the unique eligible guest-sailing; no duplicated response. Reject/retain evidence for ineligible or unmatched responses. Segment keys agree with denominator and canonical venue rows.",
       "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
     },
     "fct_venue_rating": {
@@ -1031,6 +1104,58 @@
           "unit": "calendar date",
           "accepted_values": null,
           "format": "date"
+        },
+        "cabin_category_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null,
+          "description": "Same embarkation snapshot value as eligible guest-sailing."
+        },
+        "embark_loyalty_tier_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null,
+          "description": "Same embarkation snapshot value as eligible guest-sailing."
+        },
+        "party_type_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null,
+          "description": "Same embarkation snapshot value as eligible guest-sailing."
+        },
+        "channel_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null,
+          "description": "Booking channel from eligible guest-sailing, not survey delivery channel or transaction channel."
+        },
+        "guest_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
+        },
+        "embark_guest_version_key": {
+          "type": "string",
+          "logical_type": "id",
+          "nullable": false,
+          "unit": null,
+          "accepted_values": null,
+          "format": null
         }
       },
       "relationships": [
@@ -1053,9 +1178,39 @@
           "field": "issue_type_key",
           "dimension": "issue_type",
           "cardinality": "many-to-one"
+        },
+        {
+          "field": "cabin_category_key",
+          "dimension": "cabin_category",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "embark_loyalty_tier_key",
+          "dimension": "loyalty_tier",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "party_type_key",
+          "dimension": "party_type",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "channel_key",
+          "dimension": "channel",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "guest_key",
+          "dimension": "guest",
+          "cardinality": "many-to-one"
+        },
+        {
+          "field": "embark_guest_version_key",
+          "dimension": "guest_version",
+          "cardinality": "many-to-one"
         }
       ],
-      "invariants": "Only canonical response; 1–5 score; response and venue compatible with sailing Rated service date resolves unique effective venue mapping and belongs to the guest sailing.",
+      "invariants": "Only canonical response; 1–5 score; response and venue compatible with sailing Rated service date resolves unique effective venue mapping and belongs to the guest sailing. Copy guest/sailing, ship, embark version and all four segment keys from the canonical response via unique upstream response_id; keep response × venue grain. Do not use venue ratings as survey-response denominator or join fact-to-fact in BI.",
       "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
     },
     "fct_budget_allocated": {
@@ -2380,7 +2535,7 @@
       },
       "cardinality": "one row per surrogate key",
       "relationships": [],
-      "invariants": "Stable tier dimension, never substitute current tier for historical snapshot."
+      "invariants": "Stable tier dimension, never substitute current tier for historical snapshot. guest_version.loyalty_tier_key maps each historical version to its stable tier; embark_loyalty_tier_key on eligible guest-day, guest-sailing, transaction, survey, venue-rating and BI PCD aggregate is derived from version effective at embark_at, not current tier. Use direct BI fact filters, not a second active path through guest_version."
     }
   },
   "supporting_views": {
@@ -2402,7 +2557,7 @@
         "party_type_key",
         "channel_key"
       ],
-      "invariants": "Integer sum of eligible PCD; retain ship key for RLS; zero-spenders included; exact detailed slice reconciliation; no guest drilldown.",
+      "invariants": "Integer sum of eligible PCD; retain ship key for RLS; zero-spenders included; exact detailed slice reconciliation; no guest drilldown. Same stable embarkation tier, cabin, party and booking channel segment keys as eligible guest-sailing and survey; channel_key is booking channel. Direct conformed dimensions only.",
       "fields": {
         "date_key": {
           "type": "string",
@@ -2480,7 +2635,7 @@
       "grain": [
         "event_id"
       ],
-      "invariants": "Posting date view; service-period reconciliation."
+      "invariants": "Retain independent posting components and original identities for all valid completed financial events, including prepaid payments and subsequent refunds. Sale gross/discount/tax/cost bases use raw values; refund and adjustment use explicit amounts; void reversal of original posting is a derived posting-control delta, not an additional raw monetary event. Reconcile posting-date totals to service-date totals using explicit void, timing, delivery, cancellation, cost and cutoff differences. A void after cutoff cannot suppress earlier sale. Posting cost bases are reconciliation inputs, not automatically recognized COGS."
     }
   },
   "rules": {
@@ -2504,6 +2659,43 @@
     "scd2": "Half-open UTC intervals [effective_from,effective_to), NULL end only current row; exactly one current row per guest, no overlaps; as-of transaction event and embarkation instant separately; default segmentation embarkation tier. Use explicit UTC embark_at, not midnight of the embarkation date.",
     "relationships": "Dimension to fact many-to-one FK; role-playing dates; no fact-to-fact joins in BI, except governed upstream aggregation. Derived ship keys agree with sailing. Temporal mappings must be unique. Forecast notebook outputs and quality controls are not facts.",
     "compatibility": "Grain/key/type/nullability/semantics changes require new reviewed version. Additive optional descriptive fields only after explicit compatibility review.",
-    "pcd": "Guest-day eligibility includes zero spend; no debark PCD; APCD lower berths per eligible sailing-day; no segment APCD; unsupported hour/debark-only yield blank."
+    "pcd": "Guest-day eligibility includes zero spend; no debark PCD; APCD lower berths per eligible sailing-day; no segment APCD; unsupported hour/debark-only yield blank.",
+    "financial_events": "Normative sign, field applicability, lifecycle, recognition, posting, and exact-cent reconciliation rules: config/contracts/sources.json entities.transactions.financial_event_policy. Source row schema validates structural shape only. No new fact; invalid lifecycle or unexplained cent blocks publication.",
+    "survey_segmentation": {
+      "supported_dimensions": [
+        "ship",
+        "sailing",
+        "itinerary",
+        "sailing embarkation cohort period",
+        "cabin_category",
+        "loyalty_tier",
+        "party_type",
+        "booking channel"
+      ],
+      "segment_keys": {
+        "cabin_category_key": "cabin_category",
+        "embark_loyalty_tier_key": "loyalty_tier",
+        "party_type_key": "party_type",
+        "channel_key": "channel"
+      },
+      "cohort": "Select whole sailings by embarkation cohort date, including partial/cross-month sailings as one cohort. Release as-of cutoff applies to canonical response eligibility and denominator snapshot; receipt date is diagnostic only, not an active response-rate period filter.",
+      "relationships": "Each of the four conformed segment dimensions filters both eligible guest-sailing and canonical response directly, single-direction dimension→fact, and venue ratings directly where applicable. Use a role-playing booking channel dimension instance for this role; do not simultaneously activate snowflake loyalty_tier→guest_version→facts or other alternate filter paths. Upstream unique guest-sailing/canonical-response joins establish keys; no fact-to-fact BI relationship. Existing guest-version relation remains available only in a separately governed role without ambiguous filter propagation.",
+      "response_rate": "Distinct eligible guest-sailings with canonical response / all eligible guest-sailings in identical cohort and segment scope; may compute numerator as sum of eligible survey_responded flags. Zero if eligible denominator positive and no responses, blank if denominator zero. Count no response more than once even if it has multiple venue ratings.",
+      "overall_unsupported": [
+        "venue",
+        "product",
+        "revenue_center",
+        "issue_type",
+        "hour",
+        "transaction-time loyalty",
+        "transaction channel",
+        "campaign",
+        "promotion",
+        "arbitrary operational service day",
+        "survey receipt date filter other than governed as-of cutoff",
+        "venue rating service date"
+      ],
+      "venue_rating_scope": "Venue-specific CSAT/issues use response×venue and same embarkation segment filters; venue and issue filters apply only to explicitly venue-rated measures. No venue-specific survey response rate, overall NPS or overall CSAT inferred from venue rows; blank under unsupported filter contexts. No extra facts."
+    }
   }
 }
