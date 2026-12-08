@@ -59,4 +59,3 @@ Scope: guest_loyalty_history/intermediate→marts. Detection: Overlapping effect
 ## Q14
 
 Scope: manifest and every source/before load. Detection: Unknown schema version, missing/extra fields, incompatible type or file/hash/count mismatch. Treatment: Reject incompatible batch atomically before load or publication. Evidence: Manifest/schema version, offending file, field/path and reason. Configuration: `quality.Q14`. Blocks publication: Any incompatible batch or attempted partial publication. Acceptance fixture: Extra/missing field, retyped column, unsupported version, tampered hash.
-
