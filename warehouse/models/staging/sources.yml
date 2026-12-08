@@ -1,0 +1,27 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: ships
+      - name: itineraries
+      - name: sailings
+      - name: itinerary_days
+      - name: guests
+      - name: guest_loyalty_history
+      - name: guest_sailings
+      - name: venues
+      - name: products
+      - name: venue_operational_events
+      - name: transactions
+      - name: campaigns
+      - name: promotions
+      - name: promotion_instances
+      - name: promotion_eligibility
+      - name: experiment_assignments
+      - name: campaign_exposures
+      - name: promotion_redemptions
+      - name: campaign_costs
+      - name: surveys
+      - name: venue_ratings
+      - name: budget

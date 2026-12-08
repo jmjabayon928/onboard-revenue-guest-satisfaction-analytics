@@ -1,0 +1,180 @@
+version: 2
+models:
+  - name: stg_ships
+    description: "Typed source ships; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: ship_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_itineraries
+    description: "Typed source itineraries; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: itinerary_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_sailings
+    description: "Typed source sailings; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: sailing_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_itinerary_days
+    description: "Typed source itinerary_days; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: sailing_id
+        data_tests:
+          - not_null
+      - name: operational_date
+        data_tests:
+          - not_null
+  - name: stg_guests
+    description: "Typed source guests; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: guest_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_guest_loyalty_history
+    description: "Typed source guest_loyalty_history; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: loyalty_event_id
+        data_tests:
+          - not_null
+  - name: stg_guest_sailings
+    description: "Typed source guest_sailings; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: guest_id
+        data_tests:
+          - not_null
+      - name: sailing_id
+        data_tests:
+          - not_null
+  - name: stg_venues
+    description: "Typed source venues; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: venue_id
+        data_tests:
+          - not_null
+      - name: effective_from
+        data_tests:
+          - not_null
+  - name: stg_products
+    description: "Typed source products; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+      - name: effective_from
+        data_tests:
+          - not_null
+  - name: stg_venue_operational_events
+    description: "Typed source venue_operational_events; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: operation_event_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_transactions
+    description: "Typed source transactions; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: event_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_campaigns
+    description: "Typed source campaigns; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_promotions
+    description: "Typed source promotions; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: promotion_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_promotion_instances
+    description: "Typed source promotion_instances; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: instance_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_promotion_eligibility
+    description: "Typed source promotion_eligibility; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: instance_id
+        data_tests:
+          - not_null
+      - name: guest_id
+        data_tests:
+          - not_null
+      - name: sailing_id
+        data_tests:
+          - not_null
+  - name: stg_experiment_assignments
+    description: "Typed source experiment_assignments; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: instance_id
+        data_tests:
+          - not_null
+      - name: assignment_unit_id
+        data_tests:
+          - not_null
+  - name: stg_campaign_exposures
+    description: "Typed source campaign_exposures; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: exposure_event_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_promotion_redemptions
+    description: "Typed source promotion_redemptions; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: redemption_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_campaign_costs
+    description: "Typed source campaign_costs; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: cost_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_surveys
+    description: "Typed source surveys; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: response_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_venue_ratings
+    description: "Typed source venue_ratings; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: response_id
+        data_tests:
+          - not_null
+      - name: venue_id
+        data_tests:
+          - not_null
+  - name: stg_budget
+    description: "Typed source budget; raw identity preserved; exclusions recorded in control."
+    columns:
+      - name: month
+        data_tests:
+          - not_null
+      - name: ship_id
+        data_tests:
+          - not_null
+      - name: revenue_center
+        data_tests:
+          - not_null
+      - name: budget_version
+        data_tests:
+          - not_null

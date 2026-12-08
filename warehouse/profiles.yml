@@ -1,0 +1,15 @@
+aurelia:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('AURELIA_DBT_HOST') }}"
+      port: "{{ env_var('AURELIA_DBT_PORT') | int }}"
+      dbname: "{{ env_var('AURELIA_DBT_DATABASE') }}"
+      user: "{{ env_var('AURELIA_DBT_USER') }}"
+      password: "{{ env_var('DBT_ENV_SECRET_AURELIA_PASSWORD') }}"
+      schema: staging
+      threads: 4
+      connect_timeout: 5
+      sslmode: disable
+      keepalives_idle: 30
