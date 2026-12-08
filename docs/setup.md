@@ -130,3 +130,9 @@ the 22-entity raw dataset. For full scale use `--environment release-full`
 and `--scenario config/scenarios/full.json`. Use a fresh output name each time;
 existing datasets are never overwritten. See [generator design](generator.md).
 Generation does not constitute loading, publication or E1–E11 certification.
+
+## Warehouse load, build and verification
+
+See [warehouse operation](warehouse_operation.md) for the manifest-controlled
+loader, typed staging, quality evidence, guarded dbt build and publication
+verification commands. Reuse the existing generated dataset for a rebuild.

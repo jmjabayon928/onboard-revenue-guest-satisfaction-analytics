@@ -75,7 +75,8 @@ def safe_source(root, name):
         raise DatasetError("unsafe source path", path=name)
     path = PurePosixPath(name)
     if (path.is_absolute() or PureWindowsPath(name).is_absolute()
-            or any(part in ("", ".", "..") for part in name.split("/"))):
+            or any(part in ("", ".", "..") or part.endswith((".", " "))
+                   or PureWindowsPath(part).is_reserved() for part in name.split("/"))):
         raise DatasetError("unsafe source path", path=name)
     candidate = root
     for part in path.parts:
@@ -182,7 +183,7 @@ def validate_csv(path, entry, *, copy_path=None):
                   else nullcontext(None))
         with path.open(encoding="utf-8", newline="") as handle, output as destination:
             reader = csv.reader(handle, strict=True)
-            writer = csv.writer(destination, lineterminator="\n") if destination else None
+            writer = csv.writer(destination, lineterminator="\r\n") if destination else None
             if next(reader, None) != columns:
                 raise DatasetError("source header differs from the exact schema",
                                    entity=entity, path=entry["path"], row=1)

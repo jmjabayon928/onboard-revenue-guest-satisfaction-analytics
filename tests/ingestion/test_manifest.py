@@ -7,7 +7,7 @@ import json
 import pytest
 
 from ingestion.manifest import DatasetError, entity_names, safe_source, verified_dataset
-from tests.ingestion.fixture_data import revise_file, sale, save_manifest, write_batch
+from fixture_data import revise_file, sale, save_manifest, write_batch
 
 
 @pytest.fixture
@@ -58,7 +58,8 @@ def test_bad_manifest_rejected(batch, mutate):
 
 
 @pytest.mark.parametrize("path", ["../ships.csv", "/tmp/ships.csv", "C:/ships.csv",
-                                  "a\\ships.csv", "x/../ships.csv", "./ships.csv", "x//y"])
+                                  "a\\ships.csv", "x/../ships.csv", "./ships.csv", "x//y",
+                                  "ships.csv.", "CON", ".. /ships.csv"])
 def test_unsafe_paths(batch, path):
     folder, _ = batch
     with pytest.raises(DatasetError, match="unsafe"):

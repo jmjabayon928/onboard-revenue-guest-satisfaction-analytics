@@ -232,6 +232,12 @@ def build_warehouse(target, *, staging_only=False):
                 raise subprocess.CalledProcessError(result.returncode, "dbt build")
             evidence.update(inspect_results(folder, staging_only=staging_only))
             evidence.update(verify_staging_counts(conn, loaded, build_id))
+            if not staging_only and any(
+                evidence["row_counts"][entity]["included"] == 0
+                for entity in ("ships", "sailings", "guests", "guest_sailings",
+                               "transactions", "budget")
+            ):
+                raise ValueError("Core analytical population is empty after staging")
             if git_identity() != identity or loaded_run(conn)["run_id"] != loaded["run_id"]:
                 raise ValueError("Source or loaded run identity changed during build")
             revoke_publication(conn)

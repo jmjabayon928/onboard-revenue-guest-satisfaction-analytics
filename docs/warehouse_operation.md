@@ -1,0 +1,144 @@
+# Source ingestion and warehouse operation
+
+Phase 3 uses the certified 22-entity CSV contract and the existing PostgreSQL
+16 local targets. No administrative credentials are used for routine ingestion
+or dbt. No additional environment, loader service or incremental pipeline exists.
+
+## Local lifecycle
+
+From the clean combined candidate checkout:
+
+```powershell
+uv sync --frozen
+uv run --frozen python -m scripts.cli setup --environment ci-small
+uv run --frozen python -m scripts.cli load --environment ci-small --dataset "data/generated/ci-small/small-integrated"
+uv run --frozen python -m scripts.cli build --environment ci-small
+uv run --frozen python -m scripts.cli verify --environment ci-small
+```
+
+Substitute the actual existing dataset directory. Do not regenerate a small
+or full dataset merely to rebuild the warehouse. For release-full use the
+owned release-full project and a full-scale dataset. A target owned by another
+checkout is refused; do not delete or take over unrelated Docker resources.
+PowerShell equivalents use `scripts/run.ps1` with the same arguments. Make
+uses `make load ENVIRONMENT=ci-small DATASET=...`, `make build`, `make verify`.
+`test` runs Python non-database tests; `verify` checks the current accepted
+warehouse rather than rebuilding it. The Phase 1 native verification script
+remains available for its independent setup and permission gates.
+
+## Manifest preflight and raw storage
+
+The loader verifies exact entity inventory, schema versions, CSV headers,
+types/formats, raw batch/ordinal uniqueness, row counts and SHA-256 for every
+source. Relative POSIX paths only; traversal, duplicate paths, symlinks and
+Windows device aliases are rejected. The optional normalized configuration
+sidecar must agree with the manifest identity if supplied. Only CSV is currently
+implemented. Source values outside the PostgreSQL precision envelope are
+structurally rejected, never rounded silently.
+
+Files are hashed as original bytes, then parsed into private canonical CSV
+snapshots. This preserves logical raw fields and avoids copying an unverified
+file after validation. No existing raw relations are replaced until all
+22 files pass. COPY writes into `raw.<entity>` text columns with original
+source/batch/ordinal fields and nullable fields retained. All 22 replacements,
+count checks, active-run switch and revocation of old BI publication grants
+are one PostgreSQL transaction. A repeated load creates a new audit run,
+not duplicate source rows. Invalid batches do not alter the active run or
+previously accepted publication. Source files are never overwritten by the
+loader. Keep original files and manifests as immutable local evidence.
+
+## Staging contract
+
+Exactly 22 dbt models named `stg_<entity>` in schema `staging`. Field names
+and provenance are unchanged. PostgreSQL types: identifiers/text/categorical
+values text, integers integer, flags boolean, dates date, UTC instants
+timestamptz, monetary amounts numeric(18,2) USD, other decimals numeric(38,18).
+The shared dbt variable `cutoff` is the inclusive UTC reporting cutoff from
+the current loaded manifest; it is never taken from the wall clock.
+
+Staging preserves the purchase/event/service/posting date roles and all
+structurally valid sale, void, refund and adjustment inputs whose references
+and chronology survive source quality checks. It does not apply cutoff-based
+recognition, infer financial event values, select canonical survey responses,
+or build SCD2 intervals. Those are downstream responsibilities.
+
+Each staging model prepares a transaction-local work table using validated
+raw values and already accepted parent source models, publishes only accepted
+rows, then records row dispositions in the same model transaction. All source
+rows are accounted for. Composite keys, source links, capacity, dates and
+unresolved defects have independent dbt data tests.
+
+| Rule | Source detection and treatment |
+| --- | --- |
+| Q1 | Exact event payload duplicates retain the lowest batch/ordinal; conflicting event or original sale-line identity is quarantined and blocks publication. Distinct receipts survive. |
+| Q3 | Recover a missing venue only when the effective product and ship/venue mapping identify exactly one candidate; otherwise quarantine. |
+| Q6 | Check homogeneous source unit declaration, integer encoding of every nonnull money field, a single corroborated effective venue-month, and catalogue-scale price/cost evidence. Divide the nine contracted monetary fields by 100 once; preserve signs, nulls and quantity; staged unit is dollars. Unsupported or mixed evidence, or a whole paid dollars batch showing the 100x outlier pattern, blocks publication. Unusual prices are not silently repaired. |
+| Q7 | Missing parent/composite/effective references are quarantined, including dependent records of rejected sailings, transactions and surveys. |
+| Q8 | Validate local service roles, itinerary boundaries and chronology; retain legitimate pre-cruise purchases, late events, future prepayments and late surveys. |
+| Q9 | Reject invalid recommendation/CSAT scores and quarantine dependent ratings. |
+| Q10 | Reject impossible physical capacity or reservation counts; lower-berth occupancy above 100% is valid within physical capacity. |
+| Q14 | Reject incompatible batches before replacement, recording offending file/field/row/reason and manifest/hash evidence. |
+
+Q2, Q4, Q5, Q11, Q12 and Q13 remain downstream financial, survey, history,
+allocation and reconciliation gates. A valid-looking linked event cannot
+survive a source-quarantined original sale. Downstream must additionally
+reject dependents of financially invalid originals under Q2/Q12. In the
+case of an entirely rejected sailing, all associated source dependents are
+accounted for; the independent approved budget remains immutable and the
+downstream allocation gate decides whether a valid planned driver remains.
+No generator answer key or injection evidence controls source classification.
+
+## Run evidence and publication
+
+`control.load_runs`, `control.build_runs` and `control.current_run` retain
+load/run identities, cutoff, manifest/config SHA-256, Git commit/tree, status,
+counts, timings and evidence locations. `control.pipeline_run` is a convenient
+joined history. `control.quality_evidence` stores original raw identities,
+business identities, reasons, raw values, corrected values and diagnostics;
+`control.quality_summary`, `control.data_quality_result` and
+`control.staging_counts` expose counts, rejection evidence and accounting.
+A row has one terminal disposition; included rows may have multiple
+corrections. Rule overlap is not counted as multiple excluded rows.
+Expected injected counts are not substituted for observed detections.
+
+The build uses dbt with the pipeline role and an environment-only password,
+passing the loaded run ID and manifest cutoff. Actual dbt schema names are
+staging, intermediate and marts. It requires the 22 source models, all
+contracted published relations, required reconciliation test names, every
+enabled project model/test execution to pass, row accounting, zero unresolved
+blocking staging issues and exact source identity. A diagnostic staging-only
+build is never accepted. A failed full build leaves BI publication closed,
+even if some dbt relations were materialized. Previous accepted evidence is
+retained; the relations themselves are not a historical snapshot.
+
+Only the nine contracted facts, nineteen conformed dimensions,
+`mart_bi_pcd_aggregate` and the existing environment marker may be read by
+`aurelia_bi`. Supporting implementation relations remain private until
+explicitly approved for publication. No default grants are created.
+Successful dbt artifacts and logs are retained under
+`local-verification/warehouse/<environment>/<build_id>/`; artifact hashes
+are checked by verify. The session advisory lock prevents concurrent normal
+load/build operations on one target. This is a local full rebuild, not a
+production service or incremental loading system.
+
+## Focused acceptance
+
+```powershell
+uv run --frozen ruff check ingestion scripts/cli.py scripts/pipeline.py tests/ingestion
+uv run --frozen python -m pytest tests/ingestion -m "not database" -q
+uv run --frozen python -m pytest tests/foundation/test_cli.py -q
+$env:AURELIA_RUN_INGESTION_DB = '1'
+$env:AURELIA_TEST_ENVIRONMENT = 'ci-small'
+uv run --frozen python -m pytest tests/ingestion/test_native_ingestion.py -m database -q
+Remove-Item Env:AURELIA_RUN_INGESTION_DB
+```
+
+The explicit database tests replace the current **disposable ci-small**
+dataset, including a generated fixture, a hand-authored quality fixture, a
+duplicate load and an expected failed staging build. Set optional
+`AURELIA_INGESTION_FIXTURE` to an existing generated 22-entity fixture to
+avoid regeneration. Never point these tests at release-full. After tests,
+load the already generated small dataset and execute build/verify once.
+The locked SQLFluff raw templater remains the standalone SQL lint gate;
+dbt Jinja/hook syntax and model/test execution are verified by the dbt build.
+No PostgreSQL/dbt execution is claimed from offline unit tests.
