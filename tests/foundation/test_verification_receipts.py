@@ -90,6 +90,9 @@ def test_runtime_inventory_change_disallows_reuse(tmp_path):
 
 def test_test_only_change_does_not_invalidate_live_database(tmp_path):
     steps = [{"name": name, "status": "pass"} for name in (
+        "fresh-target-preflight", "setup-ci-small", "setup-release-full",
+        "postgres-image-identity", "postgres-version-ci-small", "postgres-version-release-full",
+        "teardown-ci-small", "teardown-release-full",
         "teardown-confirm-ci-small", "teardown-confirm-release-full",
         "live-two-environment-isolation", "database-permissions-ci-small",
         "database-permissions-release-full",
@@ -133,7 +136,7 @@ def test_failure_does_not_erase_independent_receipt(tmp_path):
 
 
 def test_contract_source_changes_invalidate_receipt(tmp_path):
-    book = book_for(tmp_path, "contract-tests", raw("config/scenario.yaml"))
+    book = book_for(tmp_path, "contract-tests", raw("config/scenarios/small.json"))
     assert not book.decide("contract-tests")[0]
 
 
@@ -148,3 +151,59 @@ def test_sanitized_test_diagnostics(tmp_path):
     assert result["exception_types"] == ["ValueError"]
     assert result["failed_test_names"] == ["tests.example::test_case"]
     assert "private-value" not in json.dumps(result)
+
+
+def test_foundation_only_fixture_change_preserves_contract_receipt(tmp_path):
+    book = book_for(tmp_path, "contract-tests", raw("tests/foundation/test_cli.py"))
+    assert book.decide("contract-tests")[0]
+
+
+def test_contract_document_change_invalidates_contract_receipt(tmp_path):
+    book = book_for(tmp_path, "contract-tests", raw("docs/data_dictionary.md"))
+    assert not book.decide("contract-tests")[0]
+
+
+def test_harness_change_preserves_unchanged_install_receipt(tmp_path):
+    book = book_for(tmp_path, "runtime", raw("scripts/verify_local.py"))
+    assert book.decide("runtime")[0]
+
+
+def test_invalidated_receipt_keeps_original_success(tmp_path):
+    book = book_for(tmp_path, "runtime", raw("uv.lock"))
+    book.reuse_or_run("runtime", lambda: pytest.fail("Unselected"), set())
+    retained = book.gates["runtime"]["previous_success"]
+    assert retained["tested_commit"] == OLD
+    assert retained["status"] == "EXECUTED — PASS"
+
+
+def test_focus_without_runtime_does_not_install(monkeypatch, tmp_path):
+    book = book_for(tmp_path, "runtime")
+    commands = []
+
+    def run(name, args, **kwargs):
+        commands.append(name)
+        book.evidence.data["steps"].append({"output": "uv 0.7.13", "status": "pass"})
+
+    monkeypatch.setattr(book.evidence, "run", run)
+    monkeypatch.setattr(verify_local, "probe_runtime", lambda *args: None)
+    verify_local.runtime_gate(book.evidence, "uv", book, {"formatting"}, False)
+    assert commands == ["uv-version"]
+    assert book.gates["runtime"]["status"] == "INVALIDATED BY CHANGE"
+
+
+def test_combined_contract_discovery(monkeypatch, tmp_path):
+    evidence = verify_local.Evidence(tmp_path, OLD, OLD_TREE)
+    monkeypatch.setattr(verify_local, "git", lambda *args:
+                        "tests/foundation/test_cli.py\ntests/contracts/test_scenario.py")
+    called = []
+    monkeypatch.setattr(verify_local, "run_suite", lambda *args: called.append(args))
+    verify_local.contract_gate(evidence, "uv")
+    assert called[0][2:] == ("contract-tests",
+                            ["tests", "--ignore=tests/foundation", "-m", "not database"])
+
+
+def test_missing_contract_suite_is_not_a_pass(monkeypatch, tmp_path):
+    evidence = verify_local.Evidence(tmp_path, OLD, OLD_TREE)
+    monkeypatch.setattr(verify_local, "git", lambda *args: "tests/foundation/test_cli.py")
+    with pytest.raises(ValueError, match="contract tests"):
+        verify_local.contract_gate(evidence, "uv")

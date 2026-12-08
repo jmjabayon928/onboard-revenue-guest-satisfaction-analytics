@@ -158,8 +158,8 @@ class Evidence:
                 errors="replace",
             )
             entry["exit_code"] = result.returncode
-            if capture and not private:
-                entry["output"] = result.stdout.strip()
+            if capture and not private and result.returncode == expected:
+                entry["output"] = (result.stdout or "").strip()
             if pytest_report is not None and pytest_report.is_file():
                 entry["test_counts"] = test_counts(pytest_report)
                 print(json.dumps(entry["test_counts"]), flush=True)
@@ -296,6 +296,8 @@ def probe_runtime(evidence, uv):
     record = {}
 
     def probe():
+        if not (ROOT / ".venv").is_dir():
+            return {"available": False, "reason": "Project environment is absent"}
         results = [subprocess.run(cmd, cwd=ROOT, env=command_environment(),
                                   capture_output=True, text=True, check=False)
                    for cmd in commands]
@@ -322,13 +324,23 @@ def probe_runtime(evidence, uv):
 
 
 def runtime_gate(evidence, uv, book, selected, forced):
-    evidence.run("uv-version", [uv, "--version"], capture=True)
-    def check_version():
-        if evidence.data["steps"][-2]["output"].split()[:2] != ["uv", "0.7.13"]:
-            raise GateFailure(1)
-        return {"version": "0.7.13"}
-    evidence.step("uv-version-pin", check_version)
-    book.runtime = probe_runtime(evidence, uv)
+    try:
+        evidence.run("uv-version", [uv, "--version"], capture=True)
+        version = evidence.data["steps"][-1]["output"]
+
+        def check_version():
+            if version.split()[:2] != ["uv", "0.7.13"]:
+                raise GateFailure(1)
+            return {"version": "0.7.13"}
+
+        evidence.step("uv-version-pin", check_version)
+        book.runtime = probe_runtime(evidence, uv)
+    except GateFailure:
+        book.runtime = None
+        book.reuse_or_run("runtime", lambda: None, set())
+        if "runtime" in selected:
+            raise
+        return
 
     def install():
         evidence.run("lock-check", [uv, "lock", "--check"])
@@ -337,7 +349,7 @@ def runtime_gate(evidence, uv, book, selected, forced):
         if book.runtime is None:
             raise GateFailure(1)
     book.reuse_or_run("runtime", install, selected, force=forced)
-    if book.runtime is None:
+    if book.runtime is None and "runtime" in selected:
         raise GateFailure(1)
 
 
@@ -350,7 +362,12 @@ def docker_identity(evidence):
     evidence.run("compose-version", [*docker, "compose", "version"],
                  env=docker_environment(), capture=True)
     compose = evidence.data["steps"][-1]["output"]
-    return {"server": server, "compose": compose, "machine": platform.node()}
+    evidence.run("docker-engine-identity", [*docker, "info", "--format", "{{.ID}}"],
+                 env=docker_environment(), capture=True)
+    engine = evidence.data["steps"][-1]["output"]
+    if not engine:
+        raise GateFailure(1)
+    return {"server": server, "compose": compose, "machine": platform.node(), "engine": engine}
 
 
 def formatting_gate(evidence):
@@ -383,9 +400,9 @@ def cli_gate(evidence, uv):
 
 
 def contract_gate(evidence, uv):
-    # Combined Phase 1 must contain actual non-foundation tests. No empty-suite pass.
+    # Combined Phase 1 must contain actual contract tests. No empty-suite pass.
     files = git("ls-files", "--", "tests").splitlines()
-    if not any(not path.startswith("tests/foundation/") and
+    if not any(path.startswith("tests/contracts/") and
                (Path(path).name.startswith("test_") or Path(path).name.endswith("_test.py"))
                and path.endswith(".py") for path in files):
         raise ValueError("Combined contract tests are not present")
@@ -443,13 +460,18 @@ def run_acceptance(evidence, uv, prior=None, focus=None):
     selected = set(focus or GATES)
     # Runtime prerequisites are required for any Python-dependent gate. On resume,
     # probe the actual environment before accepting previous runtime receipts.
-    if selected & RUNTIME_GATES or prior:
+    if selected & RUNTIME_GATES:
         selected.add("runtime")
     identity = assert_checkout(evidence.data["expected_commit"], evidence.data["expected_tree"])
     book = ReceiptBook(evidence, git, identity, prior)
     evidence.step("source-only-governance", check_no_hosted_workflows)
-    if "runtime" in selected:
-        runtime_gate(evidence, uv, book, selected, bool(focus and "runtime" in focus))
+    failure = None
+    if "runtime" in selected or prior:
+        try:
+            runtime_gate(evidence, uv, book, selected, bool(focus and "runtime" in focus))
+        except Exception as exc:
+            book.runtime = None
+            failure = exc
     uv_run = [uv, "run", "--frozen", "--no-sync"]
 
     def ruff_gate():
@@ -474,18 +496,26 @@ def run_acceptance(evidence, uv, prior=None, focus=None):
         "contract-tests": lambda: contract_gate(evidence, uv),
         "database": lambda: run_database(evidence, uv),
     }
-    failure = None
     docker_checked = False
+    docker_failure = None
     for gate, action in actions.items():
         try:
-            # Probe Docker only when needed; absence must not discard completed static work.
+            # Probe Docker once, only for an executed or potentially reusable Docker gate.
             if gate in ("database", "secrets") and not docker_checked and (
                 (failure is None and gate in selected)
-                or book.prior.get("gates", {}).get(gate, {}).get("status") in
+                or book.previous_success(gate).get("status") in
                 ("EXECUTED — PASS", "CARRIED FORWARD — JUSTIFIED")
             ):
-                book.docker = docker_identity(evidence)
                 docker_checked = True
+                try:
+                    book.docker = docker_identity(evidence)
+                except Exception as exc:
+                    docker_failure = exc
+            if gate in ("database", "secrets") and docker_failure is not None:
+                book.reuse_or_run(gate, action, set())
+                if failure is None and gate in selected:
+                    failure = docker_failure
+                continue
             book.reuse_or_run(gate, action, selected if failure is None else set(),
                               force=bool(failure is None and focus and gate in focus))
         except Exception as exc:
@@ -525,9 +555,13 @@ def main(argv=None):
         return 1
     try:
         identity = assert_checkout(args.expected_commit, args.expected_tree)
-        prior = read_prior(args.resume)
     except Exception:
         print("Checkout identity or cleanliness check failed", file=sys.stderr)
+        return 1
+    try:
+        prior = read_prior(args.resume)
+    except Exception:
+        print("Prior verification receipt is unreadable or unsupported", file=sys.stderr)
         return 1
     directory = ROOT / "local-verification" / (
         datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ") + "-" + args.expected_commit[:12]

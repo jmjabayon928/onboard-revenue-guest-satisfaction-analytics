@@ -14,7 +14,7 @@ DB = (
     "tests/foundation/conftest.py", ".gitignore",
 )
 SCOPES = {
-    "runtime": LOCK + ENGINE,
+    "runtime": LOCK,
     "formatting": ("*",),
     "ruff": ("*.py", "*.pyi", "*.ipynb", "*.toml", ".ruff*", "ruff.toml", ".gitignore")
     + LOCK + ENGINE,
@@ -26,9 +26,14 @@ SCOPES = {
                          "conftest.py", "config/*", "infrastructure/*", "docker-compose.yml",
                          ".gitignore", "pytest.ini", "setup.cfg", "tox.ini",
                          "generator/validation/*", "generator/__init__.py") + LOCK,
-    # Contract tests may consume schemas, configs and documentation. Conservatively
-    # invalidate them for any tree change rather than guessing their dependencies.
-    "contract-tests": ("*",),
+    # Phase 1 contract imports, file reads and ADR inventory were inspected.
+    # Include every non-foundation test discovered by the combined harness.
+    "contract-tests": (
+        "tests/*", "!tests/foundation/*", "config/contracts/*", "config/metric_registry/*",
+        "config/scenarios/*", "generator/*", "ingestion/*", "docs/data_dictionary.md",
+        "docs/metrics.md", "docs/scenario_config.md", "docs/effect_specifications.md",
+        "docs/data_quality.md", "docs/decisions/ADR-*.md", ".gitignore",
+    ) + LOCK + ENGINE + PYTEST,
     "database": DB + LOCK + ENGINE + PYTEST,
 }
 GATES = tuple(SCOPES)
@@ -58,8 +63,11 @@ def parse_raw_diff(raw):
 
 def affected(gate, changes):
     patterns = SCOPES[gate]
+    includes = [pattern for pattern in patterns if not pattern.startswith("!")]
+    excludes = [pattern[1:] for pattern in patterns if pattern.startswith("!")]
     return [item["path"] for item in changes
-            if any(fnmatch.fnmatchcase(item["path"], pattern) for pattern in patterns)]
+            if any(fnmatch.fnmatchcase(item["path"], pattern) for pattern in includes)
+            and not any(fnmatch.fnmatchcase(item["path"], pattern) for pattern in excludes)]
 
 
 def read_prior(path):
@@ -84,8 +92,14 @@ class ReceiptBook:
         evidence.data["gates"] = self.gates
         evidence.save()
 
-    def decide(self, gate):
+    def previous_success(self, gate):
         old = self.prior.get("gates", {}).get(gate, {})
+        if old.get("status") == "INVALIDATED BY CHANGE":
+            old = old.get("previous_success", {})
+        return old
+
+    def decide(self, gate):
+        old = self.previous_success(gate)
         if old.get("status") not in ("EXECUTED — PASS", "CARRIED FORWARD — JUSTIFIED"):
             return False, {"impact_justification": "No successful prior gate receipt"}
         commit, tree = old.get("tested_commit", ""), old.get("tested_tree", "")
@@ -127,6 +141,9 @@ class ReceiptBook:
         ):
             reason = "Prior receipt is missing complete successful step evidence"
         elif gate == "database" and not {
+            "fresh-target-preflight", "setup-ci-small", "setup-release-full",
+            "postgres-image-identity", "postgres-version-ci-small", "postgres-version-release-full",
+            "teardown-ci-small", "teardown-release-full",
             "teardown-confirm-ci-small", "teardown-confirm-release-full",
             "live-two-environment-isolation", "database-permissions-ci-small",
             "database-permissions-release-full",
@@ -147,7 +164,7 @@ class ReceiptBook:
         entry = self.gates[gate]
         entry.update(details)
         if reusable and not force:
-            old = self.prior["gates"][gate]
+            old = self.previous_success(gate)
             for field in ("tested_commit", "tested_tree", "verified_checkout",
                           "runtime_identity", "docker_identity", "steps"):
                 if field in old:
@@ -159,10 +176,10 @@ class ReceiptBook:
             print(f"{gate}: CARRIED FORWARD — JUSTIFIED", flush=True)
             return
         if gate not in selected:
-            if self.prior.get("gates", {}).get(gate, {}).get("status") in (
-                "EXECUTED — PASS", "CARRIED FORWARD — JUSTIFIED"
-            ):
+            old = self.previous_success(gate)
+            if old.get("status") in ("EXECUTED — PASS", "CARRIED FORWARD — JUSTIFIED"):
                 entry["status"] = "INVALIDATED BY CHANGE"
+                entry["previous_success"] = old
             self.evidence.save()
             return
         if force:

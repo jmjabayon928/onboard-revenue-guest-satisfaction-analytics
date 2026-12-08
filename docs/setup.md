@@ -99,7 +99,17 @@ The database gate is indivisible: fresh setup, both permission checks,
 isolation and successful teardown are required. A failed or affected database
 gate runs again from fresh targets, never from stale live assumptions.
 
-Full acceptance requires actual non-foundation contract tests in the combined
-checkout. Do not run separate full acceptance for each foundation workstream.
+Full acceptance requires actual tests under `tests/contracts/` in the combined
+checkout. The contract gate discovers all non-foundation tests; its Phase 1
+source scope covers the inspected contracts, registry, scenarios, generator
+validator, schemas, relevant documentation/ADR inventory and test configuration.
+Refresh these scopes as future phases introduce new dependencies. Do not run separate full acceptance for each foundation workstream.
 Local receipts retain structured failure codes and test names without raw
 failure output. Reports are trusted workstation evidence, not signed attestations.
+
+Resume on the same trusted workstation and intact project virtual environment.
+A different package inventory, Python installation or Docker engine invalidates
+applicable receipts. A focused static gate does not install dependencies solely
+to recover a prior receipt. An unavailable prerequisite may leave historical
+receipts invalidated until they can be revalidated or executed. Do not edit
+receipt JSON to claim acceptance.
