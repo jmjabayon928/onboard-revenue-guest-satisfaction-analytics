@@ -309,7 +309,7 @@ def probe_runtime(evidence, uv):
         if not version.startswith("3.12.") or not Path(executable).resolve().is_file():
             return {**record, "available": False}
         # Compare the actual project environment, not an unrelated activated environment.
-        if not (ROOT / ".venv").resolve() in Path(executable).absolute().parents:
+        if (ROOT / ".venv").resolve() not in Path(executable).absolute().parents:
             return {**record, "available": False}
         packages = json.loads(results[1].stdout)
         record["identity"] = {
