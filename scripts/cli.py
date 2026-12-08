@@ -40,7 +40,7 @@ def main(argv=None) -> int:
         if args.command == "setup":
             (teardown if args.teardown else setup)(target)
         elif args.command in ("test", "verify"):
-            tests = ["tests/foundation"]
+            tests = ["tests/foundation" if args.command == "verify" else "tests"]
             if args.command == "verify":
                 tests += ["-m", "database and not native_isolation"]
             else:

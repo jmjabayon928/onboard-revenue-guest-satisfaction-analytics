@@ -21,3 +21,10 @@ A checkout must retain its original local credentials and cannot take over a
 running project belonging to another checkout. Teardown verifies the database identity marker before removing its Compose
 volume. It is destructive and must be explicitly requested. Never use
 global Docker prune or reset an arbitrary database.
+
+The consolidated acceptance harness requires both targets to be absent before
+provisioning. It deletes only targets it successfully provisioned, using the
+ordinary guarded teardown. Partial setup failures may require manual recovery;
+never remove an unverified database. Secret scanning uses a pinned local
+container and a temporary self-contained Git checkout. Evidence stays ignored
+under `local-verification/`; do not publish private diagnostic material.

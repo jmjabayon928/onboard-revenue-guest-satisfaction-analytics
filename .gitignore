@@ -27,3 +27,4 @@ analysis/outputs/local/
 dist/
 build/
 PROJECT_PLAN*.md
+local-verification/

@@ -6,7 +6,8 @@ Status: Accepted design; implementation verification pending.
 
 Use Python 3.12 and uv, PostgreSQL 16 in local Docker Compose, dbt Core with
 dbt-postgres, scientific Python and Jupyter, and Windows-native Power BI Desktop.
-Use GitHub Actions for disposable small-environment checks. Keep only two
+Use a reproducible local harness for disposable database checks and acceptance
+evidence. GitHub is source storage and version control only. Keep only two
 execution environments and two routine database roles.
 
 ## Alternatives
@@ -27,5 +28,5 @@ in the foundation; later packages must be explicitly versioned and locked.
 
 Fresh locked installation, CLI help and invalid-target rejection, independent
 environment identity and isolation, pipeline write permissions and BI denial
-of unpublished objects and writes, CI secret scan and static checks.
+of unpublished objects and writes, local secret scans, formatting and static checks.
 Later pipeline and Desktop checks remain separate release gates.

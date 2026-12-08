@@ -11,3 +11,7 @@ production service guarantee.
 See [ADR-001](decisions/ADR-001-stack-and-deployment.md) and
 [security](security.md). Financial calculations will use exact cents or fixed
 precision; published metrics will follow the governed metric registry.
+
+Acceptance runs on a trusted local workstation. The verification harness records
+command results, test counts, tool versions and exact clean checkout identity.
+There is no hosted execution or deployment.

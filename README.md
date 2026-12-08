@@ -17,7 +17,9 @@ No empirical findings are available.
 
 Use Python 3.12, uv and Docker Compose v2. See [setup](docs/setup.md),
 [architecture](docs/architecture.md) and [database security](docs/security.md).
-The local environments are `ci-small` and `release-full`.
+The local environments are `ci-small` and `release-full`. Verification runs
+locally using the consolidated harness, including on Windows; GitHub is source
+storage and version control only.
 
 ## Planned workflow
 
