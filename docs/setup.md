@@ -113,3 +113,20 @@ applicable receipts. A focused static gate does not install dependencies solely
 to recover a prior receipt. An unavailable prerequisite may leave historical
 receipts invalidated until they can be revalidated or executed. Do not edit
 receipt JSON to claim acceptance.
+
+
+## Synthetic sources (Phase 2)
+
+Run the new generator locally, without starting a database:
+
+```powershell
+uv run --frozen python -m scripts.cli generate --environment ci-small --scenario config/scenarios/fixture.json --foundation-only --output fixture-foundation
+uv run --frozen python -m scripts.cli generate --environment ci-small --scenario config/scenarios/small.json --foundation-only --output small-foundation
+uv run --frozen python -m pytest tests/generator/foundation -q
+```
+
+Once both generator modules are integrated, omit `--foundation-only` to emit
+the 22-entity raw dataset. For full scale use `--environment release-full`
+and `--scenario config/scenarios/full.json`. Use a fresh output name each time;
+existing datasets are never overwritten. See [generator design](generator.md).
+Generation does not constitute loading, publication or E1–E11 certification.

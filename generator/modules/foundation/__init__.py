@@ -18,7 +18,7 @@ ENTITIES = (
 # Product prices/costs in cents, model, recognized share, planned daily rate per PCD.
 CATALOG = (
     ("bars", "Lounge", "Cocktail", 1000, 400, "owned", "1", 350),
-    ("dining", "Specialty Grill", "Dinner reservation", 4500, 1400, "owned", "1", 360),
+    ("dining", "Specialty Grill", "Dinner reservation", 4500, 1400, "owned", "1", 750),
     ("spa", "Ocean Spa", "Massage", 9500, 2800, "owned", "1", 300),
     ("retail", "Boutique", "Souvenir", 2800, 1200, "owned", "1", 190),
     ("excursions", "Excursion Desk", "Port tour", 8500, 0, "commission", "0.30", 180),

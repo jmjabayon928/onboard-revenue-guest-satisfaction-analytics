@@ -20,26 +20,56 @@ def quality_rows(config, foundation):
 
     q10 = config["quality"]["Q10"]
     operations = foundation["venue_operational_events"]
-    requested = requested_count(len(operations), q10["rate"]) if q10["enabled"] else 0
-    if config["scale"] == "fixture" and q10["enabled"] and q10["rate"] > 0 and operations:
-        requested = max(1, requested)
-    indexes = set(named_rng(config["seed"], "Q10").sample(range(len(operations)), requested))
+    sailings = foundation["sailings"]
+    completed = [index for index, row in enumerate(sailings) if row["status"] == "completed"]
+    limits = {row["ship_id"]: row["max_capacity"] for row in foundation["ships"]}
+    requested_ops = requested_count(len(operations), q10["rate"]) if q10["enabled"] else 0
+    requested_sailings = requested_count(len(completed), q10["rate"]) if q10["enabled"] else 0
+    if config["scale"] == "fixture" and q10["enabled"] and q10["rate"] > 0:
+        requested_ops = max(int(bool(operations)), requested_ops)
+        requested_sailings = max(int(bool(completed)), requested_sailings)
+    indexes = set(named_rng(config["seed"], "Q10-operations").sample(
+        range(len(operations)), requested_ops
+    ))
+    bad_sailings = set(named_rng(config["seed"], "Q10-sailings").sample(
+        completed, requested_sailings
+    ))
     affected = []
+    q10_evidence = {"requested": requested_ops + requested_sailings, "achieved": 0,
+                    "requested_by_entity": {"sailings": requested_sailings,
+                                            "venue_operational_events": requested_ops},
+                    "affected_identities": affected, "kind": "impossible_capacity"}
+
+    def record(entity, identity, original, injected):
+        affected.append({"entity": entity, "identity": identity, "original": original,
+                         "injected": injected})
+        q10_evidence["achieved"] = len(affected)
+
+    def raw_sailings():
+        for index, row in enumerate(sailings):
+            if index in bad_sailings:
+                row = dict(row)
+                original = row["actual_guest_count"]
+                row["actual_guest_count"] = limits[row["ship_id"]] + 1
+                record("sailings", row["sailing_id"], original, row["actual_guest_count"])
+            yield row
 
     def raw_operations():
         for index, row in enumerate(operations):
             if index in indexes:
                 row = dict(row)
+                original = row["reservations_fulfilled"]
                 row["reservations_fulfilled"] = max(
                     row["available_capacity"], row["reservations_requested"]
                 ) + 1
-                affected.append(row["operation_event_id"])
+                record("venue_operational_events", row["operation_event_id"], original,
+                       row["reservations_fulfilled"])
             yield row
 
     # Only this iterable emits structurally valid business-invalid rows.
+    rows["sailings"] = raw_sailings()
     rows["venue_operational_events"] = raw_operations()
-    evidence["Q10"] = {"requested": requested, "achieved": requested,
-                       "affected_identities": affected, "kind": "impossible_fulfilment"}
+    evidence["Q10"] = q10_evidence
     return rows, evidence
 
 
@@ -55,12 +85,26 @@ def invalid_publication_fixtures(config, foundation):
         expected = int(row["approved_amount"].replace(".", ""))
         kind = ("cent_mismatch", "duplicate_key", "missing_key", "mixed_version",
                 "zero_driver")[index % 5]
+        sailing = next(s for s in foundation["sailings"] if s["ship_id"] == row["ship_id"]
+                       and s["embark_date"][:7] <= row["month"][:7] <= s["debark_date"][:7])
+        day = max(row["month"], sailing["embark_date"])
+        allocation = {
+            "sailing_id": sailing["sailing_id"], "operational_date": day,
+            "ship_id": row["ship_id"], "revenue_center": row["revenue_center"],
+            "budget_version": row["budget_version"],
+            "allocated_cents": expected + int(kind == "cent_mismatch"),
+            "planned_pcd": 0 if kind == "zero_driver" else sailing["planned_guest_count"],
+        }
+        if kind == "mixed_version":
+            allocation["budget_version"] = (
+                "forecast-v2" if row["budget_version"] == "approved-v1" else "approved-v1"
+            )
+        allocations = [] if kind == "missing_key" else [allocation]
+        if kind == "duplicate_key":
+            allocations.append(dict(allocation))
         cases.append({
             "case_id": f"Q11-{index + 1:04d}", "kind": kind, "source": row,
-            "source_cents": expected, "allocated_cents": expected + 1 if kind == "cent_mismatch"
-            else expected, "duplicate_key": kind == "duplicate_key",
-            "missing_key": kind == "missing_key", "mixed_version": kind == "mixed_version",
-            "planned_pcd": 0 if kind == "zero_driver" else 1,
+            "source_cents": expected, "candidate_allocations": allocations,
             "expected_publication": "fail",
         })
     result["Q11"] = cases

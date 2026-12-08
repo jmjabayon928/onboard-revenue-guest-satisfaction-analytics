@@ -25,7 +25,9 @@ SCOPES = {
     "foundation-tests": ("scripts/*", "tests/foundation/*", "tests/conftest.py",
                          "conftest.py", "config/*", "infrastructure/*", "docker-compose.yml",
                          ".gitignore", "pytest.ini", "setup.cfg", "tox.ini",
-                         "generator/validation/*", "generator/__init__.py") + LOCK,
+                         "generator/validation/*", "generator/__init__.py", "generator/context.py",
+                         "generator/generate.py", "generator/modules/foundation/*",
+                         "ingestion/schemas/*") + LOCK,
     # Phase 1 contract imports, file reads and ADR inventory were inspected.
     # Include every non-foundation test discovered by the combined harness.
     "contract-tests": (

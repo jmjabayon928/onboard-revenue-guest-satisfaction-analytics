@@ -5,10 +5,12 @@ import csv
 import hashlib
 import json
 import os
+import re
 import shutil
 import tempfile
 from collections.abc import Mapping
 from datetime import UTC, datetime
+from functools import lru_cache
 from pathlib import Path
 from time import perf_counter
 
@@ -66,6 +68,51 @@ def source_record(entity, row, ordinal, batch, schema):
     return record
 
 
+@lru_cache(maxsize=8192)
+def valid_format(kind, value):
+    return FormatChecker().conforms(value, kind)
+
+
+def compile_validator(schema):
+    """Fast structural validation for the certified flat source schemas.
+
+    Fall back to the full JSON Schema implementation for any unfamiliar constraint.
+    No business-validity filtering occurs here; raw Q defects must survive.
+    """
+    allowed = {"$schema", "title", "description", "type", "additionalProperties",
+               "properties", "required"}
+    supported = {"type", "pattern", "const", "format", "description"}
+    fields = schema["properties"]
+    if (set(schema) - allowed or schema.get("type") != "object"
+            or schema.get("additionalProperties") is not False
+            or set(fields) != set(schema["required"])
+            or any(set(rule) - supported for rule in fields.values())):
+        return Draft202012Validator(schema, format_checker=FormatChecker()).is_valid
+    types = {"string": str, "integer": int, "boolean": bool, "null": type(None)}
+    checks = []
+    for field, rule in fields.items():
+        names = rule["type"] if isinstance(rule["type"], list) else [rule["type"]]
+        if any(name not in types for name in names):
+            return Draft202012Validator(schema, format_checker=FormatChecker()).is_valid
+        checks.append((field, tuple(types[name] for name in names),
+                       re.compile(rule["pattern"]) if "pattern" in rule else None,
+                       rule.get("format"), rule.get("const"), "const" in rule))
+
+    def validate(record):
+        for key, accepted, pattern, fmt, constant, has_const in checks:
+            value = record[key]
+            if type(value) not in accepted or (has_const and value != constant):
+                return False
+            if isinstance(value, str):
+                if not value or (pattern and not pattern.fullmatch(value)):
+                    return False
+                if fmt and not valid_format(fmt, value):
+                    return False
+        return True
+
+    return validate
+
+
 def csv_value(value):
     if value is None:
         return ""
@@ -80,7 +127,7 @@ def write_entity(directory, entity, rows, digest):
     path = directory / f"{entity}.csv"
     schema = schema_for(entity)
     columns = schema["required"]
-    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    valid = compile_validator(schema)
     batch = f"{digest[:20]}-{entity}"
     count = 0
     # Per-sub-batch monotonically increasing ordinals enforce raw identity without
@@ -91,7 +138,7 @@ def write_entity(directory, entity, rows, digest):
         writer.writerow(columns)
         for count, row in enumerate(rows, 1):
             record = source_record(entity, row, count, batch, schema)
-            if not validator.is_valid(record):
+            if not valid(record):
                 raise ValueError(f"{entity}: structural validation failed at ordinal {count}")
             raw_batch, ordinal = record["batch_id"], record["source_row_number"]
             if ordinal <= last.get(raw_batch, 0):
@@ -212,6 +259,8 @@ def generate_dataset(config, output, *, foundation_only=False, commercial_factor
         else:
             evidence["Q14"] = {"status": "pending_integrated_22_entity_batch"}
         # Business-content identity excludes volatile run metadata, timestamps and timings.
+        if evidence["Q10"]["achieved"] != evidence["Q10"]["requested"]:
+            raise ValueError("Q10 injection count mismatch")
         write_json(stage / "normalized_config.json", config)
         write_json(stage / "quality_injections.json", evidence)
         write_json(stage / "business_hashes.json", {
