@@ -270,9 +270,25 @@
           "unit": null,
           "accepted_values": null,
           "format": null
+        },
+        "embark_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "debark_at": {
+          "type": "string",
+          "logical_type": "ts",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
         }
       },
-      "business_invariants": "No overlapping sailings per ship; embark before debark; occupancy physical limit; Alaska Horizon May–September",
+      "business_invariants": "No overlapping sailings per ship; embark before debark; occupancy physical limit; Alaska Horizon May–September UTC embark/debark instants agree with local itinerary dates; embark_at anchors embarkation-time loyalty.",
       "raw_identity": [
         "batch_id",
         "source_row_number"
@@ -2437,7 +2453,7 @@
         },
         {
           "field": "venue_id",
-          "target": "venues.venue_id@service_period",
+          "target": "venues.venue_id@rated_service_date",
           "semantics": "Validate after raw capture; temporal target must be unique where applicable"
         }
       ],
@@ -2518,9 +2534,17 @@
           "unit": null,
           "accepted_values": null,
           "format": null
+        },
+        "rated_service_date": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
         }
       },
-      "business_invariants": "CSAT 1–5; multiple venue issues across response; only canonical response in mart",
+      "business_invariants": "CSAT 1–5; multiple venue issues across response; only canonical response in mart rated_service_date belongs to the guest sailing and resolves venue mapping; for multiple visits use the last rated visit date.",
       "raw_identity": [
         "batch_id",
         "source_row_number"

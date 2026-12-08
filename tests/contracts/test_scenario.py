@@ -46,3 +46,18 @@ def test_default_normalization():
     assert normalized["ships"][0]["id"] == "dawn"
     assert set(normalized["effects"]) == {f"E{i}" for i in range(1, 12)}
     assert set(normalized["quality"]) == {f"Q{i}" for i in range(1, 15)}
+
+
+def test_unprofitable_variant_defaults_and_validation():
+    value = validate_scenario({"variant": "unprofitable_promotion"})
+    assert value["effects"]["E4"]["execution_cost_cents"] == 100000
+    with pytest.raises(ValueError):
+        validate_scenario({"variant": "unprofitable_promotion",
+                           "effects": {"E4": {"execution_cost_cents": 0}}})
+
+
+def test_non_json_values():
+    with pytest.raises(ValueError):
+        validate_scenario({1: "invalid"})
+    with pytest.raises(ValueError):
+        validate_scenario({"seed": complex(1, 2)})

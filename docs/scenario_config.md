@@ -85,3 +85,5 @@ Scale controls size; scenario controls mechanisms. Fixture is paired with fixtur
 | quality.Q14.count | Deliberate incompatible batch fixture count | integer | cases | 0 | 0–100 |
 
 Cross-field rules: ordered reporting dates, cutoff no earlier than end, one or two ships for fixture, one for small and two unique ships for full, physical maximum at least lower berths and sufficient for occupancy ceiling, ordered occupancy range, at least one itinerary and Horizon for Alaska, combined void/refund rate at most one. Use `config/scenarios/*.json` examples; `invalid/` contains deliberate failures. Private holdouts use this same public contract without implementation changes. No private parameters belong in the repository.
+
+The unprofitable variant rejects configurations whose declared E4 full-scope expected margin is nonnegative after variable and execution costs. This is a design arithmetic check, not certification of realized generator or analytical results. All configuration values must be JSON-compatible with string keys.

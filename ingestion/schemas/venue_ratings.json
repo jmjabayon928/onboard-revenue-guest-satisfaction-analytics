@@ -37,6 +37,10 @@
     "schema_version": {
       "type": "string",
       "const": "1.0"
+    },
+    "rated_service_date": {
+      "type": "string",
+      "format": "date"
     }
   },
   "required": [
@@ -48,6 +52,7 @@
     "source_system",
     "batch_id",
     "source_row_number",
-    "schema_version"
+    "schema_version",
+    "rated_service_date"
   ]
 }

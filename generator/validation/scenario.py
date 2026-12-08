@@ -2,6 +2,7 @@
 from collections.abc import Mapping
 from copy import deepcopy
 from datetime import date
+from decimal import Decimal
 import json
 import math
 from pathlib import Path
@@ -44,11 +45,15 @@ def _finite(value):
     if isinstance(value, float) and not math.isfinite(value):
         raise ScenarioValidationError("Non-finite numeric value")
     if isinstance(value, dict):
-        for item in value.values():
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise ScenarioValidationError("Configuration keys must be strings")
             _finite(item)
     elif isinstance(value, list):
         for item in value:
             _finite(item)
+    elif value is not None and type(value) not in (str, int, float, bool):
+        raise ScenarioValidationError("Configuration must contain JSON-compatible values")
 
 
 def validate_scenario(config):
@@ -107,4 +112,22 @@ def validate_scenario(config):
     quality = result["quality"]
     if quality["Q2"]["rate"] + quality["Q2"]["refund_rate"] > 1:
         raise ScenarioValidationError("Void and refund shares exceed original sales")
+    if variant == "unprofitable_promotion":
+        hh = {key: Decimal(str(value)) for key, value in result["effects"]["E4"].items()}
+        window = hh["window_baseline_units"]
+        adjacent = hh["adjacent_baseline_units"]
+        wp, ap = hh["window_price_cents"], hh["adjacent_price_cents"]
+        treated_window = window * hh["window_volume_multiplier"]
+        treated_adjacent = adjacent * hh["adjacent_volume_multiplier"]
+        revenue_delta = (
+            treated_window * wp * (1 - hh["discount_rate"])
+            + treated_adjacent * ap - window * wp - adjacent * ap
+        )
+        cost_delta = (
+            treated_window + treated_adjacent - window - adjacent
+        ) * hh["variable_cost_cents"]
+        if revenue_delta - cost_delta - hh["execution_cost_cents"] >= 0:
+            raise ScenarioValidationError(
+                "Unprofitable promotion requires negative expected E4 full-scope margin"
+            )
     return result

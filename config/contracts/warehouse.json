@@ -1023,6 +1023,14 @@
             "high"
           ],
           "format": null
+        },
+        "rated_service_date": {
+          "type": "string",
+          "logical_type": "date",
+          "nullable": false,
+          "unit": "calendar date",
+          "accepted_values": null,
+          "format": "date"
         }
       },
       "relationships": [
@@ -1047,7 +1055,7 @@
           "cardinality": "many-to-one"
         }
       ],
-      "invariants": "Only canonical response; 1–5 score; response and venue compatible with sailing",
+      "invariants": "Only canonical response; 1–5 score; response and venue compatible with sailing Rated service date resolves unique effective venue mapping and belongs to the guest sailing.",
       "row_count_expectation": "Exactly one row per declared valid key in eligible upstream population; reconcile counts to staged inputs and explain exclusions."
     },
     "fct_budget_allocated": {
@@ -1683,6 +1691,22 @@
           "unit": null,
           "accepted_values": null,
           "format": null
+        },
+        "embark_at": {
+          "type": "string",
+          "logical_type": "timestamp",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
+        },
+        "debark_at": {
+          "type": "string",
+          "logical_type": "timestamp",
+          "nullable": false,
+          "unit": "UTC ISO 8601",
+          "accepted_values": null,
+          "format": "date-time"
         }
       },
       "cardinality": "one row per surrogate key",
@@ -2477,7 +2501,7 @@
       "issue_type",
       "unsupported drilldown"
     ],
-    "scd2": "Half-open UTC intervals [effective_from,effective_to), NULL end only current row; exactly one current row per guest, no overlaps; as-of transaction event and embarkation instant separately; default segmentation embarkation tier.",
+    "scd2": "Half-open UTC intervals [effective_from,effective_to), NULL end only current row; exactly one current row per guest, no overlaps; as-of transaction event and embarkation instant separately; default segmentation embarkation tier. Use explicit UTC embark_at, not midnight of the embarkation date.",
     "relationships": "Dimension to fact many-to-one FK; role-playing dates; no fact-to-fact joins in BI, except governed upstream aggregation. Derived ship keys agree with sailing. Temporal mappings must be unique. Forecast notebook outputs and quality controls are not facts.",
     "compatibility": "Grain/key/type/nullability/semantics changes require new reviewed version. Additive optional descriptive fields only after explicit compatibility review.",
     "pcd": "Guest-day eligibility includes zero spend; no debark PCD; APCD lower berths per eligible sailing-day; no segment APCD; unsupported hour/debark-only yield blank."

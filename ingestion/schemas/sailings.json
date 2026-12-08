@@ -42,6 +42,14 @@
     "schema_version": {
       "type": "string",
       "const": "1.0"
+    },
+    "embark_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "debark_at": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "required": [
@@ -56,6 +64,8 @@
     "source_system",
     "batch_id",
     "source_row_number",
-    "schema_version"
+    "schema_version",
+    "embark_at",
+    "debark_at"
   ]
 }
