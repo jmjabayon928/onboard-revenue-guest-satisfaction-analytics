@@ -386,6 +386,198 @@
           }
         ]
       }
+    },
+    {
+      "name": "financial_cutoff_and_exact_extension",
+      "model": "int_financial_events",
+      "overrides": {
+        "vars": {
+          "cutoff": "2025-07-10"
+        }
+      },
+      "given": [
+        {
+          "input": "ref('stg_transactions')",
+          "rows": [
+            {
+              "event_id": "sale1",
+              "event_type": "sale",
+              "event_at": "2025-07-01 10:00:00+00",
+              "posting_date": "2025-07-01",
+              "quantity": 1.005,
+              "unit_price": 10,
+              "unit_cost": 4
+            },
+            {
+              "event_id": "latevoid",
+              "event_type": "void",
+              "event_at": "2025-07-11 10:00:00+00",
+              "posting_date": "2025-07-11"
+            },
+            {
+              "event_id": "lateposting",
+              "event_type": "refund",
+              "event_at": "2025-07-10 10:00:00+00",
+              "posting_date": "2025-07-11"
+            },
+            {
+              "event_id": "partial",
+              "event_type": "refund",
+              "event_at": "2025-07-10 10:00:00+00",
+              "posting_date": "2025-07-10"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "rows": [
+          {
+            "event_id": "sale1",
+            "sale_gross": 10.05,
+            "sale_cogs": 4.02
+          },
+          {
+            "event_id": "partial",
+            "sale_gross": 0,
+            "sale_cogs": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid_financial_overrefund_and_orphan_block",
+      "model": "int_financial_violations",
+      "given": [
+        {
+          "input": "ref('int_financial_events')",
+          "rows": [
+            {
+              "event_id": "s",
+              "sale_line_id": "l",
+              "receipt_id": "receipt",
+              "guest_id": "g",
+              "sailing_id": "s1",
+              "product_id": "p",
+              "venue_id": "v",
+              "currency": "USD",
+              "status": "completed",
+              "event_type": "sale",
+              "purchase_at": "2025-07-01 10:00:00+00",
+              "event_at": "2025-07-01 10:00:00+00",
+              "service_date": "2025-07-02",
+              "service_status": "delivered",
+              "service_status_at": "2025-07-02 16:00:00+00",
+              "quantity": 1,
+              "unit_price": 10,
+              "unit_cost": 4,
+              "sale_gross": 10,
+              "sale_cogs": 4,
+              "discount_amount": 1,
+              "tax_amount": 0.9,
+              "other_variable_cost": 0.25,
+              "refund_amount": 0,
+              "net_adjustment": 0,
+              "cogs_delta": 0
+            },
+            {
+              "event_id": "r",
+              "original_sale_line_id": "l",
+              "guest_id": "g",
+              "sailing_id": "s1",
+              "product_id": "p",
+              "venue_id": "v",
+              "currency": "USD",
+              "status": "completed",
+              "event_type": "refund",
+              "event_at": "2025-07-03 10:00:00+00",
+              "service_date": "2025-07-02",
+              "discount_amount": 0,
+              "tax_amount": 0,
+              "other_variable_cost": 0,
+              "refund_amount": 9.01,
+              "net_adjustment": 0,
+              "cogs_delta": 0,
+              "reason_code": "price_concession"
+            },
+            {
+              "event_id": "r2",
+              "original_sale_line_id": "missing",
+              "guest_id": "g",
+              "sailing_id": "s1",
+              "product_id": "p",
+              "venue_id": "v",
+              "currency": "USD",
+              "status": "completed",
+              "event_type": "refund",
+              "event_at": "2025-07-03 10:00:00+00",
+              "service_date": "2025-07-02",
+              "discount_amount": 0,
+              "tax_amount": 0,
+              "other_variable_cost": 0,
+              "refund_amount": 0.5,
+              "net_adjustment": 0,
+              "cogs_delta": 0,
+              "reason_code": "price_concession"
+            }
+          ]
+        },
+        {
+          "input": "ref('int_financial_lifecycle')",
+          "rows": [
+            {
+              "event_id": "s",
+              "sale_line_id": "l",
+              "receipt_id": "receipt",
+              "guest_id": "g",
+              "sailing_id": "s1",
+              "product_id": "p",
+              "venue_id": "v",
+              "currency": "USD",
+              "status": "completed",
+              "event_type": "sale",
+              "purchase_at": "2025-07-01 10:00:00+00",
+              "event_at": "2025-07-01 10:00:00+00",
+              "service_date": "2025-07-02",
+              "service_status": "delivered",
+              "service_status_at": "2025-07-02 16:00:00+00",
+              "quantity": 1,
+              "unit_price": 10,
+              "unit_cost": 4,
+              "sale_gross": 10,
+              "sale_cogs": 4,
+              "discount_amount": 1,
+              "tax_amount": 0.9,
+              "other_variable_cost": 0.25,
+              "refund_amount": 0,
+              "net_adjustment": 0,
+              "cogs_delta": 0,
+              "void_count": 0,
+              "monetary_count": 1,
+              "refunded": 9.01,
+              "refunded_tax": 0,
+              "reversed_cogs": 0,
+              "reversed_variable": 0,
+              "negative_adjustments": 0,
+              "negative_tax_adjustments": 0,
+              "negative_cogs_adjustments": 0,
+              "negative_variable_adjustments": 0,
+              "recognition_state": "delivered"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "rows": [
+          {
+            "event_id": "s",
+            "violation": "lifecycle_balance"
+          },
+          {
+            "event_id": "r2",
+            "violation": "original_sale_link"
+          }
+        ]
+      }
     }
   ]
 }
