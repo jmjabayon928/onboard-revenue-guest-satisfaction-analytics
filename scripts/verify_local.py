@@ -294,6 +294,7 @@ def probe_runtime(evidence, uv):
         [uv, "pip", "check"],
     ]
     record = {}
+
     def probe():
         results = [subprocess.run(cmd, cwd=ROOT, env=command_environment(),
                                   capture_output=True, text=True, check=False)
@@ -322,9 +323,13 @@ def probe_runtime(evidence, uv):
 
 def runtime_gate(evidence, uv, book, selected, forced):
     evidence.run("uv-version", [uv, "--version"], capture=True)
-    if evidence.data["steps"][-1]["output"].split()[:2] != ["uv", "0.7.13"]:
-        raise GateFailure(1)
+    def check_version():
+        if evidence.data["steps"][-2]["output"].split()[:2] != ["uv", "0.7.13"]:
+            raise GateFailure(1)
+        return {"version": "0.7.13"}
+    evidence.step("uv-version-pin", check_version)
     book.runtime = probe_runtime(evidence, uv)
+
     def install():
         evidence.run("lock-check", [uv, "lock", "--check"])
         evidence.run("frozen-install", [uv, "sync", "--frozen"])
@@ -445,21 +450,18 @@ def run_acceptance(evidence, uv, prior=None, focus=None):
     evidence.step("source-only-governance", check_no_hosted_workflows)
     if "runtime" in selected:
         runtime_gate(evidence, uv, book, selected, bool(focus and "runtime" in focus))
-    if selected & {"database", "secrets"} or (
-        prior and any(prior.get("gates", {}).get(gate, {}).get("status") in
-                      ("EXECUTED — PASS", "CARRIED FORWARD — JUSTIFIED")
-                      for gate in ("database", "secrets"))
-    ):
-        book.docker = docker_identity(evidence)
     uv_run = [uv, "run", "--frozen", "--no-sync"]
+
     def ruff_gate():
         evidence.run("ruff", [*uv_run, "ruff", "check", "."])
         evidence.run("python-whitespace", [*uv_run, "ruff", "check", "--select", "W", "."])
+
     def sql_gate():
         files = tracked_sql()
         if not files:
             raise GateFailure(1)
         evidence.run("sqlfluff", [*uv_run, "sqlfluff", "lint", *files])
+
     actions = {
         "formatting": lambda: formatting_gate(evidence),
         "ruff": ruff_gate,
@@ -472,8 +474,26 @@ def run_acceptance(evidence, uv, prior=None, focus=None):
         "contract-tests": lambda: contract_gate(evidence, uv),
         "database": lambda: run_database(evidence, uv),
     }
+    failure = None
+    docker_checked = False
     for gate, action in actions.items():
-        book.reuse_or_run(gate, action, selected, force=bool(focus and gate in focus))
+        try:
+            # Probe Docker only when needed; absence must not discard completed static work.
+            if gate in ("database", "secrets") and not docker_checked and (
+                (failure is None and gate in selected)
+                or book.prior.get("gates", {}).get(gate, {}).get("status") in
+                ("EXECUTED — PASS", "CARRIED FORWARD — JUSTIFIED")
+            ):
+                book.docker = docker_identity(evidence)
+                docker_checked = True
+            book.reuse_or_run(gate, action, selected if failure is None else set(),
+                              force=bool(failure is None and focus and gate in focus))
+        except Exception as exc:
+            if failure is None:
+                failure = exc
+            # Other independently valid historical receipts can still be retained.
+    if failure is not None:
+        raise failure
     return book.complete()
 
 
@@ -517,9 +537,11 @@ def main(argv=None):
     evidence.data["start_identity"] = identity
     evidence.save()
     code = 0
+    incomplete = False
     try:
         complete = run_acceptance(evidence, uv, prior, args.gate)
         if not complete:
+            incomplete = True
             code = 4
     except GateFailure as exc:
         code = exc.code
@@ -534,9 +556,10 @@ def main(argv=None):
             evidence.data["end_identity"] = assert_checkout(args.expected_commit, args.expected_tree)
         except Exception:
             evidence.data["identity_recheck"] = "failed"
+            incomplete = False
             code = code or 1
         evidence.data.update(
-            status="pass" if code == 0 else ("incomplete" if code == 4 else "fail"),
+            status="pass" if code == 0 else ("incomplete" if incomplete else "fail"),
             exit_code=code,
             finished_utc=datetime.now(UTC).isoformat(),
         )

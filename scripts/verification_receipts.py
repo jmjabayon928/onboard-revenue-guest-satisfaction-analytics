@@ -6,11 +6,12 @@ import re
 from pathlib import Path
 
 ENGINE = ("scripts/verify_local.py", "scripts/verification_receipts.py")
-LOCK = ("pyproject.toml", "uv.lock", ".python-version")
+LOCK = ("pyproject.toml", "uv.lock", ".python-version", ".gitattributes")
+PYTEST = ("conftest.py", "tests/conftest.py", "pytest.ini", "setup.cfg", "tox.ini")
 DB = (
     "scripts/*", "config/environments/*", "infrastructure/*", "docker-compose.yml",
     "tests/foundation/test_database.py", "tests/foundation/test_native_isolation.py",
-    "tests/conftest.py", "tests/foundation/conftest.py", ".gitignore",
+    "tests/foundation/conftest.py", ".gitignore",
 )
 SCOPES = {
     "runtime": LOCK + ENGINE,
@@ -28,7 +29,7 @@ SCOPES = {
     # Contract tests may consume schemas, configs and documentation. Conservatively
     # invalidate them for any tree change rather than guessing their dependencies.
     "contract-tests": ("*",),
-    "database": DB + LOCK + ENGINE,
+    "database": DB + LOCK + ENGINE + PYTEST,
 }
 GATES = tuple(SCOPES)
 RUNTIME_GATES = {"runtime", "ruff", "sqlfluff", "cli", "foundation-tests", "contract-tests",
@@ -104,6 +105,8 @@ class ReceiptBook:
         hits = affected(gate, changes)
         if old.get("source_dependencies") != list(SCOPES[gate]):
             reason = "Gate dependency definition changed"
+        elif self.prior.get("identity_recheck") == "failed":
+            reason = "Prior report detected a checkout identity failure"
         elif old.get("verified_checkout") != {"commit": commit, "tree": tree, "clean": True}:
             reason = "Prior gate has no clean tested checkout receipt"
         elif gate == "secrets" and commit != self.identity["commit"]:
@@ -118,6 +121,11 @@ class ReceiptBook:
             self.docker is None or old.get("docker_identity") != self.docker
         ):
             reason = "Local Docker engine or context identity changed"
+        elif not old.get("steps") or any(
+            step.get("status") not in ("pass", "not_applicable_on_platform")
+            for step in old["steps"]
+        ):
+            reason = "Prior receipt is missing complete successful step evidence"
         elif gate == "database" and not {
             "teardown-confirm-ci-small", "teardown-confirm-release-full",
             "live-two-environment-isolation", "database-permissions-ci-small",
@@ -146,6 +154,7 @@ class ReceiptBook:
                     entry[field] = old[field]
             entry["status"] = "CARRIED FORWARD — JUSTIFIED"
             entry["source_receipt"] = old.get("source_receipt", self.prior.get("receipt_id"))
+            entry["reused_from_receipt"] = self.prior.get("receipt_id")
             self.evidence.save()
             print(f"{gate}: CARRIED FORWARD — JUSTIFIED", flush=True)
             return
@@ -157,7 +166,7 @@ class ReceiptBook:
             self.evidence.save()
             return
         if force:
-            entry["impact_justification"] = "Explicit focused re-execution requested"
+            entry["execution_reason"] = "Explicit focused re-execution requested"
         start = len(self.evidence.data["steps"])
         try:
             action()
@@ -170,8 +179,9 @@ class ReceiptBook:
             if actual != checkout:
                 raise ValueError("Checkout changed during gate execution")
             entry.update(status="EXECUTED — PASS", verified_checkout=actual)
-        except BaseException:
+        except BaseException as exc:
             entry["status"] = "EXECUTED — FAIL"
+            entry["error_type"] = type(exc).__name__
             raise
         finally:
             entry.update(tested_commit=self.identity["commit"], tested_tree=self.identity["tree"],

@@ -45,8 +45,8 @@ Machine-readable results are written under ignored
 `local-verification/<timestamp>-<commit>/verification.json`. The report
 contains exact checkout identities, commands, expected and actual native exit
 codes, test counts, elapsed times, tool versions, final status and deferred
-later-phase gates. Private pytest output is not persisted; only parsed counts
-are retained. To diagnose a failed test, rerun that exact gate locally and
+later-phase gates. Private pytest output is not persisted; parsed counts and sanitized diagnostic
+codes and test names are retained. To diagnose a failed test, rerun that exact gate locally and
 inspect the output privately. A nonzero harness exit blocks acceptance.
 No GitHub-hosted verification is used.
 
