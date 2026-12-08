@@ -1,8 +1,10 @@
+import json
 import subprocess
+from dataclasses import replace
 
 import pytest
 
-from scripts import cli
+from scripts import cli, environments
 from scripts.environments import target_for
 
 
@@ -50,3 +52,68 @@ def test_native_failure(monkeypatch):
 
     monkeypatch.setattr(cli.subprocess, "run", fail)
     assert cli.main(["test", "--environment", "ci-small"]) == 7
+
+
+def test_reject_forged_target():
+    target = target_for("ci-small")
+    with pytest.raises(ValueError):
+        environments.validate_target(replace(target, database="postgres"))
+
+
+def test_reject_modified_config(monkeypatch, tmp_path):
+    monkeypatch.setattr(environments, "ROOT", tmp_path)
+    folder = tmp_path / "config" / "environments"
+    folder.mkdir(parents=True)
+    config = dict(environment="ci-small", project="aurelia-ci-small", database="postgres",
+                  port=55432, scale="small")
+    (folder / "ci-small.json").write_text(json.dumps(config))
+    with pytest.raises(ValueError):
+        target_for("ci-small")
+
+
+def test_compose_ignores_connection_overrides(monkeypatch):
+    target = target_for("ci-small")
+    monkeypatch.setenv("COMPOSE_PROJECT_NAME", "aurelia-release-full")
+    monkeypatch.setenv("DOCKER_HOST", "tcp://unrelated.invalid:2375")
+    monkeypatch.setenv("AURELIA_DATABASE", "postgres")
+    monkeypatch.setenv("AURELIA_PORT", "55433")
+    calls = []
+    monkeypatch.setattr(environments.subprocess, "run",
+                        lambda args, **kwargs: calls.append((args, kwargs)))
+    environments.compose(target, {"admin": "placeholder"}, "up", "-d")
+    args, kwargs = calls[0]
+    assert args[:4] == ["docker", "--context", "default", "compose"]
+    assert args[args.index("--project-name") + 1] == target.project
+    assert kwargs["env"]["AURELIA_DATABASE"] == target.database
+    assert kwargs["env"]["AURELIA_PORT"] == str(target.port)
+    assert "DOCKER_HOST" not in kwargs["env"]
+    assert "COMPOSE_PROJECT_NAME" not in kwargs["env"]
+
+
+def test_credentials_independent(monkeypatch, tmp_path):
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    a, b = target_for("ci-small"), target_for("release-full")
+    monkeypatch.setattr(environments, "ROOT", tmp_path)
+    folder = tmp_path / "config" / "environments"
+    folder.mkdir(parents=True)
+    for target in (a, b):
+        (folder / f"{target.environment}.json").write_text(json.dumps(vars(target)))
+    first = environments.credentials(a, create=True)
+    second = environments.credentials(b, create=True)
+    assert not set(first.values()) & set(second.values())
+    assert environments.credentials(a) == first
+
+
+def test_reject_unowned_volume(monkeypatch):
+    target = target_for("ci-small")
+
+    def docker(*args):
+        if args[:2] == ("volume", "ls") and "--filter" not in args:
+            return target.project + "_postgres-data\n"
+        if args[:2] == ("volume", "inspect"):
+            return '[{"Labels": {}}]'
+        return ""
+
+    monkeypatch.setattr(environments, "docker_output", docker)
+    with pytest.raises(ValueError, match="not owned"):
+        environments.inspect_resources(target)

@@ -1,6 +1,8 @@
 services:
   postgres:
     image: postgres:16.9-bookworm
+    labels:
+      org.aurelia.environment: ${AURELIA_ENVIRONMENT:?use CLI setup}
     environment:
       POSTGRES_DB: ${AURELIA_DATABASE:?select an environment through the CLI}
       POSTGRES_USER: postgres
@@ -16,3 +18,5 @@ services:
       retries: 30
 volumes:
   postgres-data:
+    labels:
+      org.aurelia.environment: ${AURELIA_ENVIRONMENT:?use CLI setup}
