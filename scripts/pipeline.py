@@ -5,11 +5,11 @@ import json
 import os
 import subprocess
 import sys
-from pathlib import Path
 from time import perf_counter
 
 from ingestion.control import (
-    grant_publication, guarded_connection, git_identity, json_text, new_id, published_relations,
+    assert_publication_grants, grant_publication, guarded_connection, git_identity, json_text,
+    new_id, published_relations,
     revoke_publication,
 )
 from ingestion.manifest import entity_names
@@ -237,6 +237,7 @@ def build_warehouse(target, *, staging_only=False):
             revoke_publication(conn)
             if not staging_only:
                 grant_publication(conn)
+                assert_publication_grants(conn)
                 conn.execute("""
                     update control.current_run set accepted_build_id = %s where singleton
                 """, (build_id,))
@@ -291,17 +292,5 @@ def verify_warehouse(target):
         if current["artifact_hashes"] != evidence["artifact_hashes"]:
             raise ValueError("Accepted dbt artifacts have changed")
         verify_staging_counts(conn, loaded, build_id)
-        granted = conn.execute("""
-            select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
-            where n.nspname = 'marts' and c.relkind in ('r', 'p', 'v', 'm', 'f')
-              and has_table_privilege('aurelia_bi', c.oid, 'SELECT')
-        """).fetchall()
-        if {name for (name,) in granted} != set(published_relations()) | {"foundation_environment"}:
-            raise ValueError("BI publication grants differ from the approved allowlist")
-        if conn.execute("""
-            select count(*) from pg_namespace
-            where nspname in ('raw','staging','intermediate','control','foundation')
-              and has_schema_privilege('aurelia_bi', oid, 'USAGE')
-        """).fetchone()[0]:
-            raise ValueError("BI has access to an unpublished schema")
+        assert_publication_grants(conn)
         return build_id

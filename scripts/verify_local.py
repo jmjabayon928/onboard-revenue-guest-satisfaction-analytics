@@ -479,10 +479,12 @@ def run_acceptance(evidence, uv, prior=None, focus=None):
         evidence.run("python-whitespace", [*uv_run, "ruff", "check", "--select", "W", "."])
 
     def sql_gate():
-        files = tracked_sql()
+        # SQLFluff uses the pinned raw templater for standalone PostgreSQL SQL.
+        # dbt Jinja and hooks are compiled/executed by the warehouse build gate.
+        files = [path for path in tracked_sql() if not path.startswith('warehouse/')]
         if not files:
             raise GateFailure(1)
-        evidence.run("sqlfluff", [*uv_run, "sqlfluff", "lint", *files])
+        evidence.run("sqlfluff-standalone", [*uv_run, "sqlfluff", "lint", *files])
 
     actions = {
         "formatting": lambda: formatting_gate(evidence),

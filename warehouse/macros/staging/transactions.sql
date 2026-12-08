@@ -31,24 +31,35 @@
                 and (r.net_adjustment is null or r.net_adjustment ~ '^-?[0-9]+$')
                 and (r.cogs_delta is null or r.cogs_delta ~ '^-?[0-9]+$')) as integer_encoding,
             count(*) filter (where r.money_unit = 'cents') as cents_rows,
-            count(*) filter (where r.money_unit = 'cents' and r.event_type = 'sale'
-                and r.unit_price::numeric > 0 and exists (
+            count(*) filter (where r.event_type = 'sale' and r.unit_price::numeric > 0)
+                as positive_sales,
+            count(*) filter (where r.event_type = 'sale' and r.unit_price::numeric > 0
+                and exists (
                     select 1 from {{ ref('stg_products') }} p
                     where p.product_id = r.product_id and p.unit_price > 0
                       and p.effective_from <= r.service_date::date
                       and (p.effective_to_exclusive is null
                            or r.service_date::date < p.effective_to_exclusive)
-                      and r.unit_price::numeric >= 10 * p.unit_price * p.recognition_rate
+                      and r.unit_price::numeric >= 10 * p.unit_price * (case when p.commercial_model in ('commission', 'concession') then p.recognition_rate else 1 end)
                       and r.unit_price::numeric / 100 between
-                          0.5 * p.unit_price * p.recognition_rate
-                          and 2 * p.unit_price * p.recognition_rate
-                )) as price_proofs
+                          0.5 * p.unit_price * (case when p.commercial_model in ('commission', 'concession') then p.recognition_rate else 1 end)
+                          and 2 * p.unit_price * (case when p.commercial_model in ('commission', 'concession') then p.recognition_rate else 1 end)
+                )) as price_proofs,
+            count(*) filter (where r.money_unit = 'cents' and r.event_type = 'sale'
+                and r.unit_cost::numeric > 0 and exists (
+                    select 1 from {{ ref('stg_products') }} p
+                    where p.product_id = r.product_id and p.unit_cost > 0
+                        and p.effective_from <= r.service_date::date
+                        and (p.effective_to_exclusive is null
+                             or r.service_date::date < p.effective_to_exclusive)
+                        and r.unit_cost::numeric / 100 between 0.5 * p.unit_cost and 2 * p.unit_cost
+                )) as cost_proofs
         from {{ source('raw', 'transactions') }} r
         group by r.batch_id
     ),
     mapped as materialized (
         select t.*, d.variants, d.keep_batch, d.keep_ordinal,
-            b.all_dollars, b.all_cents, b.integer_encoding, b.price_proofs, b.cents_rows,
+            b.all_dollars, b.all_cents, b.integer_encoding, b.price_proofs, b.cost_proofs, b.positive_sales, b.cents_rows,
             s.sailing_id as valid_sailing, g.guest_id as valid_guest_sailing,
             s.embark_date, s.debark_date, g.booking_date, g.booking_status,
             g.eligible_from, g.eligible_to_exclusive,
@@ -120,8 +131,11 @@
                     then 'Q7|quarantined|0|unresolved or inconsistent effective ship venue'
                 when currency <> 'USD'
                     then 'Q6|quarantined|1|unsupported monetary currency'
+                when all_dollars and positive_sales > 0 and price_proofs = positive_sales
+                    then 'Q6|quarantined|1|catalogue-scale outlier without cents unit evidence'
                 when not (all_dollars or (
-                    all_cents and integer_encoding and price_proofs > 0 and p.venue_month_count = 1))
+                    all_cents and integer_encoding and price_proofs + cost_proofs > 0
+                    and p.venue_month_count = 1))
                     then 'Q6|quarantined|1|unsubstantiated or mixed monetary batch encoding'
                 else null
             end as initial_issue
@@ -130,8 +144,8 @@
     ambiguous_sales as (
         select sale_line_id
         from assessed
-        where initial_issue is null and event_type = 'sale' and sale_line_id is not null
-        group by sale_line_id having count(*) > 1
+        where event_type = 'sale' and sale_line_id is not null
+        group by sale_line_id having count(distinct event_id) > 1
     ),
     valid_sales as (
         select a.sale_line_id, a.event_at, a.guest_id, a.sailing_id,
@@ -211,10 +225,13 @@
         nullif(split_part(a.issue, '|', 4), '') as reject_reason,
         (a.issue is null and a.venue_id is null) as venue_recovered,
         (a.issue is null and a.all_cents) as money_normalized,
+        case when a.issue is not null or a.venue_id is null or a.all_cents then
         jsonb_build_object('product_candidates', a.product_count,
             'venue_candidates', a.venue_count, 'original_unit', a.money_unit,
             'all_cents', a.all_cents, 'integer_encoding', a.integer_encoding,
-            'price_proofs', a.price_proofs, 'venue_month_count', a.venue_month_count,
-            'canonical_batch', a.keep_batch, 'canonical_ordinal', a.keep_ordinal) as diagnostics
+            'price_proofs', a.price_proofs, 'cost_proofs', a.cost_proofs,
+            'positive_sales', a.positive_sales, 'venue_month_count', a.venue_month_count,
+            'canonical_batch', a.keep_batch, 'canonical_ordinal', a.keep_ordinal)
+        else '{}'::jsonb end as diagnostics
     from final_assessment a
 {% endmacro %}

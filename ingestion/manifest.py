@@ -5,7 +5,7 @@ import hashlib
 import json
 import re
 from collections import defaultdict
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import date, datetime
 from functools import lru_cache
@@ -13,6 +13,8 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 from tempfile import TemporaryDirectory
 
 from jsonschema import Draft202012Validator, FormatChecker
+
+FORMAT_CHECKER = FormatChecker()
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = ROOT / "ingestion" / "schemas"
@@ -90,7 +92,7 @@ def safe_source(root, name):
 
 def validate_manifest(raw):
     manifest = read_json(raw)
-    validator = Draft202012Validator(schema_for("manifest"), format_checker=FormatChecker())
+    validator = Draft202012Validator(schema_for("manifest"), format_checker=FORMAT_CHECKER)
     error = next(validator.iter_errors(manifest), None)
     if error is not None:
         raise DatasetError("manifest schema or version incompatible", path="manifest.json",
@@ -113,7 +115,7 @@ def valid_date(value, timestamp):
         if timestamp:
             parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
             return ("T" in value and parsed.tzinfo is not None
-                    and FormatChecker().conforms(value, "date-time"))
+                    and FORMAT_CHECKER.conforms(value, "date-time"))
         return date.fromisoformat(value).isoformat() == value
     except (ValueError, OverflowError):
         return False
@@ -141,7 +143,7 @@ def validate_cell(value, kind, pattern, fmt, constant):
     if fmt in ("date", "date-time") and not valid_date(value, fmt == "date-time"):
         return False
     if pattern:
-        if not pattern.fullmatch(value):
+        if len(value) > 64 or not pattern.fullmatch(value):
             return False
         # Staging uses numeric(18,2) for USD, numeric(38,18) for other decimals.
         # Cents batches may hold up to 18 integer digits before normalization.
@@ -160,7 +162,7 @@ def snapshot_file(source, destination):
     return digest.hexdigest()
 
 
-def validate_csv(path, entry):
+def validate_csv(path, entry, *, copy_path=None):
     entity = entry["entity"]
     schema = schema_for(entity)
     columns = schema["required"]
@@ -176,11 +178,16 @@ def validate_csv(path, entry):
     last = defaultdict(int)
     count = 0
     try:
-        with path.open(encoding="utf-8", newline="") as handle:
+        output = (copy_path.open("w", encoding="utf-8", newline="") if copy_path is not None
+                  else nullcontext(None))
+        with path.open(encoding="utf-8", newline="") as handle, output as destination:
             reader = csv.reader(handle, strict=True)
+            writer = csv.writer(destination, lineterminator="\n") if destination else None
             if next(reader, None) != columns:
                 raise DatasetError("source header differs from the exact schema",
                                    entity=entity, path=entry["path"], row=1)
+            if writer:
+                writer.writerow(columns)
             for count, values in enumerate(reader, 1):
                 if len(values) != len(columns):
                     raise DatasetError("source row has incorrect field count", entity=entity,
@@ -204,6 +211,8 @@ def validate_csv(path, entry):
                                        entity=entity, path=entry["path"], row=count,
                                        field="source_row_number")
                 last[batch] = ordinal
+                if writer:
+                    writer.writerow(values)
     except (UnicodeError, csv.Error) as exc:
         raise DatasetError("invalid UTF-8 or CSV encoding", entity=entity,
                            path=entry["path"], row=count) from exc
@@ -223,7 +232,7 @@ class VerifiedDataset:
 
 @contextmanager
 def verified_dataset(directory, *, target_scale=None):
-    """Yield private snapshots of the exact bytes that passed every validation."""
+    """Hash original bytes; yield equivalent, canonical COPY-ready CSV snapshots."""
     directory = Path(directory).resolve()
     manifest_bytes = safe_source(directory, "manifest.json").read_bytes()
     digest = hashlib.sha256(manifest_bytes).hexdigest()
@@ -257,8 +266,14 @@ def verified_dataset(directory, *, target_scale=None):
                     raise DatasetError("source file hash mismatch", entity=entry["entity"],
                                        path=entry["path"], expected=entry["sha256"],
                                        observed=observed)
-                validate_csv(snapshot, entry)
-                snapshots[entry["entity"]] = snapshot
+                copy_path = Path(temp) / (entry["entity"] + ".copy.csv")
+                try:
+                    validate_csv(snapshot, entry, copy_path=copy_path)
+                except DatasetError as exc:
+                    exc.evidence.setdefault("observed_sha256", observed)
+                    raise
+                snapshot.unlink()
+                snapshots[entry["entity"]] = copy_path
             yield VerifiedDataset(directory, manifest, digest, snapshots)
     except DatasetError as exc:
         exc.evidence.setdefault("manifest_sha256", digest)

@@ -27,12 +27,14 @@ SCOPES = {
                          ".gitignore", "pytest.ini", "setup.cfg", "tox.ini",
                          "generator/validation/*", "generator/__init__.py", "generator/context.py",
                          "generator/generate.py", "generator/modules/foundation/*",
-                         "ingestion/schemas/*") + LOCK,
+                         "ingestion/*", "warehouse/*") + LOCK,
     # Phase 1 contract imports, file reads and ADR inventory were inspected.
     # Include every non-foundation test discovered by the combined harness.
     "contract-tests": (
         "tests/*", "!tests/foundation/*", "config/contracts/*", "config/metric_registry/*",
-        "config/scenarios/*", "generator/*", "ingestion/*", "docs/data_dictionary.md",
+        "config/scenarios/*", "generator/*", "ingestion/*", "warehouse/*",
+        "scripts/cli.py", "scripts/pipeline.py", "scripts/environments.py", "scripts/database.py",
+        "docs/data_dictionary.md",
         "docs/metrics.md", "docs/scenario_config.md", "docs/effect_specifications.md",
         "docs/data_quality.md", "docs/decisions/ADR-*.md", ".gitignore",
     ) + LOCK + ENGINE + PYTEST,

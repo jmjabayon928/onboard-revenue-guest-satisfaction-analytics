@@ -75,6 +75,26 @@ select run_id, build_id, rule_id, source, layer, outcome, reason,
        sum(unresolved_count) as unresolved_count
 from control.quality_evidence
 group by run_id, build_id, rule_id, source, layer, outcome, reason, publication_blocking;
+create or replace view control.pipeline_run as
+select l.run_id, l.environment, l.manifest_sha256, l.config_sha256, l.cutoff,
+    l.git_commit as load_git_commit, l.git_tree as load_git_tree, l.attempted_at,
+    l.status as load_status, l.evidence as load_evidence, b.build_id,
+    b.git_commit, b.git_tree, b.status as build_status, b.started_at, b.finished_at,
+    b.evidence as build_evidence,
+    coalesce(c.run_id = l.run_id, false) as is_current,
+    coalesce(c.accepted_build_id = b.build_id, false) as is_current_accepted
+from control.load_runs l
+left join control.build_runs b on b.run_id = l.run_id
+left join control.current_run c on c.run_id = l.run_id;
+create or replace view control.data_quality_result as
+select run_id, build_id, rule_id, source, layer, batch_id, outcome, affected_count,
+    expected_injected_count, evidence_reference, reason, publication_blocking, unresolved_count
+from control.quality_evidence
+union all
+select run_id, null::uuid, 'Q14', coalesce(evidence->>'entity', 'manifest'),
+    'before_load', coalesce(manifest_sha256, run_id::text), 'rejected', 1, null::integer,
+    run_id::text, evidence->>'reason', true, 1
+from control.load_runs where status = 'rejected';
 """
 
 
@@ -160,3 +180,26 @@ def grant_publication(conn):
         conn.execute(sql.SQL("grant select on {} to aurelia_bi").format(
             sql.Identifier("marts", name)
         ))
+
+
+def assert_publication_grants(conn):
+    granted = conn.execute("""
+        select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'marts' and c.relkind in ('r', 'p', 'v', 'm', 'f')
+          and has_table_privilege('aurelia_bi', c.oid, 'SELECT')
+    """).fetchall()
+    if {name for (name,) in granted} != set(published_relations()) | {"foundation_environment"}:
+        raise ValueError("BI publication grants differ from the approved allowlist")
+    if conn.execute("""
+        select count(*) from pg_namespace
+        where (nspname in ('raw','staging','intermediate','control','foundation')
+               and has_schema_privilege('aurelia_bi', oid, 'USAGE'))
+           or (nspname = 'marts' and has_schema_privilege('aurelia_bi', oid, 'CREATE'))
+    """).fetchone()[0]:
+        raise ValueError("BI has access to an unpublished schema or schema creation")
+    if conn.execute("""
+        select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'marts' and c.relkind in ('r','p','v','m','f')
+          and has_table_privilege('aurelia_bi', c.oid, 'INSERT, UPDATE, DELETE, TRUNCATE')
+    """).fetchone()[0]:
+        raise ValueError("BI has write privileges on a mart")

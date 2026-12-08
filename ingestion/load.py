@@ -1,6 +1,7 @@
 """Atomic, full-rebuild loading of a verified source batch using PostgreSQL COPY."""
 
 from pathlib import Path
+from time import perf_counter
 
 from ingestion.control import guarded_connection, git_identity, json_text, new_id, revoke_publication
 from ingestion.manifest import DatasetError, entity_names, nullable_fields, schema_for, verified_dataset
@@ -70,6 +71,7 @@ def copy_entity(conn, entity, path):
 def load_dataset(target, directory):
     """Validate before mutation; rollback raw replacement and active identity on failure."""
     directory = Path(directory).resolve()
+    started = perf_counter()
     run_id = new_id()
     identity = git_identity()
     with guarded_connection(target) as (conn, _):
@@ -95,10 +97,14 @@ def load_dataset(target, directory):
                             raise DatasetError("COPY row count mismatch", entity=entity,
                                                expected=entry["row_count"], observed=actual)
                         counts[entity] = actual
+                    conn.execute("create index if not exists raw_transactions_event_id "
+                                 "on raw.transactions (event_id)")
+                    conn.execute("analyze raw.transactions")
                     revoke_publication(conn)
                     write_attempt(conn, run_id, target, directory, "loaded", identity,
                                   manifest=manifest, manifest_sha=manifest_sha,
-                                  evidence={"row_counts": counts, "validated_files": manifest["files"]})
+                                  evidence={"row_counts": counts, "validated_files": manifest["files"],
+                                            "load_seconds": perf_counter() - started})
                     conn.execute("""
                         insert into control.current_run (singleton, run_id, accepted_build_id)
                         values (true, %s, null)
