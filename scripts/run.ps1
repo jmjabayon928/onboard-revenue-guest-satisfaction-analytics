@@ -1,4 +1,7 @@
 $ErrorActionPreference = 'Stop'
+if (Test-Path variable:PSNativeCommandUseErrorActionPreference) {
+    $PSNativeCommandUseErrorActionPreference = $false
+}
 $code = 1
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {

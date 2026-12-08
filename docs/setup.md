@@ -28,11 +28,13 @@ after the run.
 The explicit isolation option authorizes creation and teardown of **both fresh
 disposable targets**, not use of an existing release database. Both must be
 absent and ports 55432 and 55433 free. The harness refuses existing Compose
-resources; do not stop or delete another checkout's databases to make it pass.
+resources and each setup also uses the CLI's `--fresh` guard; do not stop or
+delete another checkout's databases to make it pass.
 Use a trusted local workstation and run one verification session at a time.
 
-The harness executes the lock check, frozen install, tool versions, Git
-whitespace formatting, Ruff, applicable SQLFluff, pinned Gitleaks scans of
+The harness executes source-only governance validation, version pins, lock
+check, frozen install, tool versions, Git and Ruff whitespace formatting,
+Ruff lint, applicable SQLFluff, pinned Gitleaks scans of
 candidate history and tree, CLI and Windows wrapper behavior, unit and contract
 tests, live database permissions for both environments, cross-environment
 authentication denial and teardown. It stops on failed gates and attempts safe

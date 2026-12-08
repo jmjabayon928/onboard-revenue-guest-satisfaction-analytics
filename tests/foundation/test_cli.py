@@ -159,3 +159,16 @@ def test_scenario_validation_delegates(monkeypatch, tmp_path):
 def test_private_artifacts_ignored(path):
     result = subprocess.run(["git", "check-ignore", "--quiet", path], cwd=environments.ROOT)
     assert result.returncode == 0
+
+
+def test_fresh_setup_forwarded(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cli, "setup", lambda target, **kwargs: calls.append((target, kwargs)))
+    assert cli.main(["setup", "--environment", "ci-small", "--fresh"]) == 0
+    assert calls == [(target_for("ci-small"), {"require_fresh": True})]
+
+
+def test_fresh_and_teardown_mutually_exclusive():
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["setup", "--environment", "ci-small", "--fresh", "--teardown"])
+    assert exc.value.code == 2

@@ -18,8 +18,11 @@ def parser() -> argparse.ArgumentParser:
         cmd = commands.add_parser(name)
         cmd.add_argument("--environment", required=True, choices=TARGETS)
         if name == "setup":
-            cmd.add_argument("--teardown", action="store_true",
-                             help="Delete only the explicitly selected, verified local target")
+            lifecycle = cmd.add_mutually_exclusive_group()
+            lifecycle.add_argument("--teardown", action="store_true",
+                                   help="Delete only the explicitly selected, verified local target")
+            lifecycle.add_argument("--fresh", action="store_true",
+                                   help="Refuse to reuse any pre-existing Compose resources")
         if name == "generate":
             cmd.add_argument("--scenario", type=str)
     return root
@@ -38,7 +41,10 @@ def main(argv=None) -> int:
     try:
         target = target_for(args.environment)
         if args.command == "setup":
-            (teardown if args.teardown else setup)(target)
+            if args.teardown:
+                teardown(target)
+            else:
+                setup(target, require_fresh=args.fresh)
         elif args.command in ("test", "verify"):
             tests = ["tests/foundation" if args.command == "verify" else "tests"]
             if args.command == "verify":

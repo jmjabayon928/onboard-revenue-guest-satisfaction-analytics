@@ -6,6 +6,11 @@ repos:
         entry: uv run --frozen ruff check
         language: system
         types: [python]
+      - id: python-whitespace
+        name: Python whitespace formatting
+        entry: uv run --frozen ruff check --select W
+        language: system
+        types: [python]
       - id: sqlfluff
         name: SQLFluff bootstrap
         entry: uv run --frozen sqlfluff lint

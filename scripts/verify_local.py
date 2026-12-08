@@ -45,13 +45,17 @@ def command_environment():
         key: value
         for key, value in os.environ.items()
         if not key.upper().startswith(("UV_", "PG", "PYTHON", "COMPOSE_", "AURELIA_", "DOCKER_"))
-        and key.upper() not in {"VIRTUAL_ENV", "CONDA_PREFIX"}
+        and key.upper() not in {
+            "VIRTUAL_ENV", "CONDA_PREFIX", "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE",
+            "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        }
     }
 
 
 def git(*args):
     return subprocess.run(
-        ["git", *args], cwd=ROOT, check=True, capture_output=True, text=True,
+        ["git", *args], cwd=ROOT, env=command_environment(), check=True,
+        capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     ).stdout.strip()
 
@@ -122,9 +126,14 @@ class Evidence:
             entry["status"] = "fail"
             entry.setdefault("exit_code", exc.code)
             raise
+        except KeyboardInterrupt:
+            entry.update(status="fail", error_type="KeyboardInterrupt", harness_exit_code=130)
+            entry.setdefault("exit_code", None)
+            raise GateFailure(130) from None
         except Exception as exc:
             # Never write connection strings, credentials or unrestricted exception text.
-            entry.update(status="fail", error_type=type(exc).__name__, exit_code=1)
+            entry.update(status="fail", error_type=type(exc).__name__, harness_exit_code=1)
+            entry.setdefault("exit_code", None)
             raise GateFailure(1) from None
         finally:
             entry["elapsed_seconds"] = round(time.monotonic() - start, 3)
@@ -148,6 +157,7 @@ class Evidence:
                 entry["output"] = result.stdout.strip()
             if pytest_report is not None and pytest_report.is_file():
                 entry["test_counts"] = test_counts(pytest_report)
+                print(json.dumps(entry["test_counts"]), flush=True)
             if result.returncode != expected:
                 raise GateFailure(result.returncode)
             if pytest_report is not None:
@@ -159,6 +169,12 @@ class Evidence:
             return {}
 
         self.step(name, action)
+
+
+def check_no_hosted_workflows():
+    if git("ls-files", "--", ".github/workflows"):
+        raise ValueError("Hosted workflow files are not permitted")
+    return {"workflow_files": 0}
 
 
 def check_local_docker():
@@ -195,6 +211,12 @@ def secret_scan(evidence):
             "secret-scan-checkout",
             ["git", "-C", str(clone), "checkout", "--detach", "--quiet", "FETCH_HEAD"],
         )
+        def confirm_scan_commit():
+            actual = git("-C", str(clone), "rev-parse", "HEAD")
+            if actual != evidence.data["expected_commit"]:
+                raise ValueError("Scanner checkout identity mismatch")
+            return {"commit": actual}
+        evidence.step("secret-scan-identity", confirm_scan_commit)
         evidence.run(
             "secret-scan-history",
             ["docker", "--context", "default", "run", "--rm",
@@ -234,10 +256,23 @@ def run_acceptance(evidence, uv):
     run = evidence.run
     uv_run = [uv, "run", "--frozen", "--no-sync"]
     cli = [*uv_run, "python", "-m", "scripts.cli"]
+    evidence.step("source-only-governance", check_no_hosted_workflows)
     run("uv-version", [uv, "--version"], capture=True)
+    uv_version = evidence.data["steps"][-1]["output"]
+    def check_uv_version():
+        if uv_version.split()[:2] != ["uv", "0.7.13"]:
+            raise ValueError("Use uv 0.7.13")
+        return {"version": "0.7.13"}
+    evidence.step("uv-version-pin", check_uv_version)
     run("lock-check", [uv, "lock", "--check"])
     run("frozen-install", [uv, "sync", "--frozen"])
     run("python-version", [*uv_run, "python", "--version"], capture=True)
+    python_version = evidence.data["steps"][-1]["output"]
+    def check_python_version():
+        if not python_version.startswith("Python 3.12."):
+            raise ValueError("Use Python 3.12")
+        return {"version": python_version}
+    evidence.step("python-version-pin", check_python_version)
     run("dependency-inventory", [uv, "pip", "list", "--format", "json"], capture=True)
     run("git-version", ["git", "--version"], capture=True)
     run("docker-version", ["docker", "--context", "default", "version",
@@ -249,10 +284,11 @@ def run_acceptance(evidence, uv):
     # Check the entire committed tree for Git whitespace errors, not just the last diff.
     empty = subprocess.run(
         ["git", "hash-object", "-t", "tree", "--stdin"], input="",
-        cwd=ROOT, check=True, capture_output=True, text=True,
+        cwd=ROOT, env=command_environment(), check=True, capture_output=True, text=True,
     ).stdout.strip()
     run("formatting-whitespace", ["git", "diff", "--check", empty, "HEAD"])
     run("ruff", [*uv_run, "ruff", "check", "."])
+    run("python-whitespace", [*uv_run, "ruff", "check", "--select", "W", "."])
     sql_files = tracked_sql()
     if not sql_files:
         raise GateFailure(1)
@@ -281,7 +317,7 @@ def run_acceptance(evidence, uv):
     failure = None
     try:
         for target in ("ci-small", "release-full"):
-            run(f"setup-{target}", [*cli, "setup", "--environment", target])
+            run(f"setup-{target}", [*cli, "setup", "--environment", target, "--fresh"])
             created.append(target)
         run("postgres-image-identity",
             ["docker", "--context", "default", "image", "inspect", POSTGRES,
@@ -357,6 +393,9 @@ def main(argv=None):
         run_acceptance(evidence, uv)
     except GateFailure as exc:
         code = exc.code
+    except KeyboardInterrupt:
+        evidence.data["unexpected_error_type"] = "KeyboardInterrupt"
+        code = 130
     except Exception as exc:
         evidence.data["unexpected_error_type"] = type(exc).__name__
         code = 1

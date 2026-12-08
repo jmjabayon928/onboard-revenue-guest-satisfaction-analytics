@@ -73,3 +73,31 @@ def test_private_command_output_is_not_persisted(monkeypatch, tmp_path):
     evidence.run("private", ["example"], private=True)
     assert "private value" not in evidence.path.read_text()
     assert "secret" not in evidence.path.read_text()
+
+
+def test_interrupted_gate_cannot_be_certified(monkeypatch, tmp_path):
+    evidence = verify_local.Evidence(tmp_path, "a", "b")
+
+    def interrupt(*args, **kwargs):
+        raise KeyboardInterrupt()
+
+    monkeypatch.setattr(verify_local.subprocess, "run", interrupt)
+    with pytest.raises(verify_local.GateFailure) as exc:
+        evidence.run("interrupted", ["example"])
+    assert exc.value.code == 130
+    record = json.loads(evidence.path.read_text())
+    assert record["steps"][0]["status"] == "fail"
+    assert record["steps"][0]["exit_code"] is None
+
+
+def test_hosted_workflow_rejected(monkeypatch):
+    monkeypatch.setattr(verify_local, "git", lambda *args: ".github/workflows/ci.yml")
+    with pytest.raises(ValueError):
+        verify_local.check_no_hosted_workflows()
+
+
+def test_git_and_python_environment_overrides_removed(monkeypatch):
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "UV_PROJECT_ENVIRONMENT",
+                 "PYTHONPATH", "PGHOST", "DOCKER_HOST"):
+        monkeypatch.setenv(name, "unrelated")
+        assert name not in verify_local.command_environment()
