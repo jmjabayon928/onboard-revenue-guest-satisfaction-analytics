@@ -57,8 +57,16 @@ Horizon specialty dining capacity/waits/reservation conversion change after
 the configured E9 onset; the null-effect variant disables disruption. No
 realized CSAT or revenue target is imposed. Approved and revised monthly
 budgets use planned PCD and independent center-level planning rates, not actual
-guests, sales, waits, realized revenue or the E9 target. The dining planning
-rate reflects normal planned slots and catalogue pricing. Amounts are exact
+guests, sales, waits, realized revenue or the E9 target. The independent dining planning
+rate is 18% planned slots per planned guest × 94% normal fulfilled slot
+utilization × 52% paid covers × the catalog unit price ($45 at present),
+or $3.95928 per planned PCD before the existing monthly variation. Normal
+reservation demand is uniform over 82–108% of planned slots and fulfillment
+is capped at capacity, implying expected normal utilization of approximately
+93.77%, rounded to 94% for planning. The paid-cover mix is a declared
+ex-ante assumption consistent with the commercial design; the budget does
+not read commercial rows or realized results. Approved and revised amounts
+retain their independent named RNG and exact-cent rounding. Amounts are exact
 decimal-text dollars; no allocation engine is implemented.
 
 ## Quality and provenance

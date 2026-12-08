@@ -15,10 +15,17 @@ ENTITIES = (
     "ships", "itineraries", "sailings", "itinerary_days", "guests", "guest_loyalty_history",
     "guest_sailings", "venues", "products", "venue_operational_events", "budget",
 )
+# Ex-ante dining plan: normal demand is uniform over 82–108% of slots,
+# capped at available slots. Expected fulfilled utilization is about 93.77%;
+# use a declared rounded planning assumption of 94%, independent of outcomes.
+DINING_CAPACITY_SHARE = 0.18
+DINING_PLANNED_UTILIZATION = Decimal("0.94")
+DINING_PLANNED_PAID_SHARE = Decimal("0.52")
 # Product prices/costs in cents, model, recognized share, planned daily rate per PCD.
+# Dining's rate is derived from the independent planning assumptions below.
 CATALOG = (
     ("bars", "Lounge", "Cocktail", 1000, 400, "owned", "1", 350),
-    ("dining", "Specialty Grill", "Dinner reservation", 4500, 1400, "owned", "1", 750),
+    ("dining", "Specialty Grill", "Dinner reservation", 4500, 1400, "owned", "1", None),
     ("spa", "Ocean Spa", "Massage", 9500, 2800, "owned", "1", 300),
     ("retail", "Boutique", "Souvenir", 2800, 1200, "owned", "1", 190),
     ("excursions", "Excursion Desk", "Port tour", 8500, 0, "commission", "0.30", 180),
@@ -237,7 +244,7 @@ def operations(config, sailings, days, venues):
                 start, end = 9, 16
             eid = f"{sailing['sailing_id']}-{stamp}-{venue['venue_id']}"
             rng = named_rng(config["seed"], "operations", eid)
-            fraction = {"Specialty Dining": 0.18, "Spa": 0.12,
+            fraction = {"Specialty Dining": DINING_CAPACITY_SHARE, "Spa": 0.12,
                         "Shore Excursions": 0.55}.get(center, 0.65)
             planned = max(1, rounded(sailing["planned_guest_count"] * fraction))
             disrupted = (sailing["ship_id"] == "horizon" and center == "Specialty Dining"
@@ -275,7 +282,13 @@ def budgets(config, sailings, days):
     for (month, ship), driver in sorted(pcd.items()):
         for center, entry in zip(CENTERS, CATALOG):
             rng = named_rng(config["seed"], "budget-plan", month, ship, center)
-            cents = rounded(driver * entry[-1] * rng.uniform(0.97, 1.03))
+            variation = rng.uniform(0.97, 1.03)
+            if center == "Specialty Dining":
+                rate = (Decimal(str(DINING_CAPACITY_SHARE)) * DINING_PLANNED_UTILIZATION
+                        * DINING_PLANNED_PAID_SHARE * entry[3])
+                cents = rounded(driver * rate * Decimal(str(variation)))
+            else:
+                cents = rounded(driver * entry[-1] * variation)
             for version, kind, issue, amount in (
                 ("approved-v1", "approved", date.fromisoformat(month) - timedelta(days=60), cents),
                 ("forecast-v2", "revised_forecast", date.fromisoformat(month) - timedelta(days=7),
