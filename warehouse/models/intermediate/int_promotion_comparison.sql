@@ -12,13 +12,14 @@ with controls as (
         sum(observed_margin) as control_margin
     from {{ ref('int_promotion_observed') }}
     where arm = 'control' and assignment_method = 'randomized'
+        and window_attribution_complete
     group by promotion_id, ship_id, itinerary_id, season_group, day_type, local_start_hour, weekday,
         component_id, assignment_unit,
         case when assignment_unit = 'guest' then instance_id else '' end
 ), matched as (
     select t.*, c.control_sailings, c.control_units, c.control_guests,
         c.control_revenue, c.control_margin,
-        coalesce(t.assignment_method = 'randomized' and (
+        coalesce(t.assignment_method = 'randomized' and t.window_attribution_complete and (
             (t.assignment_unit = 'guest' and c.control_units >= 2)
             or (t.assignment_unit = 'sailing' and c.control_sailings >= 2)
         ) and c.control_guests > 0, false) as comparison_supported

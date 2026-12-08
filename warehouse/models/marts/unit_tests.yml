@@ -129,8 +129,29 @@
         },
         {
           "input": "ref('int_budget_monthly_source')",
-          "format": "sql",
-          "rows": "select '2025-06-01'::date as month, {{ analytics_key([\"'h1'\"]) }} as ship_key, 'rc'::text as revenue_center_key, 'approved'::text as budget_version_key, 1.01::numeric(18,2) as approved_amount\nunion all select '2025-07-01'::date, {{ analytics_key([\"'h1'\"]) }}, 'rc', 'approved', 1.01::numeric(18,2)\nunion all select '2025-07-01'::date, {{ analytics_key([\"'h1'\"]) }}, 'rc', 'revised', 1.03::numeric(18,2)"
+          "rows": [
+            {
+              "month": "2025-06-01",
+              "ship_key": "ef67ff0160c2465bb1d5f61ee44d529f",
+              "revenue_center_key": "rc",
+              "budget_version_key": "approved",
+              "approved_amount": 1.01
+            },
+            {
+              "month": "2025-07-01",
+              "ship_key": "ef67ff0160c2465bb1d5f61ee44d529f",
+              "revenue_center_key": "rc",
+              "budget_version_key": "approved",
+              "approved_amount": 1.01
+            },
+            {
+              "month": "2025-07-01",
+              "ship_key": "ef67ff0160c2465bb1d5f61ee44d529f",
+              "revenue_center_key": "rc",
+              "budget_version_key": "revised",
+              "approved_amount": 1.03
+            }
+          ]
         }
       ],
       "expect": {

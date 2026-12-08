@@ -75,7 +75,7 @@ with events as (
     from events as e
     join sales as s on e.original_sale_line_id = s.sale_line_id
     where e.event_type = 'adjustment' and e.status = 'completed'
-        and s.recognition_state <> 'delivered'
+        and s.recognition_state in ('cancelled', 'unfulfilled', 'voided', 'not_completed')
 ), duplicate_sales as (
     select min(event_id) as event_id, 'duplicate_sale_line' as violation
     from sales group by sale_line_id having count(*) > 1

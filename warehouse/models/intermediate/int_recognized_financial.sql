@@ -3,7 +3,7 @@
 select
     p.event_id, p.event_type, p.receipt_id, p.sale_line_id, p.original_sale_line_id,
     p.guest_id, p.sailing_id, p.product_id, p.venue_id,
-    p.purchase_at, p.service_at, p.service_date, p.posting_date, p.event_at,
+    p.purchase_at, p.service_at, p.service_outcome_at, p.service_date, p.posting_date, p.event_at,
     p.quantity, p.unit_price, p.booking_value, p.channel, p.reason_code, p.adjustment_authority_ref,
     p.gross_sales::numeric(18,2) as gross_sales,
     p.discount_amount::numeric(18,2) as discount_amount,
