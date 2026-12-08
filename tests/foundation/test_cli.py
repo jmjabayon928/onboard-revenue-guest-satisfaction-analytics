@@ -6,7 +6,7 @@ from dataclasses import replace
 
 import pytest
 
-from scripts import cli, environments
+from scripts import cli, database, environments
 from scripts.environments import target_for
 
 
@@ -172,3 +172,16 @@ def test_fresh_and_teardown_mutually_exclusive():
     with pytest.raises(SystemExit) as exc:
         cli.main(["setup", "--environment", "ci-small", "--fresh", "--teardown"])
     assert exc.value.code == 2
+
+
+def test_fresh_setup_rejects_existing_target_before_mutation(monkeypatch):
+    target = target_for("ci-small")
+    monkeypatch.setattr(database, "inspect_resources", lambda _: True)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Fresh setup must not mutate or connect to existing resources")
+
+    for name in ("credentials", "compose", "connect"):
+        monkeypatch.setattr(database, name, forbidden)
+    with pytest.raises(ValueError, match="pre-existing"):
+        database.setup(target, require_fresh=True)

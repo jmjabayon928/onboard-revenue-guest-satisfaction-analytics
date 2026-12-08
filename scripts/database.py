@@ -29,11 +29,11 @@ def assert_identity(conn, target: Target, *, published: bool = False) -> None:
 
 
 def setup(target: Target, *, require_fresh: bool = False) -> None:
-    from psycopg import sql
-
     existing = inspect_resources(target)
     if require_fresh and existing:
         raise ValueError("Fresh setup refuses pre-existing Compose resources")
+
+    from psycopg import sql
     passwords = credentials(target, create=not existing)
     compose(target, passwords, "up", "-d", "--wait")
     with connect(target, passwords, "admin") as conn:

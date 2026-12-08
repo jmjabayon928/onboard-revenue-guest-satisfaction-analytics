@@ -44,7 +44,10 @@ def command_environment():
     return {
         key: value
         for key, value in os.environ.items()
-        if not key.upper().startswith(("UV_", "PG", "PYTHON", "COMPOSE_", "AURELIA_", "DOCKER_"))
+        if not key.upper().startswith((
+            "UV_", "PG", "PYTHON", "PYTEST_", "RUFF_", "SQLFLUFF_", "COMPOSE_",
+            "AURELIA_", "DOCKER_", "GIT_CONFIG_",
+        ))
         and key.upper() not in {
             "VIRTUAL_ENV", "CONDA_PREFIX", "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE",
             "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",

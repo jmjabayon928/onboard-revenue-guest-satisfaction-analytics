@@ -98,6 +98,40 @@ def test_hosted_workflow_rejected(monkeypatch):
 
 def test_git_and_python_environment_overrides_removed(monkeypatch):
     for name in ("GIT_DIR", "GIT_WORK_TREE", "UV_PROJECT_ENVIRONMENT",
-                 "PYTHONPATH", "PGHOST", "DOCKER_HOST"):
+                 "PYTHONPATH", "PGHOST", "DOCKER_HOST", "PYTEST_ADDOPTS",
+                 "RUFF_CACHE_DIR", "SQLFLUFF_CONFIG", "GIT_CONFIG_COUNT"):
         monkeypatch.setenv(name, "unrelated")
         assert name not in verify_local.command_environment()
+
+
+def test_partial_setup_cleans_only_successful_target(monkeypatch, tmp_path):
+    evidence = verify_local.Evidence(tmp_path, "a", "b")
+    calls = []
+
+    def fake_run(name, args, **kwargs):
+        calls.append(name)
+        if name == "uv-version":
+            evidence.data["steps"].append({"output": "uv 0.7.13"})
+        elif name == "python-version":
+            evidence.data["steps"].append({"output": "Python 3.12.16"})
+        elif name == "setup-release-full":
+            raise verify_local.GateFailure(7)
+
+    monkeypatch.setattr(evidence, "run", fake_run)
+    for name in ("check_no_hosted_workflows", "check_local_docker", "fresh_targets",
+                 "secret_scan", "run_suite"):
+        monkeypatch.setattr(verify_local, name, lambda *args: {})
+    monkeypatch.setattr(verify_local, "tracked_sql", lambda: ["infrastructure/bootstrap.sql"])
+    monkeypatch.setattr(verify_local, "inspect_resources", lambda target: False)
+    monkeypatch.setattr(verify_local.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(
+        verify_local.subprocess, "run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(args, 0, stdout="empty-tree"),
+    )
+    with pytest.raises(verify_local.GateFailure) as exc:
+        verify_local.run_acceptance(evidence, "uv")
+    assert exc.value.code == 7
+    assert "setup-ci-small" in calls
+    assert "setup-release-full" in calls
+    assert "teardown-ci-small" in calls
+    assert "teardown-release-full" not in calls
