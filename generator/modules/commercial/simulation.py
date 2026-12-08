@@ -119,7 +119,7 @@ class Simulation:
             self.emit("campaigns", {"campaign_id": offer, "objective": name, "channel": channel})
             self.emit("promotions", {
                 "promotion_id": offer, "campaign_id": offer, "offer_name": name,
-                "discount_rate": str(self.discount[offer]),
+                "discount_rate": format(Decimal(str(self.discount[offer])), "f"),
             })
 
     def instance(self, offer, sailing, venue, itinerary_day, guests, start_hour, end_hour,
@@ -247,7 +247,9 @@ class Simulation:
             if random.random() >= .08:
                 continue
             purchase_at = service_at - timedelta(days=random.randint(1, 45))
-            if purchase_at.date() > self.cutoff:
+            earliest = local_at(guest["booking_date"], 12)
+            purchase_at = max(earliest, purchase_at)
+            if purchase_at >= service_at or purchase_at.date() > self.cutoff:
                 continue
             original = sale(
                 guest=guest, sailing=sailing, product=product, venue=venue,
@@ -293,6 +295,9 @@ class Simulation:
                 purchase_at = instant(sailing["embark_at"]) - timedelta(
                     days=rng(self.seed, "purchase-lead", sid, serial).randint(1, 60)
                 )
+                purchase_at = max(local_at(guest["booking_date"], 12), purchase_at)
+                if purchase_at >= instant(sailing["embark_at"]):
+                    purchase_at = service_at
             key = ident("purchase", sid, serial)
             original = sale(
                 guest=guest, sailing=sailing, product=product, venue=venue,

@@ -2,7 +2,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from generator.modules.commercial.common import ZERO, amount, day, ident, money, stamp
+from generator.modules.commercial.common import ZERO, amount, day, ident, instant, money, stamp
 
 
 def sale(*, guest, sailing, product, venue, service_date, purchase_at, service_at,
@@ -51,7 +51,7 @@ def sale(*, guest, sailing, product, venue, service_date, purchase_at, service_a
         "other_variable_cost": amount(delivery_cost),
         "booking_value": None if booking is None else amount(booking),
         "currency": "USD",
-        "channel": "precruise" if purchase_at.date() < day(sailing["embark_date"]) else "onboard",
+        "channel": "precruise" if purchase_at < instant(sailing["embark_at"]) else "onboard",
         "status": "completed",
         "event_type": "sale",
         "service_status": outcome,

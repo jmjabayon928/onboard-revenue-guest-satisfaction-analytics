@@ -111,7 +111,8 @@ class CommercialRows(Mapping):
 
     def finish(self):
         for handle in self._handles.values():
-            handle.close()
+            if not handle.closed:
+                handle.close()
         return self
 
     def close(self):

@@ -11,7 +11,7 @@ class Quality:
         self.config = config["quality"]
         self.seed = config["seed"]
         self.evidence = {
-            f"Q{i}": {"requested": 0, "achieved": 0, "identities": []}
+            f"Q{i}": {"requested": 0, "achieved": 0, "affected_identities": []}
             for i in (1, 2, 3, 4, 6, 7, 8, 9, 12)
         }
         self._population = {}
@@ -35,7 +35,7 @@ class Quality:
     def record(self, rule, identity, **details):
         evidence = self.evidence[rule]
         evidence["achieved"] += 1
-        evidence["identities"].append({"identity": identity, **details})
+        evidence["affected_identities"].append({"identity": identity, **details})
 
     def surveys(self, rows, sailing):
         identity = sailing["sailing_id"]
@@ -60,12 +60,27 @@ class Quality:
         sales = [r for r in rows if r["event_type"] == "sale"]
         linked = {r["original_sale_line_id"] for r in rows if r["original_sale_line_id"]}
         settings = self.config["Q2"]
+        e = self.evidence["Q2"]
+        requested = e.setdefault("requested_random", {"void": 0, "refund": 0})
+        achieved = e.setdefault("achieved_random", {"void": 0, "refund": 0})
+        e.setdefault("mandatory_service_reversals", 0)
         if settings["enabled"]:
             delivered = sum(r["service_status"] == "delivered" for r in sales)
-            e = self.evidence["Q2"]
-            e["requested"] += round(delivered * (settings["rate"] + settings["refund_rate"]))
+            previous = self._population.get("Q2", 0)
+            self._population["Q2"] = previous + delivered
+            for kind, rate in (("void", settings["rate"]), ("refund", settings["refund_rate"])):
+                fraction = Decimal(str(rate))
+                count = int(fraction * (previous + delivered) + Decimal(".5")) - int(
+                    fraction * previous + Decimal(".5")
+                )
+                requested[kind] += count
+                e["requested"] += count
         for row in rows:
             if row["event_type"] in ("void", "refund"):
+                if row["reason_code"] == "never_delivered":
+                    e["mandatory_service_reversals"] += 1
+                else:
+                    achieved[row["event_type"]] += 1
                 self.record("Q2", row["event_id"], kind=row["event_type"],
                             original_sale_line_id=row["original_sale_line_id"],
                             reason=row["reason_code"])
@@ -117,6 +132,9 @@ class Quality:
                     self._cents_batches.add(batch)
                     self.record("Q6", batch, venue=venue, month=month)
         if batch in self._cents_batches:
+            evidence = self.evidence["Q6"]
+            evidence["affected_row_count"] = evidence.get("affected_row_count", 0) + 1
+            evidence.setdefault("affected_event_ids", []).append(row["event_id"])
             row = dict(row)
             for field in MONEY_FIELDS:
                 if row[field] is not None:
