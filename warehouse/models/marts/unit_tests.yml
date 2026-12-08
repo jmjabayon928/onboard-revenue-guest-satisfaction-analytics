@@ -1,0 +1,172 @@
+{
+  "version": 2,
+  "unit_tests": [
+    {
+      "name": "guest_day_cross_month_no_debark",
+      "model": "fct_guest_cruise_day",
+      "overrides": {
+        "vars": {
+          "cutoff": "2025-07-05"
+        }
+      },
+      "given": [
+        {
+          "input": "ref('int_guest_sailing')",
+          "rows": [
+            {
+              "guest_key": "g1",
+              "sailing_key": "s1",
+              "sailing_id": "s1",
+              "ship_key": "h1",
+              "embark_guest_version_key": "v1",
+              "cabin_category_key": "c1",
+              "party_type_key": "p1",
+              "channel_key": "ch1",
+              "embark_loyalty_tier_key": "l1",
+              "eligible": true,
+              "eligible_from": "2025-06-30",
+              "eligible_to_exclusive": "2025-07-02"
+            },
+            {
+              "guest_key": "g2",
+              "sailing_key": "s1",
+              "sailing_id": "s1",
+              "ship_key": "h1",
+              "embark_guest_version_key": "v2",
+              "cabin_category_key": "c1",
+              "party_type_key": "p1",
+              "channel_key": "ch1",
+              "embark_loyalty_tier_key": "l1",
+              "eligible": false,
+              "eligible_from": null,
+              "eligible_to_exclusive": null
+            }
+          ]
+        },
+        {
+          "input": "ref('stg_itinerary_days')",
+          "rows": [
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-06-30",
+              "eligible_cruise_day": true,
+              "day_type": "embark"
+            },
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-07-01",
+              "eligible_cruise_day": true,
+              "day_type": "sea"
+            },
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-07-02",
+              "eligible_cruise_day": false,
+              "day_type": "debark"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "rows": [
+          {
+            "guest_key": "g1",
+            "sailing_key": "s1",
+            "date_key": "2025-06-30",
+            "eligible_pcd": true
+          },
+          {
+            "guest_key": "g1",
+            "sailing_key": "s1",
+            "date_key": "2025-07-01",
+            "eligible_pcd": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "budget_largest_remainder_cross_month_and_versions",
+      "model": "fct_budget_allocated",
+      "given": [
+        {
+          "input": "ref('stg_sailings')",
+          "rows": [
+            {
+              "sailing_id": "s1",
+              "ship_id": "h1",
+              "planned_guest_count": 3
+            }
+          ]
+        },
+        {
+          "input": "ref('stg_itinerary_days')",
+          "rows": [
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-06-30",
+              "eligible_cruise_day": true,
+              "day_type": "embark"
+            },
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-07-01",
+              "eligible_cruise_day": true,
+              "day_type": "sea"
+            },
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-07-02",
+              "eligible_cruise_day": true,
+              "day_type": "port"
+            },
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-07-03",
+              "eligible_cruise_day": false,
+              "day_type": "debark"
+            }
+          ]
+        },
+        {
+          "input": "ref('int_budget_monthly_source')",
+          "format": "sql",
+          "rows": "select '2025-06-01'::date as month, {{ analytics_key([\"'h1'\"]) }} as ship_key, 'rc'::text as revenue_center_key, 'approved'::text as budget_version_key, 1.01::numeric(18,2) as approved_amount\nunion all select '2025-07-01'::date, {{ analytics_key([\"'h1'\"]) }}, 'rc', 'approved', 1.01::numeric(18,2)\nunion all select '2025-07-01'::date, {{ analytics_key([\"'h1'\"]) }}, 'rc', 'revised', 1.03::numeric(18,2)"
+        }
+      ],
+      "expect": {
+        "rows": [
+          {
+            "date_key": "2025-06-30",
+            "budget_version_key": "approved",
+            "allocated_amount": 1.01,
+            "planned_pcd": 3
+          },
+          {
+            "date_key": "2025-07-01",
+            "budget_version_key": "approved",
+            "allocated_amount": 0.51,
+            "planned_pcd": 3
+          },
+          {
+            "date_key": "2025-07-02",
+            "budget_version_key": "approved",
+            "allocated_amount": 0.5,
+            "planned_pcd": 3
+          },
+          {
+            "date_key": "2025-07-01",
+            "budget_version_key": "revised",
+            "allocated_amount": 0.52,
+            "planned_pcd": 3
+          },
+          {
+            "date_key": "2025-07-02",
+            "budget_version_key": "revised",
+            "allocated_amount": 0.51,
+            "planned_pcd": 3
+          }
+        ]
+      }
+    }
+  ]
+}

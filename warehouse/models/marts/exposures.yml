@@ -1,0 +1,134 @@
+{
+  "version": 2,
+  "exposures": [
+    {
+      "name": "revenue_performance",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Fleet and ship revenue, financial components, eligible day yield, budget variance.",
+      "depends_on": [
+        "ref('fct_transaction_line')",
+        "ref('fct_sailing_day')",
+        "ref('fct_budget_allocated')"
+      ],
+      "owner": {
+        "name": "Revenue Analytics"
+      }
+    },
+    {
+      "name": "venue_product_performance",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Service day, venue and product contribution; operational capacity context.",
+      "depends_on": [
+        "ref('fct_transaction_line')",
+        "ref('mart_venue_operations')"
+      ],
+      "owner": {
+        "name": "Revenue Analytics"
+      }
+    },
+    {
+      "name": "guest_segmentation",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Embarkation segment penetration, spend and PCD including nonspenders.",
+      "depends_on": [
+        "ref('fct_guest_sailing')",
+        "ref('mart_bi_pcd_aggregate')"
+      ],
+      "owner": {
+        "name": "Guest Analytics"
+      }
+    },
+    {
+      "name": "promotion_effectiveness",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Assigned eligible funnel, complete evaluation components and comparison support.",
+      "depends_on": [
+        "ref('fct_campaign_exposure')",
+        "ref('fct_promotion_evaluation')",
+        "ref('mart_promotion_comparison_status')"
+      ],
+      "owner": {
+        "name": "Marketing Analytics"
+      }
+    },
+    {
+      "name": "guest_experience",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Canonical response counts, NPS, CSAT and severity at supported scopes.",
+      "depends_on": [
+        "ref('fct_survey_response')",
+        "ref('fct_venue_rating')",
+        "ref('fct_guest_sailing')"
+      ],
+      "owner": {
+        "name": "Guest Experience"
+      }
+    },
+    {
+      "name": "operational_diagnostics",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Sailing-day occupancy and operational reservation mechanisms.",
+      "depends_on": [
+        "ref('fct_sailing_day')",
+        "ref('mart_venue_operations')",
+        "ref('fct_transaction_line')",
+        "ref('fct_venue_rating')"
+      ],
+      "owner": {
+        "name": "Operations Analytics"
+      }
+    },
+    {
+      "name": "financial_reconciliation",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Service versus posting and exact-cent lifecycle reconciliation.",
+      "depends_on": [
+        "ref('mart_financial_posting_daily')",
+        "ref('fct_budget_allocated')"
+      ],
+      "owner": {
+        "name": "Finance Analytics"
+      }
+    },
+    {
+      "name": "data_quality",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Warehouse publication controls; ingestion quality is separately supplied.",
+      "depends_on": [
+        "ref('mart_warehouse_quality')"
+      ],
+      "owner": {
+        "name": "Data Quality"
+      }
+    },
+    {
+      "name": "statistical_analysis",
+      "type": "notebook",
+      "maturity": "medium",
+      "description": "Observed-data analysis, assignment-unit inference and canonical spend/response association.",
+      "depends_on": [
+        "ref('fct_transaction_line')",
+        "ref('fct_guest_cruise_day')",
+        "ref('fct_guest_sailing')",
+        "ref('fct_survey_response')",
+        "ref('fct_venue_rating')",
+        "ref('fct_campaign_exposure')",
+        "ref('int_promotion_observed')",
+        "ref('int_promotion_comparison')",
+        "ref('mart_venue_operations')",
+        "ref('fct_budget_allocated')"
+      ],
+      "owner": {
+        "name": "Analytics"
+      }
+    }
+  ]
+}
