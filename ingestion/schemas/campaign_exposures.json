@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "campaign_exposures",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "exposure_event_id": {
+      "type": "string"
+    },
+    "instance_id": {
+      "type": "string"
+    },
+    "guest_id": {
+      "type": "string"
+    },
+    "sailing_id": {
+      "type": "string"
+    },
+    "event_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "channel": {
+      "type": "string"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "exposure_event_id",
+    "instance_id",
+    "guest_id",
+    "sailing_id",
+    "event_at",
+    "event_type",
+    "channel",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}

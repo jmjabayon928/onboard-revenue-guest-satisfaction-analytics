@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "experiment_assignments",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "instance_id": {
+      "type": "string"
+    },
+    "assignment_unit_id": {
+      "type": "string"
+    },
+    "assigned_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "arm": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "instance_id",
+    "assignment_unit_id",
+    "assigned_at",
+    "arm",
+    "method",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}

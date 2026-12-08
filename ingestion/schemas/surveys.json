@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "surveys",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "response_id": {
+      "type": "string"
+    },
+    "guest_id": {
+      "type": "string"
+    },
+    "sailing_id": {
+      "type": "string"
+    },
+    "recommendation_score": {
+      "type": "integer"
+    },
+    "overall_csat": {
+      "type": "integer"
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "response_id",
+    "guest_id",
+    "sailing_id",
+    "recommendation_score",
+    "overall_csat",
+    "received_at",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}

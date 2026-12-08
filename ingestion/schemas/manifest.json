@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "seed",
+    "scenario",
+    "config_sha256",
+    "generated_at",
+    "cutoff",
+    "files",
+    "scale",
+    "variant"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "scenario": {
+      "enum": [
+        "fixture",
+        "controlled",
+        "realistic"
+      ]
+    },
+    "config_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cutoff": {
+      "type": "string",
+      "format": "date"
+    },
+    "files": {
+      "type": "array",
+      "minItems": 22,
+      "maxItems": 22,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entity",
+          "path",
+          "sha256",
+          "row_count",
+          "schema_version",
+          "batch_id",
+          "format"
+        ],
+        "properties": {
+          "entity": {
+            "enum": [
+              "ships",
+              "itineraries",
+              "sailings",
+              "itinerary_days",
+              "guests",
+              "guest_loyalty_history",
+              "guest_sailings",
+              "venues",
+              "products",
+              "venue_operational_events",
+              "transactions",
+              "campaigns",
+              "promotions",
+              "promotion_instances",
+              "promotion_eligibility",
+              "experiment_assignments",
+              "campaign_exposures",
+              "promotion_redemptions",
+              "campaign_costs",
+              "surveys",
+              "venue_ratings",
+              "budget"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "row_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "schema_version": {
+            "const": "1.0"
+          },
+          "batch_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "enum": [
+              "csv",
+              "parquet"
+            ]
+          }
+        }
+      }
+    },
+    "scale": {
+      "enum": [
+        "fixture",
+        "small",
+        "full"
+      ]
+    },
+    "variant": {
+      "enum": [
+        "standard",
+        "null_effect",
+        "unprofitable_promotion"
+      ]
+    }
+  }
+}

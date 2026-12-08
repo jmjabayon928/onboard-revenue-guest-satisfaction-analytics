@@ -1,0 +1,786 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic scenario configuration v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Contract version",
+      "x-unit": "category",
+      "enum": [
+        "1.0"
+      ],
+      "default": "1.0"
+    },
+    "seed": {
+      "type": "integer",
+      "description": "Master RNG seed",
+      "x-unit": "integer",
+      "default": 42,
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "scale": {
+      "type": "string",
+      "description": "Generation size",
+      "x-unit": "category",
+      "enum": [
+        "fixture",
+        "small",
+        "full"
+      ],
+      "default": "small"
+    },
+    "scenario": {
+      "type": "string",
+      "description": "Outcome mechanism",
+      "x-unit": "category",
+      "enum": [
+        "fixture",
+        "controlled",
+        "realistic"
+      ],
+      "default": "controlled"
+    },
+    "variant": {
+      "type": "string",
+      "description": "Controlled comparison variant",
+      "x-unit": "category",
+      "enum": [
+        "standard",
+        "null_effect",
+        "unprofitable_promotion"
+      ],
+      "default": "standard"
+    },
+    "reporting_start": {
+      "type": "string",
+      "format": "date",
+      "description": "Inclusive first service date",
+      "x-unit": "ISO calendar date"
+    },
+    "reporting_end": {
+      "type": "string",
+      "format": "date",
+      "description": "Inclusive last service date",
+      "x-unit": "ISO calendar date"
+    },
+    "cutoff": {
+      "type": "string",
+      "format": "date",
+      "description": "Inclusive ship service reporting cutoff; timestamp handling is documented",
+      "x-unit": "ISO calendar date"
+    },
+    "ships": {
+      "type": "array",
+      "description": "Fictional fleet specification; one or two for fixture, one for small, two for full; default depends on scale.",
+      "x-unit": "ships",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable fictional vessel identifier",
+            "x-unit": "category",
+            "enum": [
+              "dawn",
+              "horizon"
+            ],
+            "default": "dawn"
+          },
+          "lower_berths": {
+            "type": "integer",
+            "description": "Available lower berths",
+            "x-unit": "persons",
+            "default": 2800,
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "max_capacity": {
+            "type": "integer",
+            "description": "Physical guest limit",
+            "x-unit": "persons",
+            "default": 3200,
+            "minimum": 1,
+            "maximum": 12000
+          }
+        },
+        "required": [
+          "id",
+          "lower_berths",
+          "max_capacity"
+        ]
+      }
+    },
+    "itineraries": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "caribbean": {
+          "type": "boolean",
+          "description": "Seven-night Caribbean itinerary",
+          "x-unit": "boolean",
+          "default": true
+        },
+        "bahamas": {
+          "type": "boolean",
+          "description": "Four-night Bahamas itinerary",
+          "x-unit": "boolean",
+          "default": true
+        },
+        "alaska": {
+          "type": "boolean",
+          "description": "Seven-night Alaska itinerary, Horizon only May–September; defaults true for full scale.",
+          "x-unit": "boolean",
+          "default": false
+        },
+        "occupancy_min": {
+          "type": "number",
+          "description": "Minimum planned lower-berth occupancy",
+          "x-unit": "ratio",
+          "default": 0.95,
+          "minimum": 0.01,
+          "maximum": 2
+        },
+        "occupancy_max": {
+          "type": "number",
+          "description": "Maximum planned lower-berth occupancy",
+          "x-unit": "ratio",
+          "default": 1.1,
+          "minimum": 0.01,
+          "maximum": 2
+        }
+      },
+      "required": []
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "E1": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sea_port_yield_ratio": {
+              "type": "number",
+              "description": "Sea versus port spa net service revenue per eligible PCD",
+              "x-unit": "ratio",
+              "default": 1.6,
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": []
+        },
+        "E2": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "precruise_booking_share": {
+              "type": "number",
+              "description": "Share of excursion bookings purchased before embarkation",
+              "x-unit": "fraction",
+              "default": 0.7,
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": []
+        },
+        "E3": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "embark_package_share": {
+              "type": "number",
+              "description": "Embarkation-day share of all package units",
+              "x-unit": "fraction",
+              "default": 0.65,
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": []
+        },
+        "E4": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "window_volume_multiplier": {
+              "type": "number",
+              "description": "16–18 treated volume relative to baseline",
+              "x-unit": "ratio",
+              "default": 1.35,
+              "minimum": 0,
+              "maximum": 4
+            },
+            "adjacent_volume_multiplier": {
+              "type": "number",
+              "description": "18–20 treated volume relative to baseline",
+              "x-unit": "ratio",
+              "default": 0.9,
+              "minimum": 0,
+              "maximum": 4
+            },
+            "window_baseline_units": {
+              "type": "number",
+              "description": "Expected baseline receipts in 16–18",
+              "x-unit": "receipts",
+              "default": 100,
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "adjacent_baseline_units": {
+              "type": "number",
+              "description": "Expected baseline receipts in 18–20",
+              "x-unit": "receipts",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "window_price_cents": {
+              "type": "integer",
+              "description": "Baseline net unit price in first window",
+              "x-unit": "USD cents",
+              "default": 1000,
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "adjacent_price_cents": {
+              "type": "integer",
+              "description": "Baseline net unit price in adjacent window",
+              "x-unit": "USD cents",
+              "default": 1000,
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "discount_rate": {
+              "type": "number",
+              "description": "Incremental window discount applied to baseline net price",
+              "x-unit": "fraction",
+              "default": 0.05555555555555555,
+              "minimum": 0,
+              "maximum": 0.95
+            },
+            "variable_cost_cents": {
+              "type": "integer",
+              "description": "Variable cost per comparable unit",
+              "x-unit": "USD cents",
+              "default": 400,
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "execution_cost_cents": {
+              "type": "integer",
+              "description": "Incremental cost at the declared evaluation-unit scale",
+              "x-unit": "USD cents",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 100000000
+            }
+          },
+          "required": []
+        },
+        "E5": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "discount_rate": {
+              "type": "number",
+              "description": "Spa port-day discount",
+              "x-unit": "fraction",
+              "default": 0.2,
+              "minimum": 0,
+              "maximum": 0.95
+            },
+            "booking_multiplier": {
+              "type": "number",
+              "description": "Comparable booking response before capacity constraint",
+              "x-unit": "ratio",
+              "default": 1.4,
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": []
+        },
+        "E6": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "last_sea_sales_multiplier": {
+              "type": "number",
+              "description": "Last sea day propensity relative to comparator",
+              "x-unit": "ratio",
+              "default": 1.5,
+              "minimum": 0,
+              "maximum": 4
+            },
+            "debark_sales_multiplier": {
+              "type": "number",
+              "description": "Debark morning propensity relative to comparator",
+              "x-unit": "ratio",
+              "default": 0.85,
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": []
+        },
+        "E7": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "top_tier_multiplier": {
+              "type": "number",
+              "description": "Conditional top-tier propensity",
+              "x-unit": "ratio",
+              "default": 1.8,
+              "minimum": 0,
+              "maximum": 10
+            },
+            "suite_multiplier": {
+              "type": "number",
+              "description": "Conditional suite propensity",
+              "x-unit": "ratio",
+              "default": 2.5,
+              "minimum": 0,
+              "maximum": 10
+            },
+            "family_per_capita_multiplier": {
+              "type": "number",
+              "description": "Family per-capita propensity",
+              "x-unit": "ratio",
+              "default": 0.8,
+              "minimum": 0,
+              "maximum": 10
+            },
+            "family_photo_multiplier": {
+              "type": "number",
+              "description": "Family Photo propensity",
+              "x-unit": "ratio",
+              "default": 1.4,
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          "required": []
+        },
+        "E8": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "seasonal_propensity_multiplier": {
+              "type": "number",
+              "description": "Summer or holiday propensity holding occupancy and mix fixed",
+              "x-unit": "ratio",
+              "default": 1.2,
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": []
+        },
+        "E9": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "format": "date",
+              "description": "Horizon dining disruption start",
+              "x-unit": "ISO calendar date",
+              "default": "2025-07-01"
+            },
+            "capacity_multiplier": {
+              "type": "number",
+              "description": "Available dining slots relative to planned slots",
+              "x-unit": "ratio",
+              "default": 0.8,
+              "minimum": 0.01,
+              "maximum": 1
+            },
+            "wait_minutes_per_utilization": {
+              "type": "number",
+              "description": "Additional waiting sensitivity to utilization",
+              "x-unit": "minutes",
+              "default": 20,
+              "minimum": 0,
+              "maximum": 240
+            },
+            "conversion_wait_slope": {
+              "type": "number",
+              "description": "Conversion penalty per minute of wait",
+              "x-unit": "probability/minute",
+              "default": 0.01,
+              "minimum": 0,
+              "maximum": 0.1
+            },
+            "csat_wait_slope": {
+              "type": "number",
+              "description": "Expected CSAT decrement per minute of wait",
+              "x-unit": "points/minute",
+              "default": 0.04,
+              "minimum": 0,
+              "maximum": 0.2
+            }
+          },
+          "required": []
+        },
+        "E10": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "recommendation_spend_correlation": {
+              "type": "number",
+              "description": "Controlled target population correlation, not individual NPS",
+              "x-unit": "Pearson r",
+              "default": 0.3,
+              "minimum": -0.9,
+              "maximum": 0.9
+            }
+          },
+          "required": []
+        },
+        "E11": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "issue_csat_decrement": {
+              "type": "number",
+              "description": "Controlled conditional issue-associated CSAT difference",
+              "x-unit": "points",
+              "default": 1.2,
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": []
+        }
+      },
+      "required": []
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Q1": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": true
+            },
+            "rate": {
+              "type": "number",
+              "description": "Duplicate event injection rate",
+              "x-unit": "fraction",
+              "default": 0.005,
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": []
+        },
+        "Q2": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": true
+            },
+            "rate": {
+              "type": "number",
+              "description": "Void rate among sales",
+              "x-unit": "fraction",
+              "default": 0.01,
+              "minimum": 0,
+              "maximum": 1
+            },
+            "refund_rate": {
+              "type": "number",
+              "description": "Refund rate among original sales",
+              "x-unit": "fraction",
+              "default": 0.005,
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": []
+        },
+        "Q3": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": true
+            },
+            "rate": {
+              "type": "number",
+              "description": "Missing venue rate",
+              "x-unit": "fraction",
+              "default": 0.003,
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": []
+        },
+        "Q4": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": true
+            },
+            "rate": {
+              "type": "number",
+              "description": "Late survey share",
+              "x-unit": "fraction",
+              "default": 0.1,
+              "minimum": 0,
+              "maximum": 1
+            },
+            "max_late_days": {
+              "type": "integer",
+              "description": "Latest allowed late arrival after debarkation",
+              "x-unit": "days",
+              "default": 30,
+              "minimum": 1,
+              "maximum": 30
+            }
+          },
+          "required": []
+        },
+        "Q5": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": true
+            },
+            "rate": {
+              "type": "number",
+              "description": "Share of guests with tier changes",
+              "x-unit": "fraction",
+              "default": 0.05,
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": []
+        },
+        "Q6": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": true
+            },
+            "count": {
+              "type": "integer",
+              "description": "Number of cents-encoded venue-month batches",
+              "x-unit": "cases",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": []
+        },
+        "Q7": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": true
+            },
+            "rate": {
+              "type": "number",
+              "description": "Orphan reference rate",
+              "x-unit": "fraction",
+              "default": 0.001,
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": []
+        },
+        "Q8": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": true
+            },
+            "rate": {
+              "type": "number",
+              "description": "Invalid date role rate",
+              "x-unit": "fraction",
+              "default": 0.001,
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": []
+        },
+        "Q9": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": true
+            },
+            "rate": {
+              "type": "number",
+              "description": "Invalid score rate",
+              "x-unit": "fraction",
+              "default": 0.001,
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": []
+        },
+        "Q10": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": true
+            },
+            "rate": {
+              "type": "number",
+              "description": "Impossible capacity rate",
+              "x-unit": "fraction",
+              "default": 0.001,
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": []
+        },
+        "Q11": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": false
+            },
+            "count": {
+              "type": "integer",
+              "description": "Deliberate allocation mismatch fixture count",
+              "x-unit": "cases",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": []
+        },
+        "Q12": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": false
+            },
+            "count": {
+              "type": "integer",
+              "description": "Deliberate financial mismatch fixture count",
+              "x-unit": "cases",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": []
+        },
+        "Q13": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": false
+            },
+            "count": {
+              "type": "integer",
+              "description": "Deliberate overlapping history fixture count",
+              "x-unit": "cases",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": []
+        },
+        "Q14": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable controlled injection or invalid fixture",
+              "x-unit": "boolean",
+              "default": false
+            },
+            "count": {
+              "type": "integer",
+              "description": "Deliberate incompatible batch fixture count",
+              "x-unit": "cases",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": []
+        }
+      },
+      "required": []
+    }
+  },
+  "required": []
+}

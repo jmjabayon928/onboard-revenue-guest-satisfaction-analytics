@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sailings",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "sailing_id": {
+      "type": "string"
+    },
+    "ship_id": {
+      "type": "string"
+    },
+    "itinerary_id": {
+      "type": "string"
+    },
+    "embark_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "debark_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "planned_guest_count": {
+      "type": "integer"
+    },
+    "actual_guest_count": {
+      "type": "integer"
+    },
+    "status": {
+      "type": "string"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "embark_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "debark_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "sailing_id",
+    "ship_id",
+    "itinerary_id",
+    "embark_date",
+    "debark_date",
+    "planned_guest_count",
+    "actual_guest_count",
+    "status",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version",
+    "embark_at",
+    "debark_at"
+  ]
+}

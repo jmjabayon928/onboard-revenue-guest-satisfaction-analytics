@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "itinerary_days",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "sailing_id": {
+      "type": "string"
+    },
+    "operational_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "day_number": {
+      "type": "integer"
+    },
+    "day_type": {
+      "type": "string"
+    },
+    "port": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "local_utc_offset_minutes": {
+      "type": "integer"
+    },
+    "eligible_cruise_day": {
+      "type": "boolean"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "sailing_id",
+    "operational_date",
+    "day_number",
+    "day_type",
+    "port",
+    "local_utc_offset_minutes",
+    "eligible_cruise_day",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}

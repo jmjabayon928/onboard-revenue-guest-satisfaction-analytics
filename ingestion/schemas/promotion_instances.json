@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "promotion_instances",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "instance_id": {
+      "type": "string"
+    },
+    "promotion_id": {
+      "type": "string"
+    },
+    "ship_id": {
+      "type": "string"
+    },
+    "sailing_id": {
+      "type": "string"
+    },
+    "venue_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "assignment_unit": {
+      "type": "string"
+    },
+    "eligibility_cutoff_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window_start_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window_end_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evaluation_start_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evaluation_end_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "outcome_definition": {
+      "type": "string"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "instance_id",
+    "promotion_id",
+    "ship_id",
+    "sailing_id",
+    "venue_id",
+    "assignment_unit",
+    "eligibility_cutoff_at",
+    "window_start_at",
+    "window_end_at",
+    "evaluation_start_at",
+    "evaluation_end_at",
+    "outcome_definition",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}

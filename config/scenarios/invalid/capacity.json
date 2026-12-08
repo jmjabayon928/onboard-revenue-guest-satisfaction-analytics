@@ -1,0 +1,9 @@
+{
+  "ships": [
+    {
+      "id": "dawn",
+      "lower_berths": 2800,
+      "max_capacity": 2800
+    }
+  ]
+}

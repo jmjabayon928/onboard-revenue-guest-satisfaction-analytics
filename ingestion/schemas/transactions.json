@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "transactions",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "receipt_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Sale receipt ID; non-sale null. Original receipt recovered by original sale reference, never counted again."
+    },
+    "sale_line_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Unique original sale line ID on sale only; non-sale null."
+    },
+    "original_sale_line_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Null on sale; mandatory on void/refund; optional on governed adjustment. Resolve exactly one original sale event."
+    },
+    "guest_id": {
+      "type": "string"
+    },
+    "sailing_id": {
+      "type": "string"
+    },
+    "product_id": {
+      "type": "string"
+    },
+    "venue_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "purchase_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Original purchase UTC timestamp on sale only; non-sale null; event_at is the actual event timestamp."
+    },
+    "event_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC instant of this financial event, including late refund or adjustment; never overwritten with original purchase time."
+    },
+    "service_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Ship-local original service date for sale and linked events; explicitly attributed service date for standalone adjustment."
+    },
+    "posting_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Actual financial posting calendar date of this event, independent of service date."
+    },
+    "quantity": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d+)?$",
+      "description": "Positive decimal commercial units on sale; null on void, monetary refund and adjustment."
+    },
+    "unit_price": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$",
+      "description": "Nonnegative undiscounted tax-exclusive company-recognizable unit selling price on sale; null otherwise. Not third-party booking value or wager turnover."
+    },
+    "discount_amount": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$",
+      "description": "Nonnegative total company-borne sale discount, zero on non-sale; cannot exceed rounded gross sale."
+    },
+    "tax_amount": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$",
+      "description": "Signed event tax amount independent of revenue: sale nonnegative, refund nonpositive, adjustment signed, void zero."
+    },
+    "unit_cost": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$",
+      "description": "Nonnegative unit COGS for sale, null on non-sale. Non-sale COGS uses cogs_delta."
+    },
+    "other_variable_cost": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$",
+      "description": "Signed total attributable variable delivery cost delta, excluding COGS and campaign execution cost: sale nonnegative, refund nonpositive, adjustment signed, void zero."
+    },
+    "booking_value": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$",
+      "description": "Optional nonnegative third-party customer booking value on sale only; informational, never recognized as company revenue or used as refundable revenue limit."
+    },
+    "currency": {
+      "type": "string"
+    },
+    "channel": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "description": "Financial event status, independent of service status. Only completed valid events contribute; a financially completed prepaid or subsequently cancelled service remains a completed payment event."
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "service_status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Sale: required recorded outcome. Linked void/refund/adjustment: null; inherit original outcome at cutoff. Standalone adjustment: required delivered status, known by event_at."
+    },
+    "money_unit": {
+      "type": "string",
+      "description": "Dollars normally; explicitly corroborated integer cents batch encoding for Q6. Normalize all monetary fields exactly once, preserving null and signs."
+    },
+    "reason_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Required for void, refund, adjustment and cancelled/unfulfilled sale; documents lifecycle, reversal and commercial reason."
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "refund_amount": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$",
+      "description": "Nonnegative tax-exclusive refund of original company net sale; zero for nonrefund."
+    },
+    "net_adjustment": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$",
+      "description": "Signed tax-exclusive governed revenue delta; zero for nonadjustment."
+    },
+    "cogs_delta": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,2})?$",
+      "description": "Signed event-level COGS delta for refund or adjustment; zero on sale or void."
+    },
+    "service_status_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Sale only: UTC instant at which the recorded service outcome became known. For a prepaid sale use purchase instant. Non-sale null."
+    },
+    "adjustment_authority_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Stable synthetic approval/evidence reference; mandatory for adjustment, null otherwise."
+    }
+  },
+  "required": [
+    "event_id",
+    "receipt_id",
+    "sale_line_id",
+    "original_sale_line_id",
+    "guest_id",
+    "sailing_id",
+    "product_id",
+    "venue_id",
+    "purchase_at",
+    "event_at",
+    "service_date",
+    "posting_date",
+    "quantity",
+    "unit_price",
+    "discount_amount",
+    "tax_amount",
+    "unit_cost",
+    "other_variable_cost",
+    "booking_value",
+    "currency",
+    "channel",
+    "status",
+    "event_type",
+    "service_status",
+    "money_unit",
+    "reason_code",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version",
+    "refund_amount",
+    "net_adjustment",
+    "cogs_delta",
+    "service_status_at",
+    "adjustment_authority_ref"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "venues",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "venue_id": {
+      "type": "string"
+    },
+    "ship_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "revenue_center": {
+      "type": "string"
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date"
+    },
+    "effective_to_exclusive": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "source_row_number": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "venue_id",
+    "ship_id",
+    "name",
+    "revenue_center",
+    "effective_from",
+    "effective_to_exclusive",
+    "source_system",
+    "batch_id",
+    "source_row_number",
+    "schema_version"
+  ]
+}

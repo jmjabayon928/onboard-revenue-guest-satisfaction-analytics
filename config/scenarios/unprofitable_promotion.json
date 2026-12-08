@@ -1,0 +1,9 @@
+{
+  "scale": "small",
+  "variant": "unprofitable_promotion",
+  "effects": {
+    "E4": {
+      "execution_cost_cents": 100000
+    }
+  }
+}
