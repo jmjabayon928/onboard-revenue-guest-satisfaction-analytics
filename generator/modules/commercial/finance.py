@@ -99,6 +99,16 @@ def linked_event(original, event_type, when, sequence=1, *, refund=0, adjustment
     return row
 
 
+def gaming_loss(original, when, value):
+    """A negative modeled settlement is a governed standalone adjustment."""
+    row = linked_event(
+        original, "adjustment", when, adjustment=-abs(money(value)),
+        cogs=original_cost(original), reason="net_gaming_settlement",
+    )
+    row.update(original_sale_line_id=None, service_status="delivered")
+    return row
+
+
 def lifecycle(original, service_at, random, quality, *, allow_random=True):
     """Generate complete valid linked lifecycle; Q12 invalid cases injected separately."""
     rows = [original]

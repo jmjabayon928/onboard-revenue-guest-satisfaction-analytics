@@ -8,7 +8,7 @@ from statistics import mean, pstdev
 from generator.modules.commercial.common import (
     CommercialRows, amount, day, eligible, groups, ident, instant, local_at, rng, season, stamp,
 )
-from generator.modules.commercial.finance import lifecycle, original_net, sale
+from generator.modules.commercial.finance import gaming_loss, lifecycle, original_net, sale
 from generator.modules.commercial.quality import Quality
 
 CENTERS = (
@@ -22,6 +22,9 @@ OFFERS = {
 }
 # Ordinary daily opportunities before guest, itinerary and season variation.
 DAILY = {"Bars": .28, "Retail": .045, "Casino": .065, "Photo": .025}
+# Ex-ante commercial assumption: some fulfilled dining reservations are
+# complimentary/included; paid covers are generated separately. Not a budget target.
+PAID_DINING_SHARE = .52
 
 
 def _effective(row, d):
@@ -68,6 +71,10 @@ class Simulation:
         self.cutoff = day(config["cutoff"])
         self.rows = CommercialRows()
         self.quality = Quality(config)
+        self.scheduled = sorted(
+            (s for s in foundation["sailings"] if s["status"] == "scheduled"),
+            key=lambda s: (s["embark_date"], s["sailing_id"]),
+        )
         self.sailings = sorted(
             (s for s in foundation["sailings"] if s["status"] == "completed"),
             key=lambda s: (s["embark_date"], s["sailing_id"]),
@@ -131,7 +138,11 @@ class Simulation:
             "eligibility_cutoff_at": stamp(eligible_at), "window_start_at": stamp(start),
             "window_end_at": stamp(end), "evaluation_start_at": stamp(start),
             "evaluation_end_at": stamp(local_at(d, evaluation_end or end_hour, offset=offset)),
-            "outcome_definition": "Valid positive completed purchase in offer venue and window",
+            "outcome_definition": (
+                "Valid positive completed purchase in offer venue and window; "
+                "adjacent Bars and Photo 18-20 are disjoint spillover components"
+                if offer == "happy_hour" else "Valid positive completed purchase in offer venue and window"
+            ),
         })
         members = {}
         cluster_arm = self.arms[offer][sailing["sailing_id"]] if cluster else None
@@ -187,7 +198,7 @@ class Simulation:
         random = rng(self.seed, "guest-preference", gid)
         if random.random() < .12:
             return 0.0
-        value = math.exp(random.gauss(-.1, .4))
+        value = math.exp(random.gauss(-.1, .55 if self.realistic else .35))
         eligible_history = [
             h for h in self.loyalty.get(gid, ())
             if instant(h["effective_from"]) <= instant(sailing["embark_at"])
@@ -211,8 +222,42 @@ class Simulation:
         self.offers()
         for sailing in self.sailings:
             self.simulate_sailing(sailing)
+        for sailing in self.scheduled:
+            self.prepaid(sailing)
         self.rows.quality_evidence = self.quality.evidence
         return self.rows.finish()
+
+    def prepaid(self, sailing):
+        """Future associated services may be paid before cutoff without recognition."""
+        sid = sailing["sailing_id"]
+        days = sorted(self.days.get(sid, ()), key=lambda row: row["operational_date"])
+        if not days:
+            return
+        embark = days[0]
+        service_date = day(embark["operational_date"])
+        catalog = self.catalog(sailing, service_date, "Beverage Packages")
+        if not catalog:
+            return
+        service_at = instant(sailing["embark_at"])
+        venue, product = catalog[0]
+        for guest in sorted(self.guests.get(sid, ()), key=lambda row: row["guest_id"]):
+            if guest["booking_status"] != "booked":
+                continue
+            random = rng(self.seed, "future-prepayment", sid, guest["guest_id"])
+            if random.random() >= .08:
+                continue
+            purchase_at = service_at - timedelta(days=random.randint(1, 45))
+            if purchase_at.date() > self.cutoff:
+                continue
+            original = sale(
+                guest=guest, sailing=sailing, product=product, venue=venue,
+                service_date=service_date, purchase_at=purchase_at, service_at=service_at,
+                key=ident("prepaid", sid, guest["guest_id"]), outcome="prepaid",
+            )
+            row, batch = self.quality.batch(original, {
+                original["sale_line_id"]: (venue["venue_id"], service_date.isoformat()[:7])
+            })
+            self.rows.emit("transactions", row, batch=batch)
 
     def simulate_sailing(self, sailing):
         sid = sailing["sailing_id"]
@@ -234,12 +279,15 @@ class Simulation:
 
         def purchase(guest, item, itinerary_day, *, hour=13, minute=0, discount=0,
                      precruise=False, price=None, offer=None, treatment=False,
-                     exposed=False, random_lifecycle=True, outcome="delivered", wait=0):
+                     exposed=False, random_lifecycle=True, outcome="delivered", wait=0,
+                     negative_gaming=False):
             nonlocal serial
             venue, product = item
             serial += 1
             d = day(itinerary_day["operational_date"])
             service_at = local_at(d, hour, minute, itinerary_day["local_utc_offset_minutes"])
+            service_at = max(instant(sailing["embark_at"]), service_at)
+            service_at = min(instant(sailing["debark_at"]) - timedelta(minutes=1), service_at)
             purchase_at = service_at
             if precruise:
                 purchase_at = instant(sailing["embark_at"]) - timedelta(
@@ -251,6 +299,13 @@ class Simulation:
                 service_date=d, purchase_at=purchase_at, service_at=service_at,
                 key=key, discount=discount, price=price, outcome=outcome,
             )
+            if negative_gaming:
+                delta = gaming_loss(original, service_at, Decimal(original["unit_price"]))
+                transactions.append(delta)
+                if service_at.date() <= self.cutoff:
+                    spends[guest["guest_id"]] += Decimal(delta["net_adjustment"])
+                    visits[guest["guest_id"]][venue["venue_id"]] = (d, wait, product["revenue_center"])
+                return
             lifecycle_rows = lifecycle(
                 original, service_at, rng(self.seed, "lifecycle", key), self.config["quality"],
                 allow_random=random_lifecycle,
@@ -302,7 +357,7 @@ class Simulation:
                               itinerary_day, current, 12, 16, cluster=True)
             if kind == "debark" and catalogs["Retail"]:
                 self.instance("retail_timing", sailing, catalogs["Retail"][0][0],
-                              itinerary_day, current, 7, 11, cluster=True)
+                              itinerary_day, current, 6, 8, cluster=True)
             for guest in current:
                 gid = guest["guest_id"]
                 prop = props[gid]
@@ -319,23 +374,31 @@ class Simulation:
                             multiplier *= e6["last_sea_sales_multiplier"]
                         if kind == "debark":
                             multiplier *= e6["debark_sales_multiplier"]
-                    if center == "Retail" and itinerary_day is bar_day and self.realistic and (
-                        self.arms["happy_hour"][sid] and not self.null
-                    ):
-                        multiplier *= .9  # cross-venue spillover; observed retail rows
+                    # Separate Photo late-window spillover avoids overlap with E6 retail.
+                    if center == "Photo" and itinerary_day is bar_day:
+                        rate = .01
+                        if self.arms["happy_hour"][sid] and not self.null:
+                            multiplier *= .9
                     if center == "Photo" and guest["party_type"] == "family" and not self.null:
                         e7 = self.effects["E7"]
                         multiplier *= e7["family_photo_multiplier"] / max(
                             .01, e7["family_per_capita_multiplier"]
                         )
                     for _ in range(_poisson(random, rate * prop * multiplier)):
+                        chosen_hour = 7 if kind == "debark" else 17 if kind == "embark" else 13
+                        if center == "Photo" and itinerary_day is bar_day:
+                            chosen_hour = 18 + random.randrange(2)
                         purchase(guest, random.choice(items), itinerary_day,
-                                 hour=9 if kind == "debark" else 13,
-                                 minute=random.randrange(60))
+                                 hour=chosen_hour, minute=random.randrange(60),
+                                 negative_gaming=center == "Casino" and random.random() < .08)
                 if kind == "port" and catalogs["Shore Excursions"]:
                     if random.random() < min(.8, .13 * prop):
+                        pre = random.random() < e2["precruise_booking_share"]
+                        outcome = "delivered"
+                        if pre and random.random() < .006:
+                            outcome = random.choice(["cancelled", "unfulfilled"])
                         purchase(guest, random.choice(catalogs["Shore Excursions"]), itinerary_day,
-                                 hour=9, precruise=random.random() < e2["precruise_booking_share"])
+                                 hour=9, precruise=pre, outcome=outcome)
                 if kind == "embark" and catalogs["Internet"] and random.random() < min(.8, .16 * prop):
                     purchase(guest, random.choice(catalogs["Internet"]), itinerary_day, hour=15)
                 if catalogs["Beverage Packages"] and kind != "debark":
@@ -364,6 +427,8 @@ class Simulation:
                 if buyers:
                     weights = [props[g["guest_id"]] for g in buyers]
                     scale = len(current) / max(1, sailing["planned_guest_count"])
+                    if self.config["scale"] == "fixture":
+                        scale *= min(1, len(current) / 100)
                     for hour, base_units, mult, price in (
                         (16, e4["window_baseline_units"], e4["window_volume_multiplier"],
                          e4["window_price_cents"]),
@@ -430,9 +495,13 @@ class Simulation:
                     wait = float(op["wait_minutes"])
                     for guest in candidates[:requested]:
                         visits[guest["guest_id"]][op["venue_id"]] = (d, wait, "Specialty Dining")
+                    mean_prop = mean(props[g["guest_id"]] for g in candidates) or 1
                     for guest in candidates[:fulfilled]:
+                        paid_probability = min(.95, PAID_DINING_SHARE * props[guest["guest_id"]] / mean_prop)
+                        paid = random.random() < paid_probability
                         purchase(guest, random.choice(items), itinerary_day,
-                                 hour=19, minute=random.randrange(60), wait=wait)
+                                 hour=19, minute=random.randrange(60), wait=wait,
+                                 price=None if paid else 0)
         self.surveys(sailing, guests, visits, spends)
         self.quality.transactions(transactions, sailing)
         for row in transactions:
@@ -479,7 +548,7 @@ class Simulation:
                 7 + 1.9 * (rho * z + math.sqrt(1 - rho * rho) * random.gauss(0, 1)), 0, 10
             )
             csat = _bounded_score(
-                4.25 - (issue_gap if issue else 0) + random.gauss(0, .4), 1, 5
+                4.25 - (issue_gap if issue else 0) + random.gauss(0, .55 if self.realistic else .4), 1, 5
             )
             responses.append({
                 "response_id": rid, "guest_id": gid, "sailing_id": sid,
