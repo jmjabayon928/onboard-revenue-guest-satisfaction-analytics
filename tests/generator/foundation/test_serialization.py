@@ -93,3 +93,31 @@ def test_invalid_commercial_shape_and_existing_output_rejected(tmp_path):
     output.mkdir()
     with pytest.raises(FileExistsError):
         generate_dataset({"scale": "fixture"}, output, foundation_only=True)
+
+
+def test_integrated_spa_operations_match_serialized_original_sales(tmp_path):
+    from collections import Counter
+
+    config = validate_scenario({"scale": "fixture"})
+    config["quality"] = {k: {**v, "enabled": False} for k, v in config["quality"].items()}
+    output = tmp_path / "spa"
+    generate_dataset(config, output)
+    def records(name):
+        with (output / f"{name}.csv").open(encoding="utf-8", newline="") as stream:
+            return list(csv.DictReader(stream))
+    spa = {r["venue_id"] for r in records("venues") if r["revenue_center"] == "Spa"}
+    sales = Counter((r["sailing_id"], r["service_date"], r["venue_id"])
+                    for r in records("transactions")
+                    if r["event_type"] == "sale" and r["venue_id"] in spa)
+    for op in records("venue_operational_events"):
+        if op["venue_id"] not in spa:
+            continue
+        requested, fulfilled, lost, capacity = (int(op[k]) for k in (
+            "reservations_requested", "reservations_fulfilled", "lost_reservations",
+            "available_capacity",
+        ))
+        assert requested == fulfilled + lost
+        assert fulfilled == sales.pop((op["sailing_id"], op["operational_date"], op["venue_id"]), 0)
+        assert fulfilled <= capacity
+    assert not sales
+    assert load(output / "generation_evidence.json")["promotion_design"]["all_treated_blocks_supported"]

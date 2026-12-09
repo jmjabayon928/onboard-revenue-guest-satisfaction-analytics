@@ -207,6 +207,12 @@ def _e4(data, boot, policy):
     counts = {arm: [sum(r["values"][i] for r in v) for i in (0, 1)] for arm, v in arms.items()}
     enough = all(len(v) >= 24 and min(counts[arm]) >= 200 for arm, v in arms.items())
     failures = []
+    blocks = data["E4_exact_blocks"]
+    unsupported = [key[:-1] for key, count in blocks.items()
+                   if key[-1] == "treatment" and count
+                   and blocks.get(key[:-1] + ("control",), 0) < 2]
+    if unsupported:
+        failures.append("Exact happy-hour block lacks two randomized control sailings")
     if enough and ci.get("placebo_uplift") is None:
         failures.append("Required preceding untreated window placebo unavailable")
     if _material(point.get("placebo_uplift"), ci.get("placebo_uplift"),
@@ -215,7 +221,9 @@ def _e4(data, boot, policy):
     return _summary(point, ci, enough,
                     {"clusters_by_arm": {k: len(v) for k, v in arms.items()},
                      "window_and_adjacent_receipts_by_arm": counts},
-                    {"assignment": "Randomized sailing clusters within ship/itinerary pairs",
+                    {"assignment": "Randomized sailing clusters within exact prospective comparison blocks",
+                     "exact_block_balance": {"/".join(k): n for k, n in blocks.items()},
+                     "unsupported_exact_blocks": ["/".join(k) for k in unsupported],
                      "balance": {"/".join(k): v for k, v in data["E4_balance"].items()},
                      "scope": "Bars 16–18, Bars 18–20, Photo 18–20; disjoint",
                      "overlap": "Retail timing separate revenue center/window; spa port separate",
