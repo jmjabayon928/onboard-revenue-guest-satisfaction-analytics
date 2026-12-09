@@ -95,12 +95,22 @@ class Simulation:
             "retail_timing": _balanced_arms(self.sailings, self.seed, "retail_timing"),
         }
         spa_venues = {v["venue_id"] for v in foundation["venues"] if v["revenue_center"] == "Spa"}
-        # Every published Spa interval is covered, including idle embarkation intervals.
+        spa_ops = [op for op in foundation["venue_operational_events"]
+                   if op["venue_id"] in spa_venues]
+        self.spa_expected = {op["operation_event_id"] for op in spa_ops}
+        if len(self.spa_expected) != len(spa_ops):
+            raise ValueError("Duplicate planned Spa interval")
+        kinds = {(d["sailing_id"], d["operational_date"]): d["day_type"]
+                 for d in foundation["itinerary_days"]}
+        # Idle embarkation intervals have explicitly zero demand. Sea/port rows
+        # must receive an actual allocation, not silently default to zero.
         self.rows.spa_reservations = {
             op["operation_event_id"]: dict(reservations_requested=0, reservations_fulfilled=0,
                                            lost_reservations=0)
-            for op in foundation["venue_operational_events"] if op["venue_id"] in spa_venues
+            for op in spa_ops
+            if kinds[op["sailing_id"], op["operational_date"]] not in ("sea", "port")
         }
+        self.happy_participants = set()
         self.discount = {
             "happy_hour": 0 if self.null else self.effects["E4"]["discount_rate"],
             "spa_port": 0 if self.null else self.effects["E5"]["discount_rate"],
@@ -236,6 +246,10 @@ class Simulation:
             self.simulate_sailing(sailing)
         for sailing in self.scheduled:
             self.prepaid(sailing)
+        if self.happy_participants != set(self.arms["happy_hour"]):
+            raise ValueError("Actual happy-hour participation differs from calendar design")
+        if set(self.rows.spa_reservations) != self.spa_expected:
+            raise ValueError("Spa allocation coverage differs from planned intervals")
         self.rows.quality_evidence = self.quality.evidence
         return self.rows.finish()
 
@@ -393,10 +407,17 @@ class Simulation:
                         if kind == "debark":
                             multiplier *= e6["debark_sales_multiplier"]
                     # Separate Photo late-window spillover avoids overlap with E6 retail.
-                    if center == "Photo" and itinerary_day is bar_day:
+                    photo_window = center == "Photo" and itinerary_day is bar_day
+                    if photo_window:
                         rate = .01
-                        if self.arms["happy_hour"].get(sid, False) and not self.null:
-                            multiplier *= .9
+                    # Thin baseline Photo demand with an independent stream.
+                    # Consume the same daily draws in either arm so displacement
+                    # cannot change unrelated subsequent purchase opportunities.
+                    displacement = (
+                        rng(self.seed, "happy-hour-photo-displacement", sid, gid, d.isoformat())
+                        if photo_window and self.arms["happy_hour"].get(sid, False)
+                        and not self.null else None
+                    )
                     if center == "Photo" and guest["party_type"] == "family" and not self.null:
                         e7 = self.effects["E7"]
                         multiplier *= e7["family_photo_multiplier"] / max(
@@ -404,11 +425,15 @@ class Simulation:
                         )
                     for _ in range(_poisson(random, rate * prop * multiplier)):
                         chosen_hour = 7 if kind == "debark" else 17 if kind == "embark" else 13
-                        if center == "Photo" and itinerary_day is bar_day:
+                        if photo_window:
                             chosen_hour = 18 + random.randrange(2)
-                        purchase(guest, random.choice(items), itinerary_day,
-                                 hour=chosen_hour, minute=random.randrange(60),
-                                 negative_gaming=center == "Casino" and random.random() < .08)
+                        item = random.choice(items)
+                        minute = random.randrange(60)
+                        negative_gaming = center == "Casino" and random.random() < .08
+                        if displacement is not None and displacement.random() < .10:
+                            continue
+                        purchase(guest, item, itinerary_day, hour=chosen_hour, minute=minute,
+                                 negative_gaming=negative_gaming)
                 if kind == "port" and catalogs["Shore Excursions"]:
                     if random.random() < min(.8, .13 * prop):
                         pre = random.random() < e2["precruise_booking_share"]
@@ -440,6 +465,7 @@ class Simulation:
                 if sid in self.arms["happy_hour"]:
                     iid, members = self.instance("happy_hour", sailing, item[0], itinerary_day,
                                                  current, 16, 18, cluster=True, evaluation_end=20)
+                    self.happy_participants.add(sid)
                 treatment = self.arms["happy_hour"].get(sid, False)
                 active = treatment and not self.null
                 random = rng(self.seed, "bar-window-demand", sid)
@@ -499,6 +525,8 @@ class Simulation:
                     if random.random() < min(.9, .035 * props[gid] * multiplier):
                         requests.append((guest, tr, exp))
                 fulfilled, counts = allocate_spa(requests, capacity, random)
+                if op["operation_event_id"] in self.rows.spa_reservations:
+                    raise ValueError("Duplicate actual Spa allocation")
                 self.rows.spa_reservations[op["operation_event_id"]] = counts
                 first = len(transactions)
                 for guest, tr, exp in fulfilled:

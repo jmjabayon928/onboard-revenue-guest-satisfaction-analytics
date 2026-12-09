@@ -121,7 +121,9 @@ no promotion instance or randomized assignment. They retain normal baseline
 16–18 and 18–20 bar demand and the baseline Photo window. The full calendar must
 provide at least 24 independent clusters per arm; smaller diagnostic scales may
 remain underpowered. No outcomes are consulted. The existing retail experiment
-uses its original independent stream. The generator's observed E4 audit checks
+uses its original independent stream. Photo displacement uses independent 10%
+thinning of baseline late-window demand, consuming identical daily random draws
+in both E4 arms so the displacement does not alter subsequent ordinary demand. The generator's observed E4 audit checks
 the actual exact-block control counts; the downstream warehouse remains
 authoritative for attribution, component completeness, receipt minima and
 matched inference.
@@ -139,8 +141,10 @@ is recorded as lost, including when alternate parameters or small populations
 bind capacity. Null-effect removes the promotion demand multiplier and discount,
 not the allocation mechanism. The daily Spa service window is 10–16 local on
 sea/port days, within the planned 08–22 open interval; the existing model has no
-Spa sales on embark/debark days. The generator verifies original booking identity,
-quantity and service-time reconciliation before intentional quality injection;
+Spa sales on embark/debark days. The generator verifies actual allocation coverage of every planned Spa interval
+(and actual happy-hour participation against the prospective design), together
+with original booking identity, quantity and service-time reconciliation before
+intentional quality injection;
 subsequent voids/refunds/adjustments can reduce recognized bookings or revenue
 without changing the original reservation allocation. Existing exact-cent
 financial rules are unchanged.
@@ -189,8 +193,9 @@ manifest and preflight evidence. The normalized config hash should remain
 identical for the same input. Unrelated foundation population, itinerary,
 capacity plan and budget inputs should remain identical. Changed promotion arms
 and purchases may change sale identifiers, lifecycle draws, quality-injection
-identities, derived spend and surveys because the existing transaction serial
-is sailing-wide; do not claim byte identity for those dependent entities.
+identities, pre-cruise lead-time draws, derived spend and surveys because the
+existing transaction serial is sailing-wide; do not claim byte identity for
+those dependent entities.
 Spa allocation uses the prior demand stream and unchanged capacity. Existing
 generator controlled/null/unprofitable validation must be recertified on its
 prespecified seeds under separately authorized execution. The source generation

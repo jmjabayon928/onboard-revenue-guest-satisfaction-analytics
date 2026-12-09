@@ -401,3 +401,38 @@ def test_happy_hour_source_assignments_match_prospective_blocks(foundation):
         assert commercial.promotion_design["all_treated_blocks_supported"]
     finally:
         commercial.close()
+
+
+def test_e4_arm_changes_do_not_perturb_unrelated_service_demand(foundation):
+    from collections import Counter
+
+    from generator.modules.commercial.simulation import Simulation
+
+    cfg = config()
+    cfg["quality"] = {k: {**v, "enabled": False} for k, v in cfg["quality"].items()}
+    first, second = Simulation(cfg, foundation), Simulation(cfg, foundation)
+    treatment = next(sid for sid, arm in first.arms["happy_hour"].items() if arm)
+    control = next(sid for sid, arm in first.arms["happy_hour"].items() if not arm)
+    second.arms["happy_hour"][treatment] = False
+    second.arms["happy_hour"][control] = True
+
+    def demand(result):
+        return Counter(
+            (row["sailing_id"], row["guest_id"], row["product_id"], row["service_date"],
+             row["service_status"], row["quantity"], row["unit_price"])
+            for row in result["transactions"] if row["event_type"] == "sale"
+            and row["venue_id"] not in ("v0", "v6")
+        )
+
+    try:
+        assert demand(first.run()) == demand(second.run())
+        assert first.rows.spa_reservations == second.rows.spa_reservations
+    finally:
+        first.rows.close()
+        second.rows.close()
+
+
+def test_spa_missing_catalog_cannot_publish_zero_demand(foundation):
+    foundation["products"] = [p for p in foundation["products"] if p["venue_id"] != "v2"]
+    with pytest.raises(ValueError, match="Spa allocation coverage"):
+        generate_commercial(config(), foundation)
