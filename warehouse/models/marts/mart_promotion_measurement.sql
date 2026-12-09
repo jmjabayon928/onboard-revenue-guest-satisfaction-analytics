@@ -139,9 +139,11 @@ with instances as (
         count(distinct f.receipt_id) filter (
             where f.event_type='sale' and f.gross_sales>f.discount_amount
         ) as paid_receipts,
-        coalesce(sum(f.quantity) filter (
+        -- Quantity is exact numeric, not a monetary amount or an integer count.
+        -- Normalize trailing decimal zeros without rounding fractional units.
+        trim_scale(coalesce(sum(f.quantity) filter (
             where f.event_type='sale' and f.gross_sales>f.discount_amount
-        ),0) as paid_units,
+        ),0::numeric)) as paid_units,
         -- Booking value is optional informational data, not a paid-booking gate.
         count(distinct f.sale_line_id) filter (
             where f.event_type='sale' and f.gross_sales>f.discount_amount
