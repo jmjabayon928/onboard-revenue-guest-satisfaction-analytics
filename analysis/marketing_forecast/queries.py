@@ -152,4 +152,3 @@ select coalesce(a.ship_key,v.ship_key) as ship_key, coalesce(a.month,v.month) as
 from actual a full join vintage v using (ship_key,month)
 """
 MEASUREMENT = "select * from marts.mart_promotion_measurement"
-
