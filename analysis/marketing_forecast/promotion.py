@@ -5,6 +5,7 @@ from itertools import chain
 import numpy as np
 import pandas as pd
 
+from analysis.marketing_forecast.coverage import SUPPORT_FIELDS, support_summary
 from analysis.marketing_forecast.performance import (
     bootstrap_draws, match, promotion_scores, scope_groups,
 )
@@ -133,6 +134,7 @@ def evaluate_promotions(observations, components, status):
         fact = _select_instances(components, ids)
         required = inventory[~inventory.comparison_status.eq("control_only")]
         supported = _support_matched(obs)[0]
+        scoped_support = support_summary(inventory)
         posted = sum(map(money, inventory.posted_execution_cost), Decimal(0))
         reason = "supported"
         if required.empty:
@@ -159,6 +161,7 @@ def evaluate_promotions(observations, components, status):
                        treatment_units=treatment_units, instance_count=len(required),
                        treated_eligible_assignments=gt, control_eligible_assignments=gc,
                        status=reason, posted_scope_cost=posted)
+            row.update(scoped_support)
             row.update(dict.fromkeys((*MONEY, "incremental_revenue", "incremental_margin",
                                       "roi", "revenue_lower", "revenue_upper", "margin_lower",
                                       "margin_upper", "roi_lower", "roi_upper",
@@ -220,17 +223,18 @@ def evaluate_promotions(observations, components, status):
                                     max_abs_eligible_size_smd=row.get(
                                         "max_abs_eligible_size_smd"
                                     )))
+            diagnostics[-1].update(scoped_support)
             result.append(row)
     columns = ["scope_level", *SCOPE, "component_type", "status", "treatment_sailings",
                "control_sailings", "independent_clusters", "treatment_units", "instance_count",
                "treated_eligible_assignments", "control_eligible_assignments", "posted_scope_cost",
                *MONEY, "incremental_revenue", "incremental_margin", "roi", "revenue_uplift_rate",
                "revenue_lower", "revenue_upper", "margin_lower", "margin_upper", "roi_lower",
-               "roi_upper", "max_abs_eligible_size_smd", "undefined_balance_strata"]
+               "roi_upper", "max_abs_eligible_size_smd", "undefined_balance_strata", *SUPPORT_FIELDS]
     diagnostic_columns = ["scope_level", *SCOPE, "component_type", "status", "treatment_sailings",
                           "control_sailings", "minimum_cluster_sailings_per_arm",
                           "minimum_guest_assignments_per_arm", "minimum_guest_sailings_per_arm",
-                          "undefined_balance_strata", "max_abs_eligible_size_smd"]
+                          "undefined_balance_strata", "max_abs_eligible_size_smd", *SUPPORT_FIELDS]
     return pd.DataFrame(result, columns=columns), pd.DataFrame(diagnostics, columns=diagnostic_columns)
 
 

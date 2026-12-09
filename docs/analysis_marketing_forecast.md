@@ -61,6 +61,43 @@ existing full-scope evaluation). No execution cost is deducted again.
 A nonzero placebo flags causal interpretation; missing support remains blank.
 Controlled effect-recovery gates require native execution.
 
+### Coverage remediation
+
+The full-population treatment support gate is unchanged. Instance-support
+exports now distinguish recorded missing control evidence, recorded control
+minima below two, and other unresolved failures. Published minima are not
+component-level reasons (SQL MIN ignores NULL); exact failed component
+classification still requires the owner's aggregate comparison diagnostic.
+Ship/fleet support counts repeat across components and outcomes; never sum them.
+
+E5 capacity counts use distinct matched instances and distinguish adequate,
+constrained and missing evidence, including mixed failures. No constrained
+assignments are removed from the treatment window. Unused booking capacity
+does not demonstrate absence of unmet demand.
+
+E5 placebo has two explicit estimand_scope values. full_assignment_population
+is a coverage diagnostic, not an estimate; eligible_preperiod_population
+is a restricted preperiod contrast. The read-only compact instance query
+independently checks complete prior itinerary dates, the port-day promotion
+date, an earlier eligible sea day and its end before the earliest recorded
+assignment. Only proven absence of an earlier sea day is a structural
+exclusion. Unknown/ineligible itinerary, missing assignment or unverified
+timing remains in the required population and blocks inference. Existing
+warehouse member eligibility, same active venue and untreated/preassignment
+completeness flags are still mandatory; they are not exclusion criteria.
+The published mart does not expose exact per-member candidate-day or venue
+identity for failed rows, so unverified cases are conservatively rejected.
+The complete original eligible treatment-window denominator is unchanged.
+The preperiod query returns one row per instance, not a new guest population.
+A narrow unit identity audit detects missing window/placebo partners.
+
+Measurement and placebo exports include estimand_scope in their unique grain.
+Use explicit scope_level and estimand_scope filters; do not sum the coverage
+diagnostic and restricted contrast or combine ship and fleet results.
+Full placebo coverage counts repeat on the eligible contrast and its outcomes.
+The nine export names are unchanged. The original E4/E5 confirmatory targets,
+financial arithmetic, receipt gates and 2,000 seeded cluster draws are unchanged.
+
 Full-scale measurement builds match recognized timed events to the small
 component inventory before the indexed (instance, guest) membership lookup.
 Whole-day Spa attribution remains a separate exact service-date path.

@@ -62,7 +62,12 @@ def evaluate_campaigns(status, reader):
         del observations, components
         gc.collect()
         measurements = _read_partitions(reader, queries.MEASUREMENT_SCOPE, inventory)
-        effects.append(evaluate_measurements(measurements, inventory))
+        evidence = None
+        e5 = measurements.effect_code.eq("E5")
+        if e5.any():
+            ids = measurements.loc[e5, "instance_id"].unique().tolist()
+            evidence = reader(queries.PREPERIOD_SCOPE, (ids,))
+        effects.append(evaluate_measurements(measurements, inventory, preperiod_evidence=evidence))
         del measurements
         gc.collect()
     # Output populations are small; reconstruct their original ship/fleet ordering

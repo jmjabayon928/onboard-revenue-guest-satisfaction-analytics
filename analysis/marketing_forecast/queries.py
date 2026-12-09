@@ -215,7 +215,64 @@ select instance_id, evaluation_unit_id, component_id, component_type,
        arm, assignment_method, guest_key, assignment_unit, ship_key, sailing_key,
        promotion_key, campaign_key, effect_code, itinerary_id, season_group,
        day_type, weekday, local_start_hour, declared_discount_rate,
-       design_window_valid, capacity_adequate
+       design_window_valid, capacity_adequate,
+       placebo_preassignment_complete, placebo_untreated_complete
 from marts.mart_promotion_measurement
 where instance_id=any(%s)
+"""
+
+
+# Compact independent itinerary/assignment evidence, one row per E5 instance.
+# Only proven absence of an earlier sea day is a structural exclusion.
+# All uncertain itinerary or timing evidence remains in the required population.
+PREPERIOD_SCOPE = """
+with assigned as (
+    select instance_id, sailing_key, min(window_start_at) as window_start,
+           max(window_start_at) as last_window_start,
+           min(assigned_at) as first_assignment,
+           count(*) filter (where assigned_at is null) as missing_assignments
+    from marts.fct_campaign_exposure
+    where instance_id=any(%s)
+    group by 1,2
+), target as (
+    select a.instance_id, a.sailing_key, a.first_assignment, a.missing_assignments,
+           s.embark_date_key::date as embark_date,
+           min(d.operational_date) as promotion_date,
+           count(d.operational_date)=1
+             and coalesce(bool_and(d.day_type='port' and d.eligible_cruise_day),false)
+             and a.window_start=a.last_window_start as valid_target
+    from assigned a
+    left join marts.dim_sailing s using (sailing_key)
+    left join marts.mart_sailing_day_context d on d.sailing_key=a.sailing_key
+       and d.operational_date=(a.window_start at time zone 'UTC'
+           + d.local_utc_offset_minutes * interval '1 minute')::date
+    group by a.instance_id,a.sailing_key,a.first_assignment,a.missing_assignments,
+             s.embark_date_key,a.window_start,a.last_window_start
+), prior as (
+    select t.instance_id,t.valid_target,t.promotion_date,t.embark_date,
+           t.missing_assignments,
+           count(distinct d.operational_date) as earlier_days,
+           count(distinct d.operational_date) filter (where d.day_type='sea') as earlier_sea_days,
+           count(distinct d.operational_date) filter (
+               where d.day_type='sea' and d.eligible_cruise_day
+                 and d.local_utc_offset_minutes is not null
+                 and (((d.operational_date+1)::timestamp
+                     - d.local_utc_offset_minutes * interval '1 minute')
+                     at time zone 'UTC') <= t.first_assignment
+           ) as preassignment_sea_days
+    from target t
+    left join marts.mart_sailing_day_context d on d.sailing_key=t.sailing_key
+       and d.operational_date>=t.embark_date and d.operational_date<t.promotion_date
+    group by t.instance_id,t.sailing_key,t.valid_target,t.promotion_date,t.embark_date,
+             t.missing_assignments
+)
+select instance_id,
+       case when valid_target and earlier_days=promotion_date-embark_date
+                 and earlier_sea_days=0 then 'structurally_unavailable'
+            when valid_target and earlier_days=promotion_date-embark_date
+                 and missing_assignments=0 and preassignment_sea_days>0
+                 then 'eligible_preperiod'
+            else 'unverified_preperiod' end as preperiod_status,
+       earlier_sea_days, preassignment_sea_days
+from prior
 """
