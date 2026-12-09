@@ -85,7 +85,8 @@ def test_staging_quality_replay_and_atomic_rejection(target, tmp_path):
         """).fetchall()
         by_event = {row[0]: row[1:] for row in tx}
         assert set(by_event) == {
-            "recover", "distinct-receipt", "cents-sale", "late-refund", "precruise"
+            "recover", "distinct-receipt", "cents-sale", "late-refund", "precruise",
+            "overfull-child"
         }
         assert by_event["recover"][0] == "bar"
         assert by_event["cents-sale"][1:3] == (Decimal("2"), Decimal("10.00"))
@@ -94,8 +95,20 @@ def test_staging_quality_replay_and_atomic_rejection(target, tmp_path):
             "dollars", "2025-08-10"
         )
         assert conn.execute("""
-            select actual_guest_count from staging.stg_sailings
-        """).fetchall() == [(21,)]
+            select sailing_id, planned_guest_count, actual_guest_count
+            from staging.stg_sailings order by sailing_id
+        """).fetchall() == [("overfull", 21, 1), ("valid", 21, 21)]
+        assert conn.execute("""
+            select sum(s.planned_guest_count)
+            from staging.stg_sailings s join staging.stg_itinerary_days d using (sailing_id)
+            where d.eligible_cruise_day
+        """).fetchone()[0] == 168
+        assert conn.execute("""
+            select details->'raw'->>'actual_guest_count',
+                details->'staged'->>'actual_guest_count', outcome, included
+            from control.quality_evidence
+            where build_id = %s and rule_id = 'Q10' and source = 'sailings'
+        """, (build_id,)).fetchone() == ("23", "1", "corrected", True)
         assert conn.execute("""
             select response_id from staging.stg_surveys
         """).fetchall() == [("late-valid",)]
@@ -147,6 +160,31 @@ def test_conflicting_identity_and_unsupported_unit_block_build(target, tmp_path)
             where build_id = %s and publication_blocking
         """, (latest[0],)))
         assert {"Q1", "Q6"} <= rules
+        assert conn.execute("""
+            select accepted_build_id from control.current_run
+        """).fetchone()[0] is None
+
+
+def test_uncorroborated_capacity_cannot_redistribute_plan(target, tmp_path):
+    rows = quality_fixture()
+    # Duplicate a booking identity: a distinct count alone is not sufficient proof.
+    rows["guest_sailings"].append(dict(rows["guest_sailings"][-1]))
+    folder = tmp_path / "uncorroborated-capacity"
+    write_batch(folder, rows)
+    run_id = load_dataset(target, folder)
+    with pytest.raises((subprocess.CalledProcessError, ValueError)):
+        build_warehouse(target, staging_only=True)
+    with connect(target, credentials(target), "pipeline") as conn:
+        latest = conn.execute("""
+            select build_id, status from control.build_runs
+            where run_id = %s order by started_at desc limit 1
+        """, (run_id,)).fetchone()
+        assert latest[1] == "failed"
+        assert conn.execute("""
+            select outcome, publication_blocking, unresolved_count
+            from control.quality_evidence
+            where build_id = %s and source = 'sailings' and rule_id = 'Q10'
+        """, (latest[0],)).fetchone() == ("rejected", True, 1)
         assert conn.execute("""
             select accepted_build_id from control.current_run
         """).fetchone()[0] is None

@@ -42,6 +42,11 @@
                     'unique effective product, sailing and ship mapping', false, true),
                 (case when w.money_normalized then 'Q6' end, 'corrected',
                     'corroborated integer cents normalized exactly once', false, true)
+                {% if entity == 'sailings' %}
+                , (case when w.reject_rule is null and w.capacity_recovered then 'Q10' end,
+                    'corrected', 'rejected impossible actual count; independently corroborated sailed bookings',
+                    false, true)
+                {% endif %}
         ) v(rule_id, outcome, reason, blocking, included)
         where v.rule_id is not null
     ),
@@ -60,7 +65,8 @@
                 'staged', case when i.included then to_jsonb(i) -
                     array['reject_rule', 'reject_outcome', 'reject_reason', 'publication_blocking',
                         'venue_recovered', 'money_normalized', 'diagnostics', 'issue', 'rule_id',
-                        'outcome', 'reason', 'blocking', 'included'] end)
+                        'outcome', 'reason', 'blocking', 'included', 'capacity_recovered',
+                        'capacity_diagnostics'] end)
         from issues i
         join {{ source('raw', entity) }} r on r.batch_id = i.batch_id
             and r.source_row_number::integer = i.source_row_number
@@ -71,6 +77,7 @@
     select '{{ var("build_id") }}'::uuid, '{{ entity }}',
         count(*), count(*) filter (where reject_rule is null),
         count(*) filter (where reject_rule is not null),
-        count(*) filter (where reject_rule is null and (venue_recovered or money_normalized))
+        count(*) filter (where reject_rule is null and (venue_recovered or money_normalized
+            {% if entity == 'sailings' %} or capacity_recovered {% endif %}))
     from pg_temp.aurelia_stage_work
 {% endmacro %}

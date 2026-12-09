@@ -6,6 +6,8 @@
 -- depends_on: {{ source('raw', 'sailings') }}
 -- depends_on: {{ ref('stg_ships') }}
 -- depends_on: {{ ref('stg_itineraries') }}
+-- depends_on: {{ ref('stg_guests') }}
+-- depends_on: {{ source('raw', 'guest_sailings') }}
 
 select
     sailing_id,

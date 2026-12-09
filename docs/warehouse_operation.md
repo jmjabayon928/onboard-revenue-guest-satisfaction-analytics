@@ -76,16 +76,16 @@ unresolved defects have independent dbt data tests.
 | Q7 | Missing parent/composite/effective references are quarantined, including dependent records of rejected sailings, transactions and surveys. |
 | Q8 | Validate local service roles, itinerary boundaries and chronology; retain legitimate pre-cruise purchases, late events, future prepayments and late surveys. |
 | Q9 | Reject invalid recommendation/CSAT scores and quarantine dependent ratings. |
-| Q10 | Reject impossible physical capacity or reservation counts; lower-berth occupancy above 100% is valid within physical capacity. |
+| Q10 | Reject impossible physical capacity or reservation counts. For an impossible reported actual count on a completed sailing with a valid independent plan, replace only that count when all source guest-booking identities and eligibility intervals independently corroborate a unique count within physical capacity. Preserve the original raw count and evidence; otherwise block publication. |
 | Q14 | Reject incompatible batches before replacement, recording offending file/field/row/reason and manifest/hash evidence. |
 
 Q2, Q4, Q5, Q11, Q12 and Q13 remain downstream financial, survey, history,
 allocation and reconciliation gates. A valid-looking linked event cannot
 survive a source-quarantined original sale. Downstream must additionally
-reject dependents of financially invalid originals under Q2/Q12. In the
-case of an entirely rejected sailing, all associated source dependents are
-accounted for; the independent approved budget remains immutable and the
-downstream allocation gate decides whether a valid planned driver remains.
+reject dependents of financially invalid originals under Q2/Q12. An independent source-to-staging planned-driver gate checks every eligible
+sailing-day key and weight; any missing, duplicated or altered driver blocks
+publication rather than redistributing the original monthly plan. An independent
+staged booking count must corroborate each recovered actual count.
 No generator answer key or injection evidence controls source classification.
 
 ## Run evidence and publication
@@ -104,17 +104,20 @@ Expected injected counts are not substituted for observed detections.
 The build uses dbt with the pipeline role and an environment-only password,
 passing the loaded run ID and manifest cutoff. Actual dbt schema names are
 staging, intermediate and marts. It requires the 22 source models, all
-contracted published relations, required reconciliation test names, every
-enabled project model/test execution to pass, row accounting, zero unresolved
+contracted published relations and reviewed supporting marts, required
+reconciliation and unit-test names, every enabled project model/data-test/
+unit-test execution to pass, row accounting, zero unresolved
 blocking staging issues and exact source identity. A diagnostic staging-only
 build is never accepted. A failed full build leaves BI publication closed,
 even if some dbt relations were materialized. Previous accepted evidence is
 retained; the relations themselves are not a historical snapshot.
 
 Only the nine contracted facts, nineteen conformed dimensions,
-`mart_bi_pcd_aggregate` and the existing environment marker may be read by
-`aurelia_bi`. Supporting implementation relations remain private until
-explicitly approved for publication. No default grants are created.
+`mart_bi_pcd_aggregate`, the ten reviewed supporting marts listed explicitly in
+`ingestion.control.SUPPORTING_MARTS`, and the existing environment marker may
+be read by `aurelia_bi`. All other relations remain private. No default grants
+are created. Guest-level or fleet-only report data remains subject to the
+planned BI import and RLS scope restrictions.
 Successful dbt artifacts and logs are retained under
 `local-verification/warehouse/<environment>/<build_id>/`; artifact hashes
 are checked by verify. The session advisory lock prevents concurrent normal

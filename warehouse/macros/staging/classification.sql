@@ -9,7 +9,13 @@
 {% endmacro %}
 
 {% macro ordinary_stage_work(entity) %}
-    with typed as materialized ({{ typed_source(entity) }}),
+    with typed as materialized (
+        {% if entity == 'sailings' %}
+            {{ sailing_capacity_source() }}
+        {% else %}
+            {{ typed_source(entity) }}
+        {% endif %}
+    ),
     assessed as (
         select t.*,
             case
@@ -25,7 +31,7 @@
                     when not exists (select 1 from {{ ref('stg_itineraries') }} as p where p.itinerary_id = t.itinerary_id) then 'Q7|quarantined|0|unresolved itineraries reference'
                     when t.planned_guest_count < 0 or t.actual_guest_count < 0
             or exists (select 1 from {{ ref('stg_ships') }} p where p.ship_id = t.ship_id
-                and greatest(t.planned_guest_count, t.actual_guest_count) > p.max_capacity) then 'Q10|rejected|0|passenger counts outside physical capacity'
+                and greatest(t.planned_guest_count, t.actual_guest_count) > p.max_capacity) then 'Q10|rejected|1|invalid planned capacity or actual count without independent booking proof'
                     when t.embark_date >= t.debark_date or t.embark_at >= t.debark_at
             or exists (select 1 from {{ ref('stg_itineraries') }} p
                 where p.itinerary_id = t.itinerary_id and (
@@ -229,6 +235,11 @@
         nullif(split_part(issue, '|', 4), '') as reject_reason,
         false as venue_recovered,
         false as money_normalized,
-        '{}'::jsonb as diagnostics
+        {% if entity == 'sailings' %}
+            case when capacity_recovered or split_part(issue, '|', 1) = 'Q10'
+                then capacity_diagnostics else '{}'::jsonb end as diagnostics
+        {% else %}
+            '{}'::jsonb as diagnostics
+        {% endif %}
     from assessed as a
 {% endmacro %}
