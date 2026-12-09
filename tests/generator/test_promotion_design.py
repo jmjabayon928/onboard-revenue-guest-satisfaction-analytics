@@ -109,3 +109,44 @@ def test_operational_overlay_is_read_only_and_rejects_missing_outcomes():
         integrated_foundation(foundation, SimpleNamespace(spa_reservations={
             "s": {**counts, "reservations_fulfilled": 11},
         }))
+
+
+@pytest.mark.parametrize("seed", [42, 104729, 130363])
+def test_standard_full_calendar_has_supported_clusters_without_population(seed):
+    from generator.modules.foundation import catalog, schedule
+
+    cfg = {
+        "seed": seed, "scale": "full", "reporting_start": "2023-01-01",
+        "reporting_end": "2025-12-31", "cutoff": "2026-01-30",
+        "ships": [
+            {"id": "dawn", "lower_berths": 2800, "max_capacity": 3200},
+            {"id": "horizon", "lower_berths": 1600, "max_capacity": 1850},
+        ],
+        "itineraries": dict(caribbean=True, bahamas=True, alaska=True,
+                            occupancy_min=.95, occupancy_max=1.1),
+    }
+    ships, _, sailings, days = schedule(cfg)
+    venues, products = catalog(ships, min(s["embark_date"] for s in sailings))
+    arms, evidence = preflight(cfg, sailings, days, venues, products)
+    assert (evidence["treatment_sailings"], evidence["control_sailings"]) == (160, 181)
+    assert len(evidence["excluded"]) == 15
+    assert len(arms) + len(evidence["excluded"]) == 356
+    assert evidence["minimum_clusters_met"] and evidence["all_treated_blocks_supported"]
+    assert sum(bool(block["treatment"]) for block in evidence["blocks"]) == 44
+    assert all(not block["treatment"] or len(block["control"]) >= 2 for block in evidence["blocks"])
+
+
+def test_overlay_cannot_change_capacity_or_suppress_losses():
+    spa = dict(operation_event_id="s", venue_id="spa", available_capacity=10,
+               planned_capacity=10, reservations_requested=0, reservations_fulfilled=0,
+               lost_reservations=0)
+    foundation = dict(venues=[dict(venue_id="spa", revenue_center="Spa")],
+                      venue_operational_events=[spa])
+    counts = dict(reservations_requested=12, reservations_fulfilled=10, lost_reservations=2)
+    for invalid in (
+        {**counts, "available_capacity": 12},
+        {**counts, "lost_reservations": -1},
+        {**counts, "reservations_fulfilled": 9, "lost_reservations": 3},
+    ):
+        with pytest.raises(ValueError):
+            integrated_foundation(foundation, SimpleNamespace(spa_reservations={"s": invalid}))

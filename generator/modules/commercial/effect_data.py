@@ -11,7 +11,7 @@ from itertools import groupby
 
 from generator.modules.commercial.common import MONEY_FIELDS, day, instant, season
 from generator.promotion_design import (
-    happy_day, integrated_foundation, spa_capacity_adequate, warehouse_season,
+    effective, happy_day, integrated_foundation, spa_capacity_adequate, warehouse_season,
 )
 
 CENT = Decimal("0.01")
@@ -471,9 +471,13 @@ def observed(config, foundation, commercial):
                 })
                 data["E4_balance"][(ship, itinerary, arm)] += 1
                 local_begin = begin + timedelta(minutes=date_rows[local_date]["local_utc_offset_minutes"])
+                photo_scope = ",".join(sorted(v["venue_id"] for v in venues.values()
+                                             if v["ship_id"] == ship
+                                             and v["revenue_center"] == "Photo"
+                                             and effective(v, local_date)))
                 block = (ship, itinerary, warehouse_season(local_date),
                          str(local_begin.isoweekday()), date_rows[local_date]["day_type"],
-                         str(local_begin.hour), instance["venue_id"])
+                         str(local_begin.hour), instance["venue_id"], photo_scope)
                 data["E4_exact_blocks"][block + (arm,)] += 1
                 if any(a["method"] != "randomized" for (instance_id, _), a in assignment.items()
                        if instance_id == iid):

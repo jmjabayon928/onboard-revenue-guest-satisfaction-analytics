@@ -119,8 +119,15 @@ def allocate_spa(requests, capacity, random):
 
 def spa_capacity_adequate(operation, start_at, end_at):
     """Same single-interval capacity contract as the downstream measurement mart."""
+    def timestamp(value):
+        result = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if result.tzinfo is None:
+            raise ValueError("Spa interval timestamps require UTC offsets")
+        return result
+
     return (
-        operation["start_at"] <= start_at < end_at <= operation["end_at"]
+        timestamp(operation["start_at"]) <= timestamp(start_at)
+        < timestamp(end_at) <= timestamp(operation["end_at"])
         and operation["available_capacity"] > 0
         and operation["available_capacity"] >= operation["reservations_requested"]
         and operation["reservations_requested"] == operation["reservations_fulfilled"]
@@ -146,10 +153,14 @@ def integrated_foundation(foundation, commercial):
             if key in seen or key not in outcomes:
                 raise ValueError("Missing or duplicate Spa reservation allocation")
             seen.add(key)
-            row = {**row, **outcomes[key]}
+            counts = outcomes[key]
+            fields = {"reservations_requested", "reservations_fulfilled", "lost_reservations"}
+            if set(counts) != fields or any(type(v) is not int or v < 0 for v in counts.values()):
+                raise ValueError("Spa allocation must contain only nonnegative reservation counts")
+            row = {**row, **counts}
             if (row["reservations_requested"] != row["reservations_fulfilled"]
-                    + row["lost_reservations"] or not 0 <= row["reservations_fulfilled"]
-                    <= row["available_capacity"]):
+                    + row["lost_reservations"] or row["reservations_fulfilled"]
+                    != min(row["reservations_requested"], row["available_capacity"])):
                 raise ValueError("Spa operational reservation allocation did not reconcile")
         operations.append(row)
     if seen != set(outcomes):
