@@ -1,0 +1,71 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from analysis.marketing_forecast.forecast import forecast_ship, metrics, scenario_pcd, vintage
+
+
+def fixture():
+    months = pd.period_range("2023-01", periods=36, freq="M")
+    days = pd.DataFrame({"month": months, "pcd": 100, "apcd": 110})
+    events = pd.DataFrame({
+        "month": months, "available_month": months,
+        "net_revenue": np.tile(np.arange(1, 13) * 100, 3),
+    })
+    return days, events
+
+
+def test_metrics():
+    result = metrics([10, 20], [12, 16], 2)
+    assert result["mae"] == 3
+    assert result["rmse"] == pytest.approx(np.sqrt(10))
+    assert result["wape"] == pytest.approx(0.2)
+    assert result["mase"] == 1.5
+    assert result["bias"] == -1
+    assert metrics([0], [1], 0)["mape"] is None
+    assert metrics([0], [1], 0)["wape"] is None
+
+
+def test_late_events_excluded_at_origin():
+    _, events = fixture()
+    late = pd.DataFrame({
+        "month": [pd.Period("2023-01", freq="M")],
+        "available_month": [pd.Period("2025-12", freq="M")],
+        "net_revenue": [-50],
+    })
+    events = pd.concat([events, late])
+    index = pd.period_range("2023-01", periods=24, freq="M")
+    assert vintage(events, index, index[-1]).iloc[0] == 100
+
+
+def test_holdout_and_no_future_pcd():
+    days, events = fixture()
+    _, backtest, _, future = forecast_ship(days, events)
+    validation = backtest[backtest.split.eq("validation")]
+    holdout = backtest[backtest.split.eq("holdout")]
+    assert validation.month.max() < holdout.month.min()
+    assert validation.training_months.min() == 24
+    assert holdout.origin.nunique() == 1
+    assert len(holdout) == 6
+    assert future.month.tolist() == ["2026-01", "2026-02", "2026-03"]
+    assert future.expected_pcd.tolist() == [100, 100, 100]
+    assert future.forecast_revenue.tolist() == [100, 200, 300]
+
+
+def test_future_actuals_cannot_change_earlier_predictions():
+    days, events = fixture()
+    _, before, _, _ = forecast_ship(days, events)
+    days.loc[35, "pcd"] = 500
+    events.loc[35, "net_revenue"] = 50000
+    _, after, _, _ = forecast_ship(days, events)
+    assert before.forecast_revenue.tolist() == after.forecast_revenue.tolist()
+
+
+def test_missing_pcd_and_short_history():
+    days, events = fixture()
+    days.loc[5, "pcd"] = 0
+    _, _, _, outlook = forecast_ship(days, events)
+    assert outlook.status.iloc[0] == "insufficient_complete_months_or_pcd"
+    index = pd.period_range("2025-01", periods=2, freq="M")
+    history = pd.Series([10, 20], index=index)
+    assert np.isnan(scenario_pcd(history, index)).all()
