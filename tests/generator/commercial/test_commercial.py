@@ -10,7 +10,7 @@ import pytest
 from jsonschema import Draft202012Validator, FormatChecker
 
 from generator.modules.commercial import generate_commercial
-from generator.modules.commercial.common import ENTITIES, MONEY_FIELDS, instant
+from generator.modules.commercial.common import ENTITIES, MONEY_FIELDS, ident, instant
 from generator.modules.commercial.effect_data import audit_evidence, recognized_sales
 from generator.modules.commercial.finance import gaming_loss, lifecycle, linked_event, sale
 from generator.validation.effects import validate_effects
@@ -161,7 +161,10 @@ def test_fixture_schema_reproducibility_and_read_only(foundation):
 
 
 def test_assignment_exposure_and_redemption_consistency(foundation):
-    result = generate_commercial(config(), foundation)
+    # Canonical identities must agree before deliberate raw-data corruption.
+    cfg = config()
+    cfg["quality"] = {key: {**value, "enabled": False} for key, value in cfg["quality"].items()}
+    result = generate_commercial(cfg, foundation)
     try:
         rows = snapshot(result)
         instances = {r["instance_id"]: r for r in rows["promotion_instances"]}
@@ -188,6 +191,7 @@ def test_assignment_exposure_and_redemption_consistency(foundation):
         assert set(eligibility) - exposed
         original = {r["sale_line_id"]: r for r in rows["transactions"] if r["event_type"] == "sale"}
         voided = {r["original_sale_line_id"] for r in rows["transactions"] if r["event_type"] == "void"}
+        assert rows["promotion_redemptions"]
         for row in rows["promotion_redemptions"]:
             assert (row["instance_id"], row["guest_id"]) in exposed
             assert row["sale_line_id"] in original
@@ -196,6 +200,40 @@ def test_assignment_exposure_and_redemption_consistency(foundation):
         assert len({r["cost_id"] for r in rows["campaign_costs"]}) == len(rows["campaign_costs"])
         assert len({(r["guest_id"], r["sailing_id"]) for r in rows["surveys"]}) == len(rows["surveys"])
         assert len({(r["response_id"], r["venue_id"]) for r in rows["venue_ratings"]}) == len(rows["venue_ratings"])
+    finally:
+        result.close()
+
+
+def test_q7_redemption_guest_mismatch_has_event_level_evidence(foundation):
+    result = generate_commercial(config(), foundation)
+    try:
+        rows = snapshot(result)
+        q7 = result.quality_evidence["Q7"]
+        evidence = {r["identity"]: r for r in q7["affected_identities"]}
+        assert q7["requested"] == q7["achieved"] == len(evidence) > 0
+        original = {r["sale_line_id"]: r for r in rows["transactions"] if r["event_type"] == "sale"}
+        valid_guests = {(r["sailing_id"], r["guest_id"]) for r in foundation["guest_sailings"]}
+        orphan_events = {r["event_id"] for r in original.values()
+                         if (r["sailing_id"], r["guest_id"]) not in valid_guests}
+        assert orphan_events == set(evidence)
+        for sale_row in original.values():
+            eid = sale_row["event_id"]
+            if eid in evidence:
+                item = evidence[eid]
+                assert item["field"] == "guest_id"
+                assert (sale_row["sailing_id"], item["original"]) in valid_guests
+                assert sale_row["guest_id"] == ident("orphan", eid)
+        mismatches = []
+        for redemption in rows["promotion_redemptions"]:
+            sale_row = original[redemption["sale_line_id"]]
+            assert sale_row["sailing_id"] == redemption["sailing_id"]
+            if sale_row["guest_id"] != redemption["guest_id"]:
+                item = evidence[sale_row["event_id"]]
+                assert item["field"] == "guest_id"
+                assert item["original"] == redemption["guest_id"]
+                mismatches.append(sale_row["event_id"])
+        assert mismatches, "Default fixture must exercise a real Q7 redemption mismatch"
+        assert snapshot(result)["transactions"] == rows["transactions"]
     finally:
         result.close()
 
@@ -379,7 +417,7 @@ def test_spa_allocation_reconciles_original_bookings(foundation, variant, constr
         elif not constrained:
             assert any(Decimal(row["discount_amount"]) == Decimal("19.00")
                        for rows in originals.values() for row in rows)
-        clean = recognized_sales(list(commercial["transactions"]), date(cfg["cutoff"]))
+        clean = recognized_sales(list(commercial["transactions"]), date.fromisoformat(cfg["cutoff"]))
         paid_spa = sum(row["paid_purchase"] for row in clean if row["venue_id"] == "v2")
         assert paid_spa <= sum(op["reservations_fulfilled"] for op in ops)
     finally:
