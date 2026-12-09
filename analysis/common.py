@@ -5,7 +5,7 @@ import os
 import re
 import subprocess
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from uuid import UUID
@@ -54,9 +54,9 @@ def validate_metadata(data, environment):
             raise ValueError(f"Invalid {key}")
     if not SHA256.fullmatch(data["manifest_sha256"]):
         raise ValueError("Invalid manifest digest")
-    cutoff = datetime.fromisoformat(data["cutoff"])
-    if cutoff.tzinfo is None:
-        raise ValueError("Cutoff must include timezone")
+    cutoff = date.fromisoformat(data["cutoff"])
+    if cutoff.isoformat() != data["cutoff"]:
+        raise ValueError("Cutoff must be an ISO calendar date")
     return data
 
 

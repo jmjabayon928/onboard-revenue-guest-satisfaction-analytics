@@ -11,13 +11,13 @@ def receipt():
     return dict(environment="ci-small", status="accepted",
                 run_id="00000000-0000-0000-0000-000000000001",
                 build_id="00000000-0000-0000-0000-000000000002",
-                cutoff="2025-12-31T23:59:59+00:00", manifest_sha256="a" * 64,
+                cutoff="2025-12-31", manifest_sha256="a" * 64,
                 warehouse_git_commit="b" * 40, warehouse_git_tree="c" * 40)
 
 
 @pytest.mark.parametrize("key,value", [
     ("status", "failed"), ("environment", "release-full"),
-    ("manifest_sha256", "invalid"), ("cutoff", "2025-12-31"),
+    ("manifest_sha256", "invalid"), ("cutoff", "2025-99-99"),
     ("build_id", "../bad"),
 ])
 def test_invalid_metadata(key, value):
