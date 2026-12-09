@@ -21,11 +21,29 @@ PUBLISHED = tuple(f"dim_{d}" for d in DIMENSIONS) + tuple(
 ) + tuple(f"mart_{v}" for v in VIEWS)
 
 
+OPTIONAL_PUBLISHED = (
+    "mart_financial_recognition_vintage",
+    "mart_promotion_measurement",
+)
+
+
 def published_counts(context):
+    """Count required marts and only the two explicitly approved optional relations."""
+    presence = read_frame(
+        "select pg_catalog.to_regclass(%s) is not null as vintage_present, "
+        "pg_catalog.to_regclass(%s) is not null as measurement_present",
+        tuple(f"marts.{relation}" for relation in OPTIONAL_PUBLISHED),
+        context=context,
+    ).iloc[0]
+    relations = PUBLISHED + tuple(
+        relation for relation, present in zip(OPTIONAL_PUBLISHED, presence, strict=True)
+        if present
+    )
     sql = " union all ".join(
         f"select '{relation}' as relation, count(*) as row_count from marts.{relation}"
-        for relation in PUBLISHED
+        for relation in relations
     )
+    # A present but unreadable relation, or a missing required relation, is an error.
     return read_frame(sql, context=context)
 
 

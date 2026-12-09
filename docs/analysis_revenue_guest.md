@@ -183,7 +183,7 @@ uncertainty. Fleet-only rows have null ship_key.
 
 | Prefix / file stem | Grain and intended use |
 | --- | --- |
-| n01_inventory | Relation and layer/disposition; source/staging/published counts |
+| n01_inventory | Relation and layer/disposition; source/staging/published counts (39 required marts plus up to two approved optional supporting marts) |
 | n01_date_roles | Fleet date role and coverage |
 | n01_coverage | Fleet/ship, service dates, guest and sailing counts |
 | n01_missingness | Selected published relation/field, observed nulls |
