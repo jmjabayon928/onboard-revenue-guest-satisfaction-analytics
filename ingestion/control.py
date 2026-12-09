@@ -9,6 +9,12 @@ from scripts.database import assert_identity, connect
 from scripts.environments import ROOT, credentials, inspect_resources, validate_target
 
 LOCK_KEY = 814726513
+SUPPORTING_MARTS = (
+    "mart_venue_labels", "mart_product_labels", "mart_promotion_labels",
+    "mart_sailing_day_context", "mart_venue_operations", "mart_financial_posting_daily",
+    "mart_budget_reconciliation", "mart_warehouse_quality",
+    "mart_promotion_assignment_observations", "mart_promotion_comparison_status",
+)
 CONTROL_DDL = """
 create table if not exists control.load_runs (
     run_id uuid primary key,
@@ -162,7 +168,7 @@ def published_relations():
     contract = json.loads((ROOT / "config/contracts/warehouse.json").read_text(encoding="utf-8"))
     facts = tuple(contract["facts"])
     dimensions = tuple("dim_" + name for name in contract["dimensions"])
-    return facts + dimensions + ("mart_bi_pcd_aggregate",)
+    return facts + dimensions + ("mart_bi_pcd_aggregate",) + SUPPORTING_MARTS
 
 
 def grant_publication(conn):

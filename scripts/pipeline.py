@@ -18,12 +18,19 @@ from scripts.environments import ROOT
 # These named, blocking checks are part of the Phase 3 publication contract.
 REQUIRED_TESTS = {
     "staging_row_accounting", "staging_source_keys", "staging_no_unresolved",
-    "staging_transaction_integrity", "staging_date_capacity",
+    "staging_transaction_integrity", "staging_date_capacity", "staging_planned_driver_integrity",
     "financial_lifecycle_valid", "financial_independent_reconciliation",
     "guest_history_temporal_integrity", "guest_sailing_embarkation_integrity",
     "budget_exact_reconciliation", "pcd_aggregate_reconciliation", "pcd_detailed_reconciliation",
     "guest_sailing_reconciliation", "sailing_day_reconciliation", "survey_canonical_integrity",
     "promotion_assignment_integrity", "promotion_evaluation_reconciliation",
+}
+REQUIRED_UNIT_TESTS = {
+    "recognition_preserves_event_grain_and_signed_components",
+    "financial_lifecycle_late_void_and_outcome_cutoff", "scd2_exact_utc_transition",
+    "canonical_survey_earliest_valid_and_cutoff", "financial_cutoff_and_exact_extension",
+    "invalid_financial_overrefund_and_orphan_block", "guest_day_cross_month_no_debark",
+    "budget_largest_remainder_cross_month_and_versions", "promotion_execution_cost_allocated_once",
 }
 
 
@@ -76,13 +83,19 @@ def inspect_results(folder, *, staging_only=False):
     manifest = read_artifact(folder, "manifest.json")
     results = read_artifact(folder, "run_results.json")
     nodes = manifest["nodes"]
+    unit_nodes = manifest.get("unit_tests", {})
+    if not isinstance(unit_nodes, dict) or set(nodes) & set(unit_nodes):
+        raise ValueError("Invalid or overlapping dbt unit-test manifest inventory")
+    if any(node.get("resource_type") != "unit_test" for node in unit_nodes.values()):
+        raise ValueError("Invalid dbt unit-test resource type")
+    known_nodes = {**nodes, **unit_nodes}
     invocation = manifest["metadata"].get("invocation_id")
     if not invocation or invocation != results["metadata"].get("invocation_id"):
         raise ValueError("dbt artifacts do not identify the same invocation")
     completed = {}
     for result in results["results"]:
         identity = result["unique_id"]
-        if identity in completed or identity not in nodes:
+        if identity in completed or identity not in known_nodes:
             raise ValueError("Unexpected or duplicate dbt execution identity")
         completed[identity] = result["status"]
     staging_names = {"stg_" + entity for entity in entity_names()}
@@ -102,18 +115,27 @@ def inspect_results(folder, *, staging_only=False):
         key: node for key, node in nodes.items()
         if node["resource_type"] == "test" and node["package_name"] == "aurelia"
     }
+    unit_tests = {
+        key: node for key, node in unit_nodes.items() if node["package_name"] == "aurelia"
+    }
     if staging_only:
         models = {key: node for key, node in models.items() if node["name"] in staging_names}
         tests = {key: node for key, node in tests.items()
                  if node["original_file_path"].replace("\\", "/").startswith(
                      ("tests/staging/", "models/staging/")
                  )}
+        unit_tests = {key: node for key, node in unit_tests.items()
+                      if node["original_file_path"].replace("\\", "/").startswith(
+                          ("models/staging/", "tests/staging/")
+                      )}
         required = {name for name in REQUIRED_TESTS if name.startswith("staging_")}
     else:
         marts = {node["name"] for node in models.values() if node["schema"] == "marts"}
         if not set(published_relations()).issubset(marts):
             raise ValueError("Required published dbt models are missing")
         required = REQUIRED_TESTS
+        if not REQUIRED_UNIT_TESTS.issubset({node["name"] for node in unit_tests.values()}):
+            raise ValueError("Required dbt unit tests are missing from the project")
     if not required.issubset({node["name"] for node in tests.values()}):
         raise ValueError("Required publication tests are missing from the project")
     if not models or not tests:
@@ -122,12 +144,15 @@ def inspect_results(folder, *, staging_only=False):
         raise ValueError("Required dbt model execution did not succeed")
     if any(completed.get(key) != "pass" for key in tests):
         raise ValueError("Required dbt test execution did not pass")
+    if any(completed.get(key) != "pass" for key in unit_tests):
+        raise ValueError("Required dbt unit-test execution did not pass")
     if any(status not in ("success", "pass") for status in completed.values()):
         raise ValueError("dbt returned a nonpassing execution result")
     return {
         "invocation_id": invocation,
         "dbt_version": manifest["metadata"].get("dbt_version"),
         "models_passed": len(models), "tests_passed": len(tests),
+        "unit_tests_passed": len(unit_tests),
         "elapsed_seconds": results.get("elapsed_time"),
         "artifact_hashes": {name: digest(folder / name)
                             for name in ("manifest.json", "run_results.json")},

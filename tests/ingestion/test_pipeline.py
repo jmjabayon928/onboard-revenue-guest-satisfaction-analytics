@@ -46,10 +46,17 @@ def fake_artifacts(folder):
             "original_file_path": ("tests/staging/" if name.startswith("staging_")
                                    else "tests/marts/") + name + ".sql",
         }
-    manifest = {"metadata": {"invocation_id": "inv", "dbt_version": "1.9.4"}, "nodes": nodes}
+    unit_nodes = {
+        "unit_test.aurelia.model." + name: {
+            "name": name, "resource_type": "unit_test", "package_name": "aurelia",
+            "original_file_path": "models/intermediate/unit_tests.yml",
+        } for name in sorted(pipeline.REQUIRED_UNIT_TESTS)
+    }
+    manifest = {"metadata": {"invocation_id": "inv", "dbt_version": "1.9.4"},
+                "nodes": nodes, "unit_tests": unit_nodes}
     results = {"metadata": {"invocation_id": "inv"}, "results": [
-        {"unique_id": key, "status": "pass" if key.startswith("test.") else "success"}
-        for key in nodes
+        {"unique_id": key, "status": "pass" if key.startswith(("test.", "unit_test.")) else "success"}
+        for key in (*nodes, *unit_nodes)
     ]}
     save_artifacts(folder, manifest, results)
     return manifest, results
@@ -65,12 +72,16 @@ def test_complete_execution_evidence(tmp_path):
     report = pipeline.inspect_results(tmp_path)
     assert report["models_passed"] == 22 + len(pipeline.published_relations())
     assert report["tests_passed"] == len(pipeline.REQUIRED_TESTS)
+    assert report["unit_tests_passed"] == len(pipeline.REQUIRED_UNIT_TESTS)
     assert report["invocation_id"] == "inv"
     results["results"] = [result for result in results["results"]
-                          if manifest["nodes"][result["unique_id"]]["original_file_path"]
+                          if result["unique_id"] in manifest["nodes"]
+                          and manifest["nodes"][result["unique_id"]]["original_file_path"]
                           .startswith(("models/staging/", "tests/staging/"))]
     save_artifacts(tmp_path, manifest, results)
-    assert pipeline.inspect_results(tmp_path, staging_only=True)["models_passed"] == 22
+    staging = pipeline.inspect_results(tmp_path, staging_only=True)
+    assert staging["models_passed"] == 22
+    assert staging["unit_tests_passed"] == 0
 
 
 @pytest.mark.parametrize("failure", ["missing_test", "failed_test", "warn_test", "missing_result",
@@ -99,4 +110,47 @@ def test_fail_closed_artifact_inspection(tmp_path, failure):
         results["results"].append(dict(results["results"][0]))
     save_artifacts(tmp_path, manifest, results)
     with pytest.raises(ValueError):
+        pipeline.inspect_results(tmp_path)
+
+
+@pytest.mark.parametrize("failure", ["missing_unit", "missing_result", "failed", "skipped",
+                                     "duplicate_result", "unknown_result", "overlapping_identity"])
+def test_unit_test_artifact_fails_closed(tmp_path, failure):
+    manifest, results = fake_artifacts(tmp_path)
+    key = next(iter(manifest["unit_tests"]))
+    if failure == "missing_unit":
+        del manifest["unit_tests"][key]
+        results["results"] = [r for r in results["results"] if r["unique_id"] != key]
+    elif failure == "missing_result":
+        results["results"] = [r for r in results["results"] if r["unique_id"] != key]
+    elif failure in ("failed", "skipped"):
+        next(r for r in results["results"] if r["unique_id"] == key)["status"] = (
+            "fail" if failure == "failed" else "skipped"
+        )
+    elif failure == "duplicate_result":
+        results["results"].append(next(r for r in results["results"] if r["unique_id"] == key))
+    elif failure == "unknown_result":
+        results["results"].append({"unique_id": "unit_test.aurelia.unknown", "status": "pass"})
+    else:
+        manifest["nodes"][key] = manifest["unit_tests"][key]
+    save_artifacts(tmp_path, manifest, results)
+    with pytest.raises(ValueError):
+        pipeline.inspect_results(tmp_path)
+
+
+def test_explicit_supporting_mart_allowlist(tmp_path):
+    allowed = {
+        "mart_bi_pcd_aggregate", "mart_venue_labels", "mart_product_labels",
+        "mart_promotion_labels", "mart_sailing_day_context", "mart_venue_operations",
+        "mart_financial_posting_daily", "mart_budget_reconciliation", "mart_warehouse_quality",
+        "mart_promotion_assignment_observations", "mart_promotion_comparison_status",
+    }
+    assert {name for name in pipeline.published_relations() if name.startswith("mart_")} == allowed
+    assert len(pipeline.published_relations()) == 39
+    manifest, results = fake_artifacts(tmp_path)
+    key = "model.aurelia.mart_warehouse_quality"
+    del manifest["nodes"][key]
+    results["results"] = [r for r in results["results"] if r["unique_id"] != key]
+    save_artifacts(tmp_path, manifest, results)
+    with pytest.raises(ValueError, match="published dbt models"):
         pipeline.inspect_results(tmp_path)
