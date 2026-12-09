@@ -133,3 +133,32 @@ def test_guest_support_uses_stable_guest_identity_not_repeated_assignments():
     assert not _support(data)[0]
     data["guest_key"] = data.evaluation_unit_id
     assert _support(data)[0]
+
+
+def test_funnel_eligible_denominator_and_unique_reach():
+    from analysis.marketing_forecast.promotion import campaign_funnel
+
+    rows = []
+    for instance, guest, exposed, converted in (("i1", "a", True, True),
+                                                ("i2", "a", True, False),
+                                                ("i2", "b", False, False)):
+        rows.append(dict(ship_key="s", promotion_key="p", campaign_key="c", campaign_channel="app",
+                         arm="treatment", instance_id=instance, guest_key=guest, sailing_key="v",
+                         assignment_unit_id=guest, exposed=exposed, engaged=exposed,
+                         redeemed=converted, converted=converted))
+    result = campaign_funnel(pd.DataFrame(rows).astype(object)).iloc[0]
+    assert result.eligible_assigned == 3
+    assert result.exposed == 2 and result.unique_reached_guests == 1
+    assert result.converted_rate == pytest.approx(1 / 3)
+    assert result.conversion_among_reached == 0.5
+
+
+def test_placebo_incomplete_coverage_is_null():
+    from analysis.marketing_forecast.promotion import placebo_diagnostics
+
+    observations, _, _ = fixture()
+    placebo = pd.DataFrame(columns=["instance_id", "evaluation_unit_id", "prior_eligible_guests",
+                                   "prior_revenue"])
+    result = placebo_diagnostics(observations, placebo)
+    assert result.estimate.isna().all()
+    assert result.status.eq("prior_period_unavailable").all()

@@ -44,8 +44,9 @@ assigned opportunities with concurrent other treatment windows; they flag
 interference but do not identify interaction effects. Independent observed
 bar, spa, retail and capacity context is not an assignment-based estimate.
 Nonrandomized comparisons remain unsupported. Failed or unavailable placebo
-requires a qualified interpretation; no controlled effect-recovery gate is
-claimed.
+requires a qualified interpretation; evaluation exports flag any detected nonzero
+placebo for the promotion/campaign and keep the exact-window causal gate pending.
+No controlled effect-recovery gate is claimed.
 
 ## Forecast
 
@@ -58,8 +59,10 @@ historical recognition snapshot or sufficient outcome/void event authority is
 required before accepting the strict point-in-time gate; current backtest
 results are explicitly retrospective. PCD/APCD are
 independently aggregated, with first/last incomplete fleet months excluded.
-No zero-PCD or missing month is imputed. Short datasets export an unsupported
-status instead of inventing history. Fixed seasonal-naive and naive comparators
+No zero-PCD or missing month is imputed. Short datasets export three blank
+monthly estimates when an origin is available, or a no-complete-month status
+without a fabricated month. Historical revenue and actual scoring targets
+preserve exact database decimals; model estimates are floating-point statistics. Fixed seasonal-naive and naive comparators
 use rolling origins beginning at 24 months, ending before a three-month
 reserved holdout. Model choice is prespecified seasonal-naive. PCD scenario is
 prior-year actual same-month PCD known at the origin, not a planned sailing.
@@ -76,7 +79,9 @@ Promotion: promotion_campaign_funnel, promotion_evaluation (window,
 adjacent, affected venue, full scope and ROI), promotion_diagnostics,
 promotion_instance_support, promotion_placebo, promotion_overlap,
 promotion_commercial_context, promotion_spa_capacity. Forecast: forecast_history,
-forecast_backtesting, forecast_errors, forecast_next_quarter, forecast_vintage_risk. Unsupported estimates are blank,
+forecast_backtesting, forecast_errors, forecast_next_quarter, forecast_vintage_risk. Monthly exports also
+carry an ISO month-start field; future dates may not exist in the historic date
+dimension, so BI must use a governed month axis. Unsupported estimates are blank,
 not zero. Forecast estimates are statistical floats; financial promotion
 points are Decimal cents. No generated result is committed.
 

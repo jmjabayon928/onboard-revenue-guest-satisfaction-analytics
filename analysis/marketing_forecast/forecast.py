@@ -5,6 +5,16 @@ import pandas as pd
 MODELS = ("seasonal_naive", "naive")
 HORIZON = 3
 MIN_HISTORY = 24
+HISTORY_COLUMNS = ("month", "pcd", "apcd", "net_revenue", "revenue_per_pcd", "occupancy",
+                   "status")
+BACKTEST_COLUMNS = ("model", "origin", "month", "horizon", "split", "vintage_status", "status",
+                    "training_months", "forecast_yield", "expected_pcd", "actual_pcd",
+                    "forecast_revenue", "actual_revenue", "mase_scale", "scaled_error")
+METRIC_COLUMNS = ("model", "split", "n", "status", "mae", "rmse", "wape", "mase", "bias",
+                  "mape", "actual_abs_sum", "mase_valid_n", "mape_valid_n")
+OUTLOOK_COLUMNS = ("month", "origin", "horizon", "model", "forecast_yield", "expected_pcd",
+                   "forecast_revenue", "lower", "upper", "uncertainty", "vintage_status",
+                   "calibration_n", "training_months", "pcd_method", "status")
 
 
 def metrics(actual, predicted, scale):
@@ -45,6 +55,19 @@ def scenario_pcd(history, months):
     return history.reindex(months - 12).to_numpy(float)
 
 
+def _unsupported(origin, training_months, status):
+    targets = pd.period_range(origin + 1, periods=HORIZON, freq="M") if origin else [None]
+    return pd.DataFrame([
+        dict(month=str(month) if month is not None else None,
+             origin=str(origin) if origin is not None else None,
+             horizon=h if month is not None else None, model="seasonal_naive",
+             training_months=training_months, status=status,
+             pcd_method="prior_year_actual_same_month_scenario",
+             uncertainty="unsupported", vintage_status="retrospective_not_certified_as_of")
+        for h, month in enumerate(targets, 1)
+    ], columns=OUTLOOK_COLUMNS)
+
+
 def forecast_ship(days, events):
     """Return history, backtest, metrics and outlook for one ship.
 
@@ -61,7 +84,8 @@ def forecast_ship(days, events):
     if days.index.has_duplicates:
         raise ValueError("Duplicate ship month")
     if days.empty:
-        return pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
+        return (pd.DataFrame(columns=HISTORY_COLUMNS), pd.DataFrame(columns=BACKTEST_COLUMNS),
+                pd.DataFrame(columns=METRIC_COLUMNS), _unsupported(None, 0, "no_complete_months"))
     index = pd.period_range(days.index.min(), days.index.max(), freq="M")
     days = days.reindex(index)
     days["pcd"] = pd.to_numeric(days.pcd)
@@ -72,10 +96,10 @@ def forecast_ship(days, events):
     history.index.name = "month"
     history = history.reset_index()
     history["month"] = history.month.astype(str)
+    history["status"] = np.where(history.pcd.gt(0), "observed", "missing_or_zero_pcd")
     if len(index) < MIN_HISTORY + HORIZON or not days.pcd.gt(0).all():
-        return history, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(
-            [{"status": "insufficient_complete_months_or_pcd", "training_months": len(index)}]
-        )
+        return (history, pd.DataFrame(columns=BACKTEST_COLUMNS), pd.DataFrame(columns=METRIC_COLUMNS),
+                _unsupported(index[-1], len(index), "insufficient_complete_months_or_pcd"))
     holdout_origin = len(index) - HORIZON - 1
     rows = []
     for pos in range(MIN_HISTORY - 1, holdout_origin + 1):
@@ -113,7 +137,10 @@ def forecast_ship(days, events):
             group.scaled_error.mean() if group.scaled_error.notna().all() else None
         )
         summaries.append(dict(model=model, split=split, n=len(group),
-                              status="retrospective_not_certified_as_of", **scores))
+                              status="retrospective_not_certified_as_of",
+                              actual_abs_sum=sum(abs(x) for x in group.actual_revenue),
+                              mase_valid_n=int(group.scaled_error.notna().sum()),
+                              mape_valid_n=int(group.actual_revenue.gt(0).sum()), **scores))
 
     # Seasonal-naive is prespecified, not chosen after observing holdout performance.
     # Calibrate on pre-holdout rolling predictions only, using outcomes available at
@@ -146,4 +173,5 @@ def forecast_ship(days, events):
             pcd_method="prior_year_actual_same_month_scenario",
             status="scenario" if width is not None else "scenario_interval_insufficient",
         ))
-    return history, backtest, pd.DataFrame(summaries), pd.DataFrame(outlook)
+    return (history, backtest, pd.DataFrame(summaries, columns=METRIC_COLUMNS),
+            pd.DataFrame(outlook, columns=OUTLOOK_COLUMNS))

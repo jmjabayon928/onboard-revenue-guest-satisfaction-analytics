@@ -69,3 +69,27 @@ def test_missing_pcd_and_short_history():
     index = pd.period_range("2025-01", periods=2, freq="M")
     history = pd.Series([10, 20], index=index)
     assert np.isnan(scenario_pcd(history, index)).all()
+
+
+def test_unsupported_month_grain_and_zero_pcd_no_infinity():
+    days, events = fixture()
+    days.loc[0, "pcd"] = 0
+    history, backtest, errors, forecast = forecast_ship(days, events)
+    assert pd.isna(history.revenue_per_pcd.iloc[0])
+    assert backtest.empty and "forecast_revenue" in backtest
+    assert errors.empty and "mae" in errors
+    assert forecast.month.tolist() == ["2026-01", "2026-02", "2026-03"]
+    assert forecast.forecast_revenue.isna().all()
+    _, _, _, empty = forecast_ship(days.iloc[:0], events.iloc[:0])
+    assert empty.status.iloc[0] == "no_complete_months"
+    assert pd.isna(empty.month.iloc[0])
+
+
+def test_exact_revenue_preserved_with_object_dtype():
+    from decimal import Decimal
+
+    days, events = fixture()
+    events["net_revenue"] = events.net_revenue.map(lambda n: Decimal(int(n)) + Decimal("0.01"))
+    history, backtest, _, _ = forecast_ship(days.astype(object), events.astype(object))
+    assert history.net_revenue.iloc[0] == Decimal("100.01")
+    assert isinstance(backtest.actual_revenue.iloc[0], Decimal)
