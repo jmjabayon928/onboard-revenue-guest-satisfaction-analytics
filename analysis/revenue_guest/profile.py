@@ -399,3 +399,62 @@ def spa_comparison(days):
     rows.append(spa_yield(population.rename(columns={"net_revenue": "fleet_net_revenue",
                                                      "spa_net_revenue": "net_revenue"})))
     return pd.DataFrame(rows)
+
+def purchase_summary(guests):
+    rows = []
+    for scope in ((), ("ship_key",), ("ship_key", "sailing_key")):
+        for keys, block in groups(guests, scope):
+            n = len(block)
+            for name, count in (
+                ("precruise_purchase_rate", int(block.precruise.sum())),
+                ("penetration", int(block.purchaser.sum())),
+                ("zero_net_spend_rate", int((block.net_revenue == 0).sum())),
+            ):
+                rows.append(metric(name, "fraction", count, n, estimate=ratio(count, n),
+                                   sample_size=n, **keys, grain=" × ".join(scope) or "fleet",
+                                   scope="all eligible guest-sailings",
+                                   limitation="Pre-cruise purchase refers to recognized positive "
+                                              "purchases with purchase timestamp before embarkation."))
+    return pd.DataFrame(rows)
+
+
+def date_coverage(context):
+    sql = """
+        select 'purchase' as date_role, min(purchase_date_key)::text as first_date,
+            max(purchase_date_key)::text as last_date, count(purchase_date_key) as observed_count
+            from marts.fct_transaction_line
+        union all select 'service', min(service_date_key), max(service_date_key),
+            count(service_date_key) from marts.fct_transaction_line
+        union all select 'posting', min(posting_date_key), max(posting_date_key),
+            count(posting_date_key) from marts.fct_transaction_line
+        union all select 'survey receipt', min(received_date_key), max(received_date_key),
+            count(received_date_key) from marts.fct_survey_response
+        union all select 'operational day', min(date_key), max(date_key),
+            count(date_key) from marts.fct_sailing_day
+        union all select 'sailing embarkation', min(embark_date_key), max(embark_date_key),
+            count(embark_date_key) from marts.dim_sailing
+    """
+    return read_frame(sql, context=context)
+
+
+def published_missingness(context):
+    fields = {
+        "fct_transaction_line": ("receipt_id", "original_sale_line_id", "purchase_date_key",
+                                 "hour_key", "net_revenue", "venue_key", "product_key"),
+        "fct_survey_response": ("recommendation_score", "overall_csat", "received_at"),
+        "fct_venue_rating": ("csat", "issue_type_key", "severity"),
+        "mart_venue_operations": ("wait_minutes", "available_capacity", "planned_capacity",
+                                  "reservations_requested", "reservations_fulfilled"),
+    }
+    rows = []
+    for relation, columns in fields.items():
+        counts = ", ".join(f"count({column}) as {column}" for column in columns)
+        row = read_frame(f"select count(*) as row_count, {counts} from marts.{relation}",
+                         context=context).iloc[0]
+        for column in columns:
+            count = row.row_count - row[column]
+            rows.append(dict(relation=relation, field=column, row_count=row.row_count,
+                             missing_count=count, missing_fraction=ratio(count, row.row_count),
+                             status="observed" if row.row_count else "unavailable",
+                             limitation="Null can be structurally valid; not an automatic defect."))
+    return rows
