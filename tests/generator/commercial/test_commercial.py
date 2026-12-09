@@ -26,7 +26,7 @@ CENTERS = (
 def config(**changes):
     raw = {
         "scale": "fixture", "reporting_start": "2025-07-01",
-        "reporting_end": "2025-07-15", "cutoff": "2025-08-15",
+        "reporting_end": "2025-07-22", "cutoff": "2025-08-15",
     }
     raw.update(changes)
     return validate_scenario(raw)
@@ -72,9 +72,11 @@ def foundation():
             budget_version="approved-v1", version_type="approved", issue_date="2025-05-01",
             approved_amount="1000.00", currency="USD", allocation_driver="planned_pcd",
         ))
-    for n in range(2):
+    # Three comparable sailings on the same operational weekday permit one
+    # randomized treatment and two distinct randomized control sailings.
+    for n in range(3):
         sid = f"s{n}"
-        embark = date(2025, 7, 1) + timedelta(days=5 * n)
+        embark = date(2025, 7, 1) + timedelta(days=7 * n)
         debark = embark + timedelta(days=4)
         rows["sailings"].append(dict(
             sailing_id=sid, ship_id="dawn", itinerary_id="bahamas",
@@ -332,5 +334,70 @@ def test_happy_hour_configured_all_in_variable_cost(foundation):
         assert matched
         assert all(r["unit_cost"] == "6.73" and r["other_variable_cost"] == "0.00"
                    for r in matched)
+    finally:
+        commercial.close()
+
+
+@pytest.mark.parametrize("variant, constrained", [
+    ("standard", False), ("null_effect", False), ("standard", True),
+])
+def test_spa_allocation_reconciles_original_bookings(foundation, variant, constrained):
+    from generator.promotion_design import integrated_foundation
+
+    cfg = config(scale="small", scenario="controlled", variant=variant)
+    cfg["quality"] = {k: {**v, "enabled": False} for k, v in cfg["quality"].items()}
+    cfg["quality"]["Q2"] = {"enabled": True, "rate": .15, "refund_rate": .20}
+    if constrained:
+        cfg["effects"]["E5"]["booking_multiplier"] = 4
+        for op in foundation["venue_operational_events"]:
+            if op["venue_id"] == "v2":
+                op["available_capacity"] = 1
+    before = deepcopy(foundation)
+    commercial = generate_commercial(cfg, foundation)
+    try:
+        final = integrated_foundation(foundation, commercial)
+        assert foundation == before
+        ops = [op for op in final["venue_operational_events"] if op["venue_id"] == "v2"]
+        originals = defaultdict(list)
+        for row in commercial["transactions"]:
+            if row["event_type"] == "sale" and row["venue_id"] == "v2":
+                originals[row["sailing_id"], row["service_date"]].append(row)
+        losses = 0
+        for op in ops:
+            rows = originals[op["sailing_id"], op["operational_date"]]
+            assert op["reservations_requested"] == op["reservations_fulfilled"] + op["lost_reservations"]
+            assert op["reservations_fulfilled"] == len(rows) <= op["available_capacity"]
+            assert all(Decimal(row["quantity"]) == 1 for row in rows)
+            assert all(instant(op["start_at"]) <= instant(row["service_status_at"])
+                       < instant(op["end_at"]) for row in rows)
+            losses += op["lost_reservations"]
+        assert sum(map(len, originals.values())) > 0
+        assert (losses > 0) == constrained
+        if variant == "null_effect":
+            assert all(Decimal(row["discount_amount"]) == 0
+                       for rows in originals.values() for row in rows)
+        elif not constrained:
+            assert any(Decimal(row["discount_amount"]) == Decimal("19.00")
+                       for rows in originals.values() for row in rows)
+        clean = recognized_sales(list(commercial["transactions"]), date(cfg["cutoff"]))
+        paid_spa = sum(row["paid_purchase"] for row in clean if row["venue_id"] == "v2")
+        assert paid_spa <= sum(op["reservations_fulfilled"] for op in ops)
+    finally:
+        commercial.close()
+
+
+def test_happy_hour_source_assignments_match_prospective_blocks(foundation):
+    commercial = generate_commercial(config(), foundation)
+    try:
+        instances = {r["instance_id"]: r for r in commercial["promotion_instances"]
+                     if r["promotion_id"] == "happy_hour"}
+        arms = {instances[r["instance_id"]]["sailing_id"]: r["arm"]
+                for r in commercial["experiment_assignments"] if r["instance_id"] in instances}
+        assert len(arms) == 3
+        assert list(arms.values()).count("control") == 2
+        assert list(arms.values()).count("treatment") == 1
+        assert all(r["method"] == "randomized" for r in commercial["experiment_assignments"]
+                   if r["instance_id"] in instances)
+        assert commercial.promotion_design["all_treated_blocks_supported"]
     finally:
         commercial.close()

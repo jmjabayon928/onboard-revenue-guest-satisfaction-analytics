@@ -10,7 +10,9 @@ from decimal import Decimal, ROUND_HALF_UP
 from itertools import groupby
 
 from generator.modules.commercial.common import MONEY_FIELDS, day, instant, season
-from generator.promotion_design import happy_day, integrated_foundation, spa_capacity_adequate
+from generator.promotion_design import (
+    happy_day, integrated_foundation, spa_capacity_adequate, warehouse_season,
+)
 
 CENT = Decimal("0.01")
 PROVENANCE = {"source_system", "batch_id", "source_row_number", "schema_version"}
@@ -316,6 +318,7 @@ def observed(config, foundation, commercial):
     data["E7_segments"] = Counter()
     data["E5_capacity"] = Counter()
     data["E4_balance"] = Counter()
+    data["E4_exact_blocks"] = Counter()
     data["E10_coverage"] = Counter()
     data["E11_severity"] = Counter()
     for sailing in ordered:
@@ -467,6 +470,14 @@ def observed(config, foundation, commercial):
                     ],
                 })
                 data["E4_balance"][(ship, itinerary, arm)] += 1
+                local_begin = begin + timedelta(minutes=date_rows[local_date]["local_utc_offset_minutes"])
+                block = (ship, itinerary, warehouse_season(local_date),
+                         str(local_begin.isoweekday()), date_rows[local_date]["day_type"],
+                         str(local_begin.hour), instance["venue_id"])
+                data["E4_exact_blocks"][block + (arm,)] += 1
+                if any(a["method"] != "randomized" for (instance_id, _), a in assignment.items()
+                       if instance_id == iid):
+                    raise ValueError("Nonrandomized happy-hour participant")
             elif offer == "spa_port":
                 prior = max((d for d, v in date_rows.items() if d < local_date
                              and v["day_type"] == "sea"), default=None)
