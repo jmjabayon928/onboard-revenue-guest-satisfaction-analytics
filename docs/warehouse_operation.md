@@ -113,7 +113,7 @@ even if some dbt relations were materialized. Previous accepted evidence is
 retained; the relations themselves are not a historical snapshot.
 
 Only the nine contracted facts, nineteen conformed dimensions,
-`mart_bi_pcd_aggregate`, the ten reviewed supporting marts listed explicitly in
+`mart_bi_pcd_aggregate`, the twelve reviewed supporting marts listed explicitly in
 `ingestion.control.SUPPORTING_MARTS`, and the existing environment marker may
 be read by `aurelia_bi`. All other relations remain private. No default grants
 are created. Guest-level or fleet-only report data remains subject to the

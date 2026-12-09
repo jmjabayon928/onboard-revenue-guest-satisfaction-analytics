@@ -1,0 +1,131 @@
+# Marketing effectiveness and revenue forecast
+
+Synthetic data; fictional company. The two notebooks use the shared
+analysis.common read-only context and certified marts. No source generator
+parameters or truth tables are used.
+
+## Marketing
+
+Funnel grain is ship / promotion / campaign / campaign channel / arm.
+Eligible guest-instance-sailing opportunities include unexposed members and
+nonconverters; unique guests and unique reached guests are not additive. Rates are ratios (not percent
+points). Conversion among reached has its own exposed denominator. Treatment
+and control are not combined. No causal claim is made from funnel differences.
+
+Evaluation grain is ship / promotion / campaign / component type. Full-scope
+rows repeat the components at a separate reporting level; select either
+full_scope or component rows, never both. Point amounts reconcile exactly in
+USD cents to the certified treated-unit fact; negative adjacent and affected
+venue contrasts are losses. Discounts, recognized COGS and variable costs are
+already in observed/counterfactual margin. Posted execution cost is checked
+against allocated cost and subtracted exactly once. ROI is incremental margin
+after cost / execution cost, null for zero cost. Unsupported treatment instances
+invalidate the whole selected scope; control-only instances are retained in the
+inventory. Do not aggregate supported ship rows into a fleet estimate when
+another relevant ship is unsupported.
+
+The randomized strata reproduce warehouse matching, including instance scope
+for guest randomization. A conservative ship-scope sailing cluster is used
+for dependence, including repeated venue-time opportunities. Minimum 24 independent sailings per arm for cluster assignment; guest assignment
+requires at least 400 distinct stable guests and 12 sailings per arm. These are
+conservative applications of the approved E4/E5 independent-cluster minima.
+At least two controls per contributing stratum are required. Weighted fixed-
+stratum influence scores use a pooled component-specific contrast and weight
+shared controls by treated/control counts. Only controls in contributing treated strata count toward support; each component must independently meet support before a full-scope estimate is reported. Scores are summed at sailing before
+2,000 fixed-seed (7301) cluster-score bootstrap resamples. For guest designs, a separate stable-guest cluster distribution is added without subtracting intersection variance, a conservative two-way approximation. Bounds are approximate;
+point estimates retain warehouse cent rounding. Fleet and ship scope are
+computed separately; fleet rows must never be summed with ship rows. Other cross-sailing dependence, overlapping campaigns and interference remain limitations.
+Eligible-size SMD is a limited balance diagnostic, not full confounding
+assessment. The bounded measurement mart adds E4 paid sale lines, distinct
+receipts and units in the two prescribed half-open local windows, and the
+untreated same-venue noon placebo; E5 adds positive paid delivered booking
+sale lines, eligible denominator, capacity and discount evidence, and the
+most recent prior eligible untreated sea-day same-venue Spa placebo per
+assigned guest. Unknown service time invalidates hourly attribution, and a
+missing untreated sea-day invalidates that member's placebo coverage.
+Both placebo periods must finish no later than each member's recorded assignment
+instant and avoid known treatment windows and displacement components. The
+mart records explicit preassignment and untreated completeness flags; a failed
+or unproven condition suppresses the entire unit's placebo amounts.
+For E4, both arms must have 200 observed receipts in each window and the
+matched control baseline scaled to treated units must also have 200.
+E5 standardizes control outcomes to treated eligible guest counts within
+stratum. Capacity evidence requires full window coverage and positive
+available capacity with no unfulfilled requests. Discount verification
+requires the declared 20% rate and positive paid promotion-redemption sale lines at that
+rate; undiscounted eligible purchases remain in ITT. The linearized
+whole-cluster bootstrap is approximate; the two-window net-revenue
+contrast rounds control means to cents per treated unit before summing.
+It excludes affected-venue displacement (retained separately in the
+existing full-scope evaluation). No execution cost is deducted again.
+A nonzero placebo flags causal interpretation; missing support remains blank.
+Controlled effect-recovery gates require native execution.
+
+## Forecast
+
+Ship-month service-date net revenue is reconstructed from compact monthly
+recognition changes. A completed delivered original activates at the latest
+of event, posting, service date and recorded outcome date. Linked refunds and
+adjustments activate no earlier than the original and their own event/posting
+date. A completed void cancels a prior activation on its availability date;
+a void known before recognition contributes no recognized amount. Independent
+standalone delivered adjustments retain the existing posting authority.
+The final available vintage must reconcile exactly by ship and service month
+to the accepted transaction fact; the notebook fails on a nonzero difference.
+This is a recorded-event reconstruction, not an archived historical snapshot.
+Unrecorded historical source revisions cannot be reconstructed. PCD/APCD are
+independently aggregated, with first/last incomplete fleet months excluded.
+No zero-PCD or missing month is imputed. Short datasets export three blank
+monthly estimates when an origin is available, or a no-complete-month status
+without a fabricated month. Historical revenue and actual scoring targets
+preserve exact database decimals; model estimates are floating-point statistics. Fixed seasonal-naive and naive comparators
+use rolling origins beginning at 24 months, ending before a three-month
+reserved holdout. Model choice is prespecified seasonal-naive. PCD scenario is
+prior-year actual same-month PCD known at the origin, not a planned sailing.
+MAE/RMSE/bias USD, WAPE/MAPE ratios, MASE relative to origin-specific seasonal
+revenue scale. Bands are empirical 95th-percentile absolute validation errors
+with at least five observations at the same horizon, calibrated before
+holdout; coverage is not guaranteed. No summing ship bounds. Only ship/month
+filter scope is supported for the outlook.
+
+## Outputs
+
+Common writer provides run/build provenance and local output path.
+Promotion: promotion_campaign_funnel, promotion_evaluation (window,
+adjacent, affected venue, full scope and ROI), promotion_diagnostics,
+promotion_instance_support, promotion_measurement, promotion_placebo, promotion_overlap,
+promotion_commercial_context, promotion_spa_capacity. Forecast: forecast_history,
+forecast_backtesting, forecast_errors, forecast_next_quarter, forecast_vintage_risk. Monthly exports also
+carry an ISO month-start field; future dates may not exist in the historic date
+dimension, so BI must use a governed month axis. Unsupported estimates are blank,
+not zero. Forecast estimates are statistical floats; financial promotion
+points are Decimal cents. No generated result is committed.
+
+## Native execution
+
+From the integrated repository root, configure the three shared environment
+variables using the accepted warehouse receipt as documented by Agent 4.1.
+Use the existing pinned environment, no regeneration or warehouse rebuild.
+
+    uv run --frozen ruff check analysis/marketing_forecast tests/analysis/marketing_forecast
+    uv run --frozen python -m pytest tests/analysis/marketing_forecast -q
+    uv run --frozen jupyter lab
+
+Open notebooks 02 and 04, restart their kernels and run all cells individually.
+Inspect support statuses, reconciliation and forecast diagnostics before
+interpreting findings. A small warehouse cannot certify 24-month forecasting.
+
+## Bounded supporting-mart certification
+
+The two marts are explicitly allowlisted for the read-only BI role; there are
+no additional fact tables or grants on private schemas. Both notebooks require
+an accepted build containing these marts. Run the focused dbt unit and data
+tests on the authorized disposable target using the existing local build
+procedure, then obtain a new accepted warehouse receipt. No existing build
+receipt establishes that these two new objects have been certified.
+
+Focused dbt fixtures: `vintage_late_void_prepaid_refund_and_posting` and
+`measurement_boundaries_zero_population_and_spa_placebo`. Singular data tests
+`financial_recognition_vintage_reconciliation` and
+`promotion_measurement_reconciliation` verify the published grains against
+existing facts/observations. No native dbt execution is claimed.

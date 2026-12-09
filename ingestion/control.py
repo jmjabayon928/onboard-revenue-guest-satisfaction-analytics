@@ -14,6 +14,7 @@ SUPPORTING_MARTS = (
     "mart_sailing_day_context", "mart_venue_operations", "mart_financial_posting_daily",
     "mart_budget_reconciliation", "mart_warehouse_quality",
     "mart_promotion_assignment_observations", "mart_promotion_comparison_status",
+    "mart_financial_recognition_vintage", "mart_promotion_measurement",
 )
 CONTROL_DDL = """
 create table if not exists control.load_runs (
