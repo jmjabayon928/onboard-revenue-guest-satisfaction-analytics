@@ -1,0 +1,26 @@
+/// One row per loyalty tier
+table 'dim_transaction_loyalty_tier'
+
+	/// loyalty_tier_key: id; published source field.
+	column 'loyalty_tier_key'
+		dataType: string
+		sourceColumn: loyalty_tier_key
+		summarizeBy: none
+		isHidden
+
+	/// loyalty_tier: category; published source field.
+	column 'loyalty_tier'
+		dataType: string
+		sourceColumn: loyalty_tier
+		summarizeBy: none
+
+	partition 'dim_transaction_loyalty_tier' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""loyalty_tier_key"", t.""loyalty_tier"" from marts.dim_loyalty_tier t", {"select count(*)::bigint as violations from (select loyalty_tier_key from marts.dim_loyalty_tier group by loyalty_tier_key having count(*)<>1 or loyalty_tier_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"loyalty_tier_key", "loyalty_tier"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"loyalty_tier_key", type text}, {"loyalty_tier", type text}}, "en-US")
+			in
+			    Typed
+

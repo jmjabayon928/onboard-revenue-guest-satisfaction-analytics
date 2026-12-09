@@ -1,0 +1,568 @@
+relationship Rel001
+	fromColumn: dim_sailing.ship_key
+	toColumn: dim_ship.ship_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel002
+	fromColumn: mart_budget_reconciliation.ship_key
+	toColumn: dim_ship.ship_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel003
+	fromColumn: dim_sailing.itinerary_key
+	toColumn: dim_itinerary.itinerary_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel004
+	fromColumn: dim_sailing.embark_date_key
+	toColumn: dim_embark_date.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel005
+	fromColumn: fct_transaction_line.sailing_key
+	toColumn: dim_sailing.sailing_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel006
+	fromColumn: fct_sailing_day.sailing_key
+	toColumn: dim_sailing.sailing_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel007
+	fromColumn: mart_bi_pcd_aggregate.sailing_key
+	toColumn: dim_sailing.sailing_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel008
+	fromColumn: fct_guest_sailing.sailing_key
+	toColumn: dim_sailing.sailing_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel009
+	fromColumn: fct_survey_response.sailing_key
+	toColumn: dim_sailing.sailing_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel010
+	fromColumn: fct_venue_rating.sailing_key
+	toColumn: dim_sailing.sailing_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel011
+	fromColumn: fct_budget_allocated.sailing_key
+	toColumn: dim_sailing.sailing_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel012
+	fromColumn: fct_campaign_exposure.sailing_key
+	toColumn: dim_sailing.sailing_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel013
+	fromColumn: mart_sailing_day_context.sailing_key
+	toColumn: dim_sailing.sailing_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel014
+	fromColumn: mart_venue_operations.sailing_key
+	toColumn: dim_sailing.sailing_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel015
+	fromColumn: mart_financial_posting_daily.sailing_key
+	toColumn: dim_sailing.sailing_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel016
+	fromColumn: fct_transaction_line.service_date_key
+	toColumn: dim_date.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel017
+	fromColumn: mart_financial_posting_daily.service_date_key
+	toColumn: dim_date.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel018
+	fromColumn: fct_sailing_day.date_key
+	toColumn: dim_date.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel019
+	fromColumn: mart_bi_pcd_aggregate.date_key
+	toColumn: dim_date.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel020
+	fromColumn: fct_budget_allocated.date_key
+	toColumn: dim_date.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel021
+	fromColumn: mart_sailing_day_context.date_key
+	toColumn: dim_date.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel022
+	fromColumn: mart_venue_operations.date_key
+	toColumn: dim_date.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel023
+	fromColumn: fct_transaction_line.purchase_date_key
+	toColumn: dim_purchase_date.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel024
+	fromColumn: fct_transaction_line.posting_date_key
+	toColumn: dim_posting_date.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel025
+	fromColumn: mart_financial_posting_daily.posting_date_key
+	toColumn: dim_posting_date.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel026
+	fromColumn: fct_survey_response.received_date_key
+	toColumn: dim_received_date.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel027
+	fromColumn: fct_venue_rating.rated_service_date_key
+	toColumn: dim_rated_service_date.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel028
+	fromColumn: fct_transaction_line.day_type
+	toColumn: dim_day_type.day_type
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel029
+	fromColumn: fct_sailing_day.day_type
+	toColumn: dim_day_type.day_type
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel030
+	fromColumn: mart_bi_pcd_aggregate.day_type
+	toColumn: dim_day_type.day_type
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel031
+	fromColumn: fct_budget_allocated.day_type
+	toColumn: dim_day_type.day_type
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel032
+	fromColumn: mart_sailing_day_context.day_type
+	toColumn: dim_day_type.day_type
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel033
+	fromColumn: mart_venue_operations.day_type
+	toColumn: dim_day_type.day_type
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel034
+	fromColumn: fct_transaction_line.hour_key
+	toColumn: dim_hour.hour_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel035
+	fromColumn: fct_transaction_line.venue_key
+	toColumn: dim_venue.venue_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel036
+	fromColumn: fct_venue_rating.venue_key
+	toColumn: dim_venue.venue_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel037
+	fromColumn: mart_venue_operations.venue_key
+	toColumn: dim_venue.venue_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel038
+	fromColumn: fct_transaction_line.product_key
+	toColumn: dim_product.product_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel039
+	fromColumn: fct_transaction_line.revenue_center_key
+	toColumn: dim_revenue_center.revenue_center_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel040
+	fromColumn: fct_budget_allocated.revenue_center_key
+	toColumn: dim_revenue_center.revenue_center_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel041
+	fromColumn: fct_venue_rating.revenue_center_key
+	toColumn: dim_revenue_center.revenue_center_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel042
+	fromColumn: mart_venue_operations.revenue_center_key
+	toColumn: dim_revenue_center.revenue_center_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel043
+	fromColumn: mart_budget_reconciliation.revenue_center_key
+	toColumn: dim_revenue_center.revenue_center_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel044
+	fromColumn: fct_budget_allocated.budget_version_key
+	toColumn: dim_budget_version.budget_version_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel045
+	fromColumn: mart_budget_reconciliation.budget_version_key
+	toColumn: dim_budget_version.budget_version_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel046
+	fromColumn: fct_transaction_line.embark_loyalty_tier_key
+	toColumn: dim_loyalty_tier.loyalty_tier_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel047
+	fromColumn: mart_bi_pcd_aggregate.embark_loyalty_tier_key
+	toColumn: dim_loyalty_tier.loyalty_tier_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel048
+	fromColumn: fct_guest_sailing.embark_loyalty_tier_key
+	toColumn: dim_loyalty_tier.loyalty_tier_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel049
+	fromColumn: fct_survey_response.embark_loyalty_tier_key
+	toColumn: dim_loyalty_tier.loyalty_tier_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel050
+	fromColumn: fct_venue_rating.embark_loyalty_tier_key
+	toColumn: dim_loyalty_tier.loyalty_tier_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel051
+	fromColumn: fct_transaction_line.cabin_category_key
+	toColumn: dim_cabin_category.cabin_category_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel052
+	fromColumn: mart_bi_pcd_aggregate.cabin_category_key
+	toColumn: dim_cabin_category.cabin_category_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel053
+	fromColumn: fct_guest_sailing.cabin_category_key
+	toColumn: dim_cabin_category.cabin_category_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel054
+	fromColumn: fct_survey_response.cabin_category_key
+	toColumn: dim_cabin_category.cabin_category_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel055
+	fromColumn: fct_venue_rating.cabin_category_key
+	toColumn: dim_cabin_category.cabin_category_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel056
+	fromColumn: fct_transaction_line.party_type_key
+	toColumn: dim_party_type.party_type_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel057
+	fromColumn: mart_bi_pcd_aggregate.party_type_key
+	toColumn: dim_party_type.party_type_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel058
+	fromColumn: fct_guest_sailing.party_type_key
+	toColumn: dim_party_type.party_type_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel059
+	fromColumn: fct_survey_response.party_type_key
+	toColumn: dim_party_type.party_type_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel060
+	fromColumn: fct_venue_rating.party_type_key
+	toColumn: dim_party_type.party_type_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel061
+	fromColumn: fct_transaction_line.booking_channel_key
+	toColumn: dim_channel.channel_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel062
+	fromColumn: mart_bi_pcd_aggregate.channel_key
+	toColumn: dim_channel.channel_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel063
+	fromColumn: fct_guest_sailing.channel_key
+	toColumn: dim_channel.channel_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel064
+	fromColumn: fct_survey_response.channel_key
+	toColumn: dim_channel.channel_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel065
+	fromColumn: fct_venue_rating.channel_key
+	toColumn: dim_channel.channel_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel066
+	fromColumn: fct_transaction_line.channel_key
+	toColumn: dim_transaction_channel.channel_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel067
+	fromColumn: fct_transaction_line.transaction_loyalty_tier_key
+	toColumn: dim_transaction_loyalty_tier.loyalty_tier_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel068
+	fromColumn: fct_venue_rating.issue_type_key
+	toColumn: dim_issue_type.issue_type_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel069
+	fromColumn: fct_campaign_exposure.campaign_key
+	toColumn: dim_campaign.campaign_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel070
+	fromColumn: fct_campaign_exposure.promotion_key
+	toColumn: dim_promotion.promotion_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship Rel071
+	fromColumn: fct_campaign_exposure.arm
+	toColumn: dim_arm.arm
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+

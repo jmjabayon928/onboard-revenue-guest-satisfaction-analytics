@@ -1,0 +1,151 @@
+/// instance_id × guest_key × sailing_key
+table 'fct_campaign_exposure'
+	isHidden
+
+	/// instance_id: id; published source field.
+	column 'instance_id'
+		dataType: string
+		sourceColumn: instance_id
+		summarizeBy: none
+		isHidden
+
+	/// guest_key: id; published source field.
+	column 'guest_key'
+		dataType: string
+		sourceColumn: guest_key
+		summarizeBy: none
+		isHidden
+
+	/// sailing_key: id; published source field.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// ship_key: id; published source field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// promotion_key: id; published source field.
+	column 'promotion_key'
+		dataType: string
+		sourceColumn: promotion_key
+		summarizeBy: none
+		isHidden
+
+	/// campaign_key: id; published source field.
+	column 'campaign_key'
+		dataType: string
+		sourceColumn: campaign_key
+		summarizeBy: none
+		isHidden
+
+	/// assignment_unit_id: id; published source field.
+	column 'assignment_unit_id'
+		dataType: string
+		sourceColumn: assignment_unit_id
+		summarizeBy: none
+		isHidden
+
+	/// arm: enum(treatment,control); published source field.
+	column 'arm'
+		dataType: string
+		sourceColumn: arm
+		summarizeBy: none
+		isHidden
+
+	/// eligibility_at: ts; published source field.
+	column 'eligibility_at'
+		dataType: dateTime
+		sourceColumn: eligibility_at
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	/// assigned_at: ts; published source field.
+	column 'assigned_at'
+		dataType: dateTime
+		sourceColumn: assigned_at
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	/// exposed: bool; published source field.
+	column 'exposed'
+		dataType: boolean
+		sourceColumn: exposed
+		summarizeBy: none
+		isHidden
+
+	/// engaged: bool; published source field.
+	column 'engaged'
+		dataType: boolean
+		sourceColumn: engaged
+		summarizeBy: none
+		isHidden
+
+	/// redeemed: bool; published source field.
+	column 'redeemed'
+		dataType: boolean
+		sourceColumn: redeemed
+		summarizeBy: none
+		isHidden
+
+	/// converted: bool; published source field.
+	column 'converted'
+		dataType: boolean
+		sourceColumn: converted
+		summarizeBy: none
+		isHidden
+
+	/// window_start_at: ts; published source field.
+	column 'window_start_at'
+		dataType: dateTime
+		sourceColumn: window_start_at
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	/// window_end_at: ts; published source field.
+	column 'window_end_at'
+		dataType: dateTime
+		sourceColumn: window_end_at
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	/// assignment_method: category; published source field.
+	column 'assignment_method'
+		dataType: string
+		sourceColumn: assignment_method
+		summarizeBy: none
+		isHidden
+
+	/// assignment_unit: category; published source field.
+	column 'assignment_unit'
+		dataType: string
+		sourceColumn: assignment_unit
+		summarizeBy: none
+		isHidden
+
+	/// guest_instance_sailing_id; published source or governed technical field.
+	column 'guest_instance_sailing_id'
+		dataType: string
+		sourceColumn: guest_instance_sailing_id
+		summarizeBy: none
+		isHidden
+
+	partition 'fct_campaign_exposure' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""instance_id"", t.""guest_key"", t.""sailing_key"", t.""ship_key"", t.""promotion_key"", t.""campaign_key"", t.""assignment_unit_id"", t.""arm"", t.""eligibility_at"", t.""assigned_at"", t.""exposed"", t.""engaged"", t.""redeemed"", t.""converted"", t.""window_start_at"", t.""window_end_at"", t.""assignment_method"", t.""assignment_unit"",length(t.instance_id)::text || ':' || t.instance_id || length(t.guest_key)::text || ':' || t.guest_key || length(t.sailing_key)::text || ':' || t.sailing_key as guest_instance_sailing_id from marts.fct_campaign_exposure t", {"select count(*)::bigint as violations from (select 1 from marts.fct_campaign_exposure t left join marts.dim_sailing l on t.sailing_key=l.sailing_key and t.ship_key=l.ship_key where l.sailing_key is null) violations", "select count(*)::bigint as violations from (select instance_id, guest_key, sailing_key from marts.fct_campaign_exposure group by instance_id, guest_key, sailing_key having count(*)<>1 or instance_id is null or guest_key is null or sailing_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"instance_id", "guest_key", "sailing_key", "ship_key", "promotion_key", "campaign_key", "assignment_unit_id", "arm", "eligibility_at", "assigned_at", "exposed", "engaged", "redeemed", "converted", "window_start_at", "window_end_at", "assignment_method", "assignment_unit", "guest_instance_sailing_id"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"instance_id", type text}, {"guest_key", type text}, {"sailing_key", type text}, {"ship_key", type text}, {"promotion_key", type text}, {"campaign_key", type text}, {"assignment_unit_id", type text}, {"arm", type text}, {"eligibility_at", type datetime}, {"assigned_at", type datetime}, {"exposed", type logical}, {"engaged", type logical}, {"redeemed", type logical}, {"converted", type logical}, {"window_start_at", type datetime}, {"window_end_at", type datetime}, {"assignment_method", type text}, {"assignment_unit", type text}, {"guest_instance_sailing_id", type text}}, "en-US")
+			in
+			    Typed
+

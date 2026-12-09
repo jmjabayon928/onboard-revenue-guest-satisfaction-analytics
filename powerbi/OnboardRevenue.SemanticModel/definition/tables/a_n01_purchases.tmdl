@@ -1,0 +1,174 @@
+/// Accepted analytical export; original grain and scope
+table 'a_n01_purchases'
+
+	/// Original n01_purchases field metric_id; use declared grain, scope and estimand.
+	column 'metric_id'
+		dataType: string
+		sourceColumn: metric_id
+		summarizeBy: none
+
+	/// Original n01_purchases field unit; use declared grain, scope and estimand.
+	column 'unit'
+		dataType: string
+		sourceColumn: unit
+		summarizeBy: none
+
+	/// Original n01_purchases field numerator; use declared grain, scope and estimand.
+	column 'numerator'
+		dataType: int64
+		sourceColumn: numerator
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original n01_purchases field denominator; use declared grain, scope and estimand.
+	column 'denominator'
+		dataType: int64
+		sourceColumn: denominator
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original n01_purchases field point_estimate; use declared grain, scope and estimand.
+	column 'point_estimate'
+		dataType: double
+		sourceColumn: point_estimate
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_purchases field ci_lower; use declared grain, scope and estimand.
+	column 'ci_lower'
+		dataType: double
+		sourceColumn: ci_lower
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_purchases field ci_upper; use declared grain, scope and estimand.
+	column 'ci_upper'
+		dataType: double
+		sourceColumn: ci_upper
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_purchases field sample_size; use declared grain, scope and estimand.
+	column 'sample_size'
+		dataType: int64
+		sourceColumn: sample_size
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original n01_purchases field method; use declared grain, scope and estimand.
+	column 'method'
+		dataType: string
+		sourceColumn: method
+		summarizeBy: none
+
+	/// Original n01_purchases field grain; use declared grain, scope and estimand.
+	column 'grain'
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	/// Original n01_purchases field filter_scope; use declared grain, scope and estimand.
+	column 'filter_scope'
+		dataType: string
+		sourceColumn: filter_scope
+		summarizeBy: none
+
+	/// Original n01_purchases field limitations; use declared grain, scope and estimand.
+	column 'limitations'
+		dataType: string
+		sourceColumn: limitations
+		summarizeBy: none
+
+	/// Original n01_purchases field status; use declared grain, scope and estimand.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Original n01_purchases field ship_key; use declared grain, scope and estimand.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_purchases field sailing_key; use declared grain, scope and estimand.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_purchases field environment; use declared grain, scope and estimand.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+
+	/// Original n01_purchases field run_id; use declared grain, scope and estimand.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	/// Original n01_purchases field build_id; use declared grain, scope and estimand.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+
+	/// Original n01_purchases field cutoff; use declared grain, scope and estimand.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original n01_purchases field manifest_sha256; use declared grain, scope and estimand.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+
+	/// Original n01_purchases field warehouse_git_commit; use declared grain, scope and estimand.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+
+	/// Original n01_purchases field warehouse_git_tree; use declared grain, scope and estimand.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+
+	/// Original n01_purchases field notebook_git_commit; use declared grain, scope and estimand.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+
+	/// Original n01_purchases field notebook_git_tree; use declared grain, scope and estimand.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+
+	/// Original n01_purchases field notebook_git_clean; use declared grain, scope and estimand.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+
+	partition 'a_n01_purchases' = m
+		mode: import
+		source =
+			let
+			    Source = ReadAnalytical("n01_purchases", {"metric_id", "unit", "numerator", "denominator", "point_estimate", "ci_lower", "ci_upper", "sample_size", "method", "grain", "filter_scope", "limitations", "status", "ship_key", "sailing_key", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
+			    Typed = Table.TransformColumnTypes(Source, {{"metric_id", type text}, {"unit", type text}, {"numerator", Int64.Type}, {"denominator", Int64.Type}, {"point_estimate", type number}, {"ci_lower", type number}, {"ci_upper", type number}, {"sample_size", Int64.Type}, {"method", type text}, {"grain", type text}, {"filter_scope", type text}, {"limitations", type text}, {"status", type text}, {"ship_key", type text}, {"sailing_key", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			in
+			    Typed
+

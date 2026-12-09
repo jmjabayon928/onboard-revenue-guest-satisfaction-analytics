@@ -1,0 +1,26 @@
+/// cabin_category
+table 'dim_cabin_category'
+
+	/// cabin_category_key: id; published source field.
+	column 'cabin_category_key'
+		dataType: string
+		sourceColumn: cabin_category_key
+		summarizeBy: none
+		isHidden
+
+	/// cabin_category: category; published source field.
+	column 'cabin_category'
+		dataType: string
+		sourceColumn: cabin_category
+		summarizeBy: none
+
+	partition 'dim_cabin_category' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""cabin_category_key"", t.""cabin_category"" from marts.dim_cabin_category t", {"select count(*)::bigint as violations from (select cabin_category_key from marts.dim_cabin_category group by cabin_category_key having count(*)<>1 or cabin_category_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"cabin_category_key", "cabin_category"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"cabin_category_key", type text}, {"cabin_category", type text}}, "en-US")
+			in
+			    Typed
+

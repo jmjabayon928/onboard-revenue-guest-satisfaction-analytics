@@ -1,0 +1,46 @@
+/// ship
+table 'dim_ship'
+
+	/// ship_key: id; published source field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// ship_id: id; published source field.
+	column 'ship_id'
+		dataType: string
+		sourceColumn: ship_id
+		summarizeBy: none
+
+	/// lower_berths: integer; published source field.
+	column 'lower_berths'
+		dataType: int64
+		sourceColumn: lower_berths
+		summarizeBy: none
+		formatString: #,0
+
+	/// max_capacity: integer; published source field.
+	column 'max_capacity'
+		dataType: int64
+		sourceColumn: max_capacity
+		summarizeBy: none
+		formatString: #,0
+
+	/// ship_name; published source or governed technical field.
+	column 'ship_name'
+		dataType: string
+		sourceColumn: ship_name
+		summarizeBy: none
+
+	partition 'dim_ship' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""ship_key"", t.""ship_id"", t.""lower_berths"", t.""max_capacity"", case t.ship_id when 'dawn' then 'Aurelia Dawn' when 'horizon' then 'Aurelia Horizon' else t.ship_id end as ship_name from marts.dim_ship t", {"select count(*)::bigint as violations from (select ship_key from marts.dim_ship group by ship_key having count(*)<>1 or ship_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"ship_key", "ship_id", "lower_berths", "max_capacity", "ship_name"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"ship_key", type text}, {"ship_id", type text}, {"lower_berths", Int64.Type}, {"max_capacity", Int64.Type}, {"ship_name", type text}}, "en-US")
+			in
+			    Typed
+

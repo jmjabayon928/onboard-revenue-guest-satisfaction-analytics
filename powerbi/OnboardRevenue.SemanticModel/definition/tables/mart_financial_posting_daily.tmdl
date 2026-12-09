@@ -1,0 +1,153 @@
+/// mart_financial_posting_daily
+table 'mart_financial_posting_daily'
+	isHidden
+
+	/// sailing_key; published source or governed technical field.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// ship_key; published source or governed technical field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// posting_date_key; published source or governed technical field.
+	column 'posting_date_key'
+		dataType: string
+		sourceColumn: posting_date_key
+		summarizeBy: none
+		isHidden
+
+	/// service_date_key; published source or governed technical field.
+	column 'service_date_key'
+		dataType: string
+		sourceColumn: service_date_key
+		summarizeBy: none
+		isHidden
+
+	/// difference_reason; published source or governed technical field.
+	column 'difference_reason'
+		dataType: string
+		sourceColumn: difference_reason
+		summarizeBy: none
+		isHidden
+
+	/// event_count; published source or governed technical field.
+	column 'event_count'
+		dataType: int64
+		sourceColumn: event_count
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// posting_net_amount; published source or governed technical field.
+	column 'posting_net_amount'
+		dataType: decimal
+		sourceColumn: posting_net_amount
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// posting_tax_amount; published source or governed technical field.
+	column 'posting_tax_amount'
+		dataType: decimal
+		sourceColumn: posting_tax_amount
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// posting_cost_basis; published source or governed technical field.
+	column 'posting_cost_basis'
+		dataType: decimal
+		sourceColumn: posting_cost_basis
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// posting_variable_cost; published source or governed technical field.
+	column 'posting_variable_cost'
+		dataType: decimal
+		sourceColumn: posting_variable_cost
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// service_net_revenue; published source or governed technical field.
+	column 'service_net_revenue'
+		dataType: decimal
+		sourceColumn: service_net_revenue
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// service_tax; published source or governed technical field.
+	column 'service_tax'
+		dataType: decimal
+		sourceColumn: service_tax
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// service_cogs; published source or governed technical field.
+	column 'service_cogs'
+		dataType: decimal
+		sourceColumn: service_cogs
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// service_variable_cost; published source or governed technical field.
+	column 'service_variable_cost'
+		dataType: decimal
+		sourceColumn: service_variable_cost
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// explained_net_difference; published source or governed technical field.
+	column 'explained_net_difference'
+		dataType: decimal
+		sourceColumn: explained_net_difference
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// explained_tax_difference; published source or governed technical field.
+	column 'explained_tax_difference'
+		dataType: decimal
+		sourceColumn: explained_tax_difference
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// explained_cost_difference; published source or governed technical field.
+	column 'explained_cost_difference'
+		dataType: decimal
+		sourceColumn: explained_cost_difference
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// explained_variable_difference; published source or governed technical field.
+	column 'explained_variable_difference'
+		dataType: decimal
+		sourceColumn: explained_variable_difference
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	partition 'mart_financial_posting_daily' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""sailing_key"", t.""ship_key"", t.""posting_date_key"", t.""service_date_key"", t.""difference_reason"", t.""event_count"", t.""posting_net_amount"", t.""posting_tax_amount"", t.""posting_cost_basis"", t.""posting_variable_cost"", t.""service_net_revenue"", t.""service_tax"", t.""service_cogs"", t.""service_variable_cost"", t.""explained_net_difference"", t.""explained_tax_difference"", t.""explained_cost_difference"", t.""explained_variable_difference"" from marts.mart_financial_posting_daily t", {"select count(*)::bigint as violations from (select 1 from marts.mart_financial_posting_daily t left join marts.dim_sailing l on t.sailing_key=l.sailing_key and t.ship_key=l.ship_key where l.sailing_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"sailing_key", "ship_key", "posting_date_key", "service_date_key", "difference_reason", "event_count", "posting_net_amount", "posting_tax_amount", "posting_cost_basis", "posting_variable_cost", "service_net_revenue", "service_tax", "service_cogs", "service_variable_cost", "explained_net_difference", "explained_tax_difference", "explained_cost_difference", "explained_variable_difference"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"sailing_key", type text}, {"ship_key", type text}, {"posting_date_key", type text}, {"service_date_key", type text}, {"difference_reason", type text}, {"event_count", Int64.Type}, {"posting_net_amount", Currency.Type}, {"posting_tax_amount", Currency.Type}, {"posting_cost_basis", Currency.Type}, {"posting_variable_cost", Currency.Type}, {"service_net_revenue", Currency.Type}, {"service_tax", Currency.Type}, {"service_cogs", Currency.Type}, {"service_variable_cost", Currency.Type}, {"explained_net_difference", Currency.Type}, {"explained_tax_difference", Currency.Type}, {"explained_cost_difference", Currency.Type}, {"explained_variable_difference", Currency.Type}}, "en-US")
+			in
+			    Typed
+

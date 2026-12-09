@@ -1,0 +1,348 @@
+/// event_id
+table 'fct_transaction_line'
+	isHidden
+
+	/// event_id: id; published source field.
+	column 'event_id'
+		dataType: string
+		sourceColumn: event_id
+		summarizeBy: none
+		isHidden
+
+	/// Original sale receipt on sale and linked non-sale rows; null for standalone adjustment; only sale flag contributes receipt counts.
+	column 'receipt_id'
+		dataType: string
+		sourceColumn: receipt_id
+		summarizeBy: none
+		isHidden
+
+	/// original_sale_line_id: id; published source field.
+	column 'original_sale_line_id'
+		dataType: string
+		sourceColumn: original_sale_line_id
+		summarizeBy: none
+		isHidden
+
+	/// guest_key: id; published source field.
+	column 'guest_key'
+		dataType: string
+		sourceColumn: guest_key
+		summarizeBy: none
+		isHidden
+
+	/// sailing_key: id; published source field.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// product_key: id; published source field.
+	column 'product_key'
+		dataType: string
+		sourceColumn: product_key
+		summarizeBy: none
+		isHidden
+
+	/// venue_key: id; published source field.
+	column 'venue_key'
+		dataType: string
+		sourceColumn: venue_key
+		summarizeBy: none
+		isHidden
+
+	/// revenue_center_key: id; published source field.
+	column 'revenue_center_key'
+		dataType: string
+		sourceColumn: revenue_center_key
+		summarizeBy: none
+		isHidden
+
+	/// purchase_date_key: id; published source field.
+	column 'purchase_date_key'
+		dataType: string
+		sourceColumn: purchase_date_key
+		summarizeBy: none
+		isHidden
+
+	/// service_date_key: id; published source field.
+	column 'service_date_key'
+		dataType: string
+		sourceColumn: service_date_key
+		summarizeBy: none
+		isHidden
+
+	/// posting_date_key: id; published source field.
+	column 'posting_date_key'
+		dataType: string
+		sourceColumn: posting_date_key
+		summarizeBy: none
+		isHidden
+
+	/// event_at: ts; published source field.
+	column 'event_at'
+		dataType: dateTime
+		sourceColumn: event_at
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	/// hour_key: id; published source field.
+	column 'hour_key'
+		dataType: string
+		sourceColumn: hour_key
+		summarizeBy: none
+		isHidden
+
+	/// transaction_guest_version_key: id; published source field.
+	column 'transaction_guest_version_key'
+		dataType: string
+		sourceColumn: transaction_guest_version_key
+		summarizeBy: none
+		isHidden
+
+	/// embark_guest_version_key: id; published source field.
+	column 'embark_guest_version_key'
+		dataType: string
+		sourceColumn: embark_guest_version_key
+		summarizeBy: none
+		isHidden
+
+	/// channel_key: id; published source field.
+	column 'channel_key'
+		dataType: string
+		sourceColumn: channel_key
+		summarizeBy: none
+		isHidden
+
+	/// event_type: enum(sale,refund,adjustment); published source field.
+	column 'event_type'
+		dataType: string
+		sourceColumn: event_type
+		summarizeBy: none
+		isHidden
+
+	/// Per-event recognized component per sources.json financial_event_policy.mart_projection; nonnegative. Zero on event types for which component is not applicable.
+	column 'gross_sales'
+		dataType: decimal
+		sourceColumn: gross_sales
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Per-event recognized component per sources.json financial_event_policy.mart_projection; nonnegative. Zero on event types for which component is not applicable.
+	column 'discount_amount'
+		dataType: decimal
+		sourceColumn: discount_amount
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Per-event recognized component per sources.json financial_event_policy.mart_projection; nonnegative. Zero on event types for which component is not applicable.
+	column 'refund_amount'
+		dataType: decimal
+		sourceColumn: refund_amount
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Per-event recognized component per sources.json financial_event_policy.mart_projection; signed where applicable. Zero on event types for which component is not applicable.
+	column 'net_adjustment'
+		dataType: decimal
+		sourceColumn: net_adjustment
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// net_revenue: money; published source field.
+	column 'net_revenue'
+		dataType: decimal
+		sourceColumn: net_revenue
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Per-event recognized component per sources.json financial_event_policy.mart_projection; signed where applicable. Zero on event types for which component is not applicable.
+	column 'tax_collected'
+		dataType: decimal
+		sourceColumn: tax_collected
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Per-event recognized component per sources.json financial_event_policy.mart_projection; signed where applicable. Zero on event types for which component is not applicable.
+	column 'recognized_cogs'
+		dataType: decimal
+		sourceColumn: recognized_cogs
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Per-event recognized component per sources.json financial_event_policy.mart_projection; signed where applicable. Zero on event types for which component is not applicable.
+	column 'other_variable_cost'
+		dataType: decimal
+		sourceColumn: other_variable_cost
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// completed_sale_receipt: bool; published source field.
+	column 'completed_sale_receipt'
+		dataType: boolean
+		sourceColumn: completed_sale_receipt
+		summarizeBy: none
+		isHidden
+
+	/// ship_key: id; published source field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Unique original sale line identity on sale only; linked non-sale rows use original_sale_line_id.
+	column 'sale_line_id'
+		dataType: string
+		sourceColumn: sale_line_id
+		summarizeBy: none
+		isHidden
+
+	/// Original purchase timestamp on sale and linked non-sale rows; null for standalone adjustment.
+	column 'purchase_at'
+		dataType: dateTime
+		sourceColumn: purchase_at
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	/// Positive original sale quantity on sale row only; null on refund and adjustment.
+	column 'quantity'
+		dataType: double
+		sourceColumn: quantity
+		summarizeBy: none
+		isHidden
+
+	/// Tax-exclusive company unit price on sale row only; null on refund and adjustment.
+	column 'unit_price'
+		dataType: decimal
+		sourceColumn: unit_price
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Informational sale-only booking value, not recognized revenue.
+	column 'booking_value'
+		dataType: decimal
+		sourceColumn: booking_value
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// commercial_model: category; published source field.
+	column 'commercial_model'
+		dataType: string
+		sourceColumn: commercial_model
+		summarizeBy: none
+		isHidden
+
+	/// Published recognized events have delivered service; never-delivered lifecycle stays in controls.
+	column 'service_status'
+		dataType: string
+		sourceColumn: service_status
+		summarizeBy: none
+		isHidden
+
+	/// cabin_category_key: id; published source field.
+	column 'cabin_category_key'
+		dataType: string
+		sourceColumn: cabin_category_key
+		summarizeBy: none
+		isHidden
+
+	/// party_type_key: id; published source field.
+	column 'party_type_key'
+		dataType: string
+		sourceColumn: party_type_key
+		summarizeBy: none
+		isHidden
+
+	/// booking_channel_key: id; published source field.
+	column 'booking_channel_key'
+		dataType: string
+		sourceColumn: booking_channel_key
+		summarizeBy: none
+		isHidden
+
+	/// positive_completed_purchase: boolean; published source field.
+	column 'positive_completed_purchase'
+		dataType: boolean
+		sourceColumn: positive_completed_purchase
+		summarizeBy: none
+		isHidden
+
+	/// embark_loyalty_tier_key: id; published source field.
+	column 'embark_loyalty_tier_key'
+		dataType: string
+		sourceColumn: embark_loyalty_tier_key
+		summarizeBy: none
+		isHidden
+
+	/// Stable synthetic approval/evidence reference; mandatory for adjustment, null otherwise.
+	column 'adjustment_authority_ref'
+		dataType: string
+		sourceColumn: adjustment_authority_ref
+		summarizeBy: none
+		isHidden
+
+	/// Required for void, refund, adjustment and cancelled/unfulfilled sale; documents lifecycle, reversal and commercial reason.
+	column 'reason_code'
+		dataType: string
+		sourceColumn: reason_code
+		summarizeBy: none
+		isHidden
+
+	/// guest_sailing_id; published source or governed technical field.
+	column 'guest_sailing_id'
+		dataType: string
+		sourceColumn: guest_sailing_id
+		summarizeBy: none
+		isHidden
+
+	/// eligible_guest_sailing; published source or governed technical field.
+	column 'eligible_guest_sailing'
+		dataType: boolean
+		sourceColumn: eligible_guest_sailing
+		summarizeBy: none
+		isHidden
+
+	/// precruise_purchase; published source or governed technical field.
+	column 'precruise_purchase'
+		dataType: boolean
+		sourceColumn: precruise_purchase
+		summarizeBy: none
+		isHidden
+
+	/// transaction_loyalty_tier_key; published source or governed technical field.
+	column 'transaction_loyalty_tier_key'
+		dataType: string
+		sourceColumn: transaction_loyalty_tier_key
+		summarizeBy: none
+		isHidden
+
+	/// day_type; published source or governed technical field.
+	column 'day_type'
+		dataType: string
+		sourceColumn: day_type
+		summarizeBy: none
+		isHidden
+
+	partition 'fct_transaction_line' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""event_id"", t.""receipt_id"", t.""original_sale_line_id"", t.""guest_key"", t.""sailing_key"", t.""product_key"", t.""venue_key"", t.""revenue_center_key"", t.""purchase_date_key"", t.""service_date_key"", t.""posting_date_key"", t.""event_at"", t.""hour_key"", t.""transaction_guest_version_key"", t.""embark_guest_version_key"", t.""channel_key"", t.""event_type"", t.""gross_sales"", t.""discount_amount"", t.""refund_amount"", t.""net_adjustment"", t.""net_revenue"", t.""tax_collected"", t.""recognized_cogs"", t.""other_variable_cost"", t.""completed_sale_receipt"", t.""ship_key"", t.""sale_line_id"", t.""purchase_at"", t.""quantity"", t.""unit_price"", t.""booking_value"", t.""commercial_model"", t.""service_status"", t.""cabin_category_key"", t.""party_type_key"", t.""booking_channel_key"", t.""positive_completed_purchase"", t.""embark_loyalty_tier_key"", t.""adjustment_authority_ref"", t.""reason_code"",length(t.guest_key)::text || ':' || t.guest_key || length(t.sailing_key)::text || ':' || t.sailing_key as guest_sailing_id,g.eligible as eligible_guest_sailing,coalesce(t.positive_completed_purchase and t.purchase_at<s.embark_at,false) as precruise_purchase,v.loyalty_tier_key as transaction_loyalty_tier_key,d.day_type from marts.fct_transaction_line t left join marts.fct_guest_sailing g using(guest_key,sailing_key) left join marts.dim_sailing s on t.sailing_key=s.sailing_key left join marts.dim_guest_version v on t.transaction_guest_version_key=v.guest_version_key left join marts.mart_sailing_day_context d on t.sailing_key=d.sailing_key and t.service_date_key=d.date_key", {"select count(*)::bigint as violations from (select 1 from marts.fct_transaction_line t left join marts.dim_sailing l on t.sailing_key=l.sailing_key and t.ship_key=l.ship_key where l.sailing_key is null) violations", "select count(*)::bigint as violations from (select guest_key, sailing_key from marts.fct_guest_sailing group by guest_key, sailing_key having count(*)<>1 or guest_key is null or sailing_key is null) violations", "select count(*)::bigint as violations from (select guest_version_key from marts.dim_guest_version group by guest_version_key having count(*)<>1 or guest_version_key is null) violations", "select count(*)::bigint as violations from (select sailing_key, date_key from marts.mart_sailing_day_context group by sailing_key, date_key having count(*)<>1 or sailing_key is null or date_key is null) violations", "select count(*)::bigint as violations from (select 1 from marts.fct_transaction_line t left join marts.fct_guest_sailing l on t.guest_key=l.guest_key and t.sailing_key=l.sailing_key and t.ship_key=l.ship_key where l.guest_key is null) violations", "select count(*)::bigint as violations from (select 1 from marts.fct_transaction_line t left join marts.dim_guest_version l on t.transaction_guest_version_key=l.guest_version_key where l.guest_version_key is null) violations", "select count(*)::bigint as violations from (select 1 from marts.fct_transaction_line t left join marts.mart_sailing_day_context l on t.sailing_key=l.sailing_key and t.service_date_key=l.date_key where l.sailing_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"event_id", "receipt_id", "original_sale_line_id", "guest_key", "sailing_key", "product_key", "venue_key", "revenue_center_key", "purchase_date_key", "service_date_key", "posting_date_key", "event_at", "hour_key", "transaction_guest_version_key", "embark_guest_version_key", "channel_key", "event_type", "gross_sales", "discount_amount", "refund_amount", "net_adjustment", "net_revenue", "tax_collected", "recognized_cogs", "other_variable_cost", "completed_sale_receipt", "ship_key", "sale_line_id", "purchase_at", "quantity", "unit_price", "booking_value", "commercial_model", "service_status", "cabin_category_key", "party_type_key", "booking_channel_key", "positive_completed_purchase", "embark_loyalty_tier_key", "adjustment_authority_ref", "reason_code", "guest_sailing_id", "eligible_guest_sailing", "precruise_purchase", "transaction_loyalty_tier_key", "day_type"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"event_id", type text}, {"receipt_id", type text}, {"original_sale_line_id", type text}, {"guest_key", type text}, {"sailing_key", type text}, {"product_key", type text}, {"venue_key", type text}, {"revenue_center_key", type text}, {"purchase_date_key", type text}, {"service_date_key", type text}, {"posting_date_key", type text}, {"event_at", type datetime}, {"hour_key", type text}, {"transaction_guest_version_key", type text}, {"embark_guest_version_key", type text}, {"channel_key", type text}, {"event_type", type text}, {"gross_sales", Currency.Type}, {"discount_amount", Currency.Type}, {"refund_amount", Currency.Type}, {"net_adjustment", Currency.Type}, {"net_revenue", Currency.Type}, {"tax_collected", Currency.Type}, {"recognized_cogs", Currency.Type}, {"other_variable_cost", Currency.Type}, {"completed_sale_receipt", type logical}, {"ship_key", type text}, {"sale_line_id", type text}, {"purchase_at", type datetime}, {"quantity", type number}, {"unit_price", Currency.Type}, {"booking_value", Currency.Type}, {"commercial_model", type text}, {"service_status", type text}, {"cabin_category_key", type text}, {"party_type_key", type text}, {"booking_channel_key", type text}, {"positive_completed_purchase", type logical}, {"embark_loyalty_tier_key", type text}, {"adjustment_authority_ref", type text}, {"reason_code", type text}, {"guest_sailing_id", type text}, {"eligible_guest_sailing", type logical}, {"precruise_purchase", type logical}, {"transaction_loyalty_tier_key", type text}, {"day_type", type text}}, "en-US")
+			in
+			    Typed
+

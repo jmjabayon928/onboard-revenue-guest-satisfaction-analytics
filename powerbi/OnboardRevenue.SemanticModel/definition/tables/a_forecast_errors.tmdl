@@ -1,0 +1,201 @@
+/// Accepted analytical export; original grain and scope
+table 'a_forecast_errors'
+
+	/// Original forecast_errors field model; use declared grain, scope and estimand.
+	column 'model'
+		dataType: string
+		sourceColumn: model
+		summarizeBy: none
+
+	/// Original forecast_errors field split; use declared grain, scope and estimand.
+	column 'split'
+		dataType: string
+		sourceColumn: split
+		summarizeBy: none
+
+	/// Original forecast_errors field n; use declared grain, scope and estimand.
+	column 'n'
+		dataType: int64
+		sourceColumn: n
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original forecast_errors field status; use declared grain, scope and estimand.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Original forecast_errors field mae; use declared grain, scope and estimand.
+	column 'mae'
+		dataType: double
+		sourceColumn: mae
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_errors field rmse; use declared grain, scope and estimand.
+	column 'rmse'
+		dataType: double
+		sourceColumn: rmse
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_errors field wape; use declared grain, scope and estimand.
+	column 'wape'
+		dataType: double
+		sourceColumn: wape
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_errors field mase; use declared grain, scope and estimand.
+	column 'mase'
+		dataType: double
+		sourceColumn: mase
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_errors field bias; use declared grain, scope and estimand.
+	column 'bias'
+		dataType: double
+		sourceColumn: bias
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_errors field mape; use declared grain, scope and estimand.
+	column 'mape'
+		dataType: double
+		sourceColumn: mape
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_errors field actual_abs_sum; use declared grain, scope and estimand.
+	column 'actual_abs_sum'
+		dataType: double
+		sourceColumn: actual_abs_sum
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_errors field mase_valid_n; use declared grain, scope and estimand.
+	column 'mase_valid_n'
+		dataType: int64
+		sourceColumn: mase_valid_n
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original forecast_errors field mape_valid_n; use declared grain, scope and estimand.
+	column 'mape_valid_n'
+		dataType: int64
+		sourceColumn: mape_valid_n
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original forecast_errors field ship_key; use declared grain, scope and estimand.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_errors field uncertainty; use declared grain, scope and estimand.
+	column 'uncertainty'
+		dataType: string
+		sourceColumn: uncertainty
+		summarizeBy: none
+
+	/// Original forecast_errors field grain; use declared grain, scope and estimand.
+	column 'grain'
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	/// Original forecast_errors field method; use declared grain, scope and estimand.
+	column 'method'
+		dataType: string
+		sourceColumn: method
+		summarizeBy: none
+
+	/// Original forecast_errors field units; use declared grain, scope and estimand.
+	column 'units'
+		dataType: string
+		sourceColumn: units
+		summarizeBy: none
+
+	/// Original forecast_errors field valid_filter_scope; use declared grain, scope and estimand.
+	column 'valid_filter_scope'
+		dataType: string
+		sourceColumn: valid_filter_scope
+		summarizeBy: none
+
+	/// Original forecast_errors field environment; use declared grain, scope and estimand.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+
+	/// Original forecast_errors field run_id; use declared grain, scope and estimand.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	/// Original forecast_errors field build_id; use declared grain, scope and estimand.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+
+	/// Original forecast_errors field cutoff; use declared grain, scope and estimand.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original forecast_errors field manifest_sha256; use declared grain, scope and estimand.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+
+	/// Original forecast_errors field warehouse_git_commit; use declared grain, scope and estimand.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+
+	/// Original forecast_errors field warehouse_git_tree; use declared grain, scope and estimand.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+
+	/// Original forecast_errors field notebook_git_commit; use declared grain, scope and estimand.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+
+	/// Original forecast_errors field notebook_git_tree; use declared grain, scope and estimand.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+
+	/// Original forecast_errors field notebook_git_clean; use declared grain, scope and estimand.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+
+	partition 'a_forecast_errors' = m
+		mode: import
+		source =
+			let
+			    Source = ReadAnalytical("forecast_errors", {"model", "split", "n", "status", "mae", "rmse", "wape", "mase", "bias", "mape", "actual_abs_sum", "mase_valid_n", "mape_valid_n", "ship_key", "uncertainty", "grain", "method", "units", "valid_filter_scope", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
+			    Typed = Table.TransformColumnTypes(Source, {{"model", type text}, {"split", type text}, {"n", Int64.Type}, {"status", type text}, {"mae", type number}, {"rmse", type number}, {"wape", type number}, {"mase", type number}, {"bias", type number}, {"mape", type number}, {"actual_abs_sum", type number}, {"mase_valid_n", Int64.Type}, {"mape_valid_n", Int64.Type}, {"ship_key", type text}, {"uncertainty", type text}, {"grain", type text}, {"method", type text}, {"units", type text}, {"valid_filter_scope", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			in
+			    Typed
+

@@ -1,0 +1,153 @@
+/// Accepted analytical export; original grain and scope
+table 'a_promotion_commercial_context'
+
+	/// Original promotion_commercial_context field ship_key; use declared grain, scope and estimand.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_commercial_context field window_label; use declared grain, scope and estimand.
+	column 'window_label'
+		dataType: string
+		sourceColumn: window_label
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field sailings_with_events; use declared grain, scope and estimand.
+	column 'sailings_with_events'
+		dataType: int64
+		sourceColumn: sailings_with_events
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_commercial_context field observed_sale_receipts; use declared grain, scope and estimand.
+	column 'observed_sale_receipts'
+		dataType: int64
+		sourceColumn: observed_sale_receipts
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_commercial_context field observed_sale_units; use declared grain, scope and estimand.
+	column 'observed_sale_units'
+		dataType: double
+		sourceColumn: observed_sale_units
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_commercial_context field observed_net_revenue; use declared grain, scope and estimand.
+	column 'observed_net_revenue'
+		dataType: decimal
+		sourceColumn: observed_net_revenue
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Original promotion_commercial_context field status; use declared grain, scope and estimand.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field grain; use declared grain, scope and estimand.
+	column 'grain'
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field method; use declared grain, scope and estimand.
+	column 'method'
+		dataType: string
+		sourceColumn: method
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field units; use declared grain, scope and estimand.
+	column 'units'
+		dataType: string
+		sourceColumn: units
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field uncertainty; use declared grain, scope and estimand.
+	column 'uncertainty'
+		dataType: string
+		sourceColumn: uncertainty
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field valid_filter_scope; use declared grain, scope and estimand.
+	column 'valid_filter_scope'
+		dataType: string
+		sourceColumn: valid_filter_scope
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field environment; use declared grain, scope and estimand.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field run_id; use declared grain, scope and estimand.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field build_id; use declared grain, scope and estimand.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field cutoff; use declared grain, scope and estimand.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original promotion_commercial_context field manifest_sha256; use declared grain, scope and estimand.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field warehouse_git_commit; use declared grain, scope and estimand.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field warehouse_git_tree; use declared grain, scope and estimand.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field notebook_git_commit; use declared grain, scope and estimand.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field notebook_git_tree; use declared grain, scope and estimand.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+
+	/// Original promotion_commercial_context field notebook_git_clean; use declared grain, scope and estimand.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+
+	partition 'a_promotion_commercial_context' = m
+		mode: import
+		source =
+			let
+			    Source = ReadAnalytical("promotion_commercial_context", {"ship_key", "window_label", "sailings_with_events", "observed_sale_receipts", "observed_sale_units", "observed_net_revenue", "status", "grain", "method", "units", "uncertainty", "valid_filter_scope", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
+			    Typed = Table.TransformColumnTypes(Source, {{"ship_key", type text}, {"window_label", type text}, {"sailings_with_events", Int64.Type}, {"observed_sale_receipts", Int64.Type}, {"observed_sale_units", type number}, {"observed_net_revenue", Currency.Type}, {"status", type text}, {"grain", type text}, {"method", type text}, {"units", type text}, {"uncertainty", type text}, {"valid_filter_scope", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			in
+			    Typed
+

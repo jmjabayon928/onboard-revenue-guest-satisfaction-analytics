@@ -1,0 +1,27 @@
+/// hour
+table 'dim_hour'
+
+	/// hour_key: id; published source field.
+	column 'hour_key'
+		dataType: string
+		sourceColumn: hour_key
+		summarizeBy: none
+		isHidden
+
+	/// local_hour: integer; published source field.
+	column 'local_hour'
+		dataType: int64
+		sourceColumn: local_hour
+		summarizeBy: none
+		formatString: #,0
+
+	partition 'dim_hour' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""hour_key"", t.""local_hour"" from marts.dim_hour t", {"select count(*)::bigint as violations from (select hour_key from marts.dim_hour group by hour_key having count(*)<>1 or hour_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"hour_key", "local_hour"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"hour_key", type text}, {"local_hour", Int64.Type}}, "en-US")
+			in
+			    Typed
+

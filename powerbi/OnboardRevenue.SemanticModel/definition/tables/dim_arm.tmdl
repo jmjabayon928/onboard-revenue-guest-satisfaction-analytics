@@ -1,0 +1,19 @@
+/// arm
+table 'dim_arm'
+
+	/// arm; published source or governed technical field.
+	column 'arm'
+		dataType: string
+		sourceColumn: arm
+		summarizeBy: none
+
+	partition 'dim_arm' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select arm from (values ('control'),('treatment')) as allowed(arm)", {"select count(*)::bigint as violations from marts.fct_campaign_exposure where arm is null or arm not in ('control','treatment')"}),
+			    Selected = Table.SelectColumns(Source, {"arm"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"arm", type text}}, "en-US")
+			in
+			    Typed
+

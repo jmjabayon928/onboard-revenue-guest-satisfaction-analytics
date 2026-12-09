@@ -1,0 +1,26 @@
+/// revenue_center
+table 'dim_revenue_center'
+
+	/// revenue_center_key: id; published source field.
+	column 'revenue_center_key'
+		dataType: string
+		sourceColumn: revenue_center_key
+		summarizeBy: none
+		isHidden
+
+	/// revenue_center: category; published source field.
+	column 'revenue_center'
+		dataType: string
+		sourceColumn: revenue_center
+		summarizeBy: none
+
+	partition 'dim_revenue_center' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""revenue_center_key"", t.""revenue_center"" from marts.dim_revenue_center t", {"select count(*)::bigint as violations from (select revenue_center_key from marts.dim_revenue_center group by revenue_center_key having count(*)<>1 or revenue_center_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"revenue_center_key", "revenue_center"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"revenue_center_key", type text}, {"revenue_center", type text}}, "en-US")
+			in
+			    Typed
+

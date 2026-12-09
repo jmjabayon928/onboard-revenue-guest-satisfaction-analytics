@@ -1,0 +1,255 @@
+/// Accepted analytical export; original grain and scope
+table 'a_promotion_campaign_funnel'
+
+	/// Original promotion_campaign_funnel field ship_key; use declared grain, scope and estimand.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_campaign_funnel field promotion_key; use declared grain, scope and estimand.
+	column 'promotion_key'
+		dataType: string
+		sourceColumn: promotion_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_campaign_funnel field campaign_key; use declared grain, scope and estimand.
+	column 'campaign_key'
+		dataType: string
+		sourceColumn: campaign_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_campaign_funnel field campaign_channel; use declared grain, scope and estimand.
+	column 'campaign_channel'
+		dataType: string
+		sourceColumn: campaign_channel
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field arm; use declared grain, scope and estimand.
+	column 'arm'
+		dataType: string
+		sourceColumn: arm
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field eligible_assigned; use declared grain, scope and estimand.
+	column 'eligible_assigned'
+		dataType: int64
+		sourceColumn: eligible_assigned
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_campaign_funnel field unique_guests; use declared grain, scope and estimand.
+	column 'unique_guests'
+		dataType: int64
+		sourceColumn: unique_guests
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_campaign_funnel field assignment_units; use declared grain, scope and estimand.
+	column 'assignment_units'
+		dataType: int64
+		sourceColumn: assignment_units
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_campaign_funnel field independent_sailings; use declared grain, scope and estimand.
+	column 'independent_sailings'
+		dataType: int64
+		sourceColumn: independent_sailings
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_campaign_funnel field unique_reached_guests; use declared grain, scope and estimand.
+	column 'unique_reached_guests'
+		dataType: int64
+		sourceColumn: unique_reached_guests
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_campaign_funnel field exposed; use declared grain, scope and estimand.
+	column 'exposed'
+		dataType: int64
+		sourceColumn: exposed
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_campaign_funnel field exposed_rate; use declared grain, scope and estimand.
+	column 'exposed_rate'
+		dataType: double
+		sourceColumn: exposed_rate
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_campaign_funnel field engaged; use declared grain, scope and estimand.
+	column 'engaged'
+		dataType: int64
+		sourceColumn: engaged
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_campaign_funnel field engaged_rate; use declared grain, scope and estimand.
+	column 'engaged_rate'
+		dataType: double
+		sourceColumn: engaged_rate
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_campaign_funnel field redeemed; use declared grain, scope and estimand.
+	column 'redeemed'
+		dataType: int64
+		sourceColumn: redeemed
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_campaign_funnel field redeemed_rate; use declared grain, scope and estimand.
+	column 'redeemed_rate'
+		dataType: double
+		sourceColumn: redeemed_rate
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_campaign_funnel field converted; use declared grain, scope and estimand.
+	column 'converted'
+		dataType: int64
+		sourceColumn: converted
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_campaign_funnel field converted_rate; use declared grain, scope and estimand.
+	column 'converted_rate'
+		dataType: double
+		sourceColumn: converted_rate
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_campaign_funnel field conversion_among_reached; use declared grain, scope and estimand.
+	column 'conversion_among_reached'
+		dataType: double
+		sourceColumn: conversion_among_reached
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_campaign_funnel field status; use declared grain, scope and estimand.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field offer_name; use declared grain, scope and estimand.
+	column 'offer_name'
+		dataType: string
+		sourceColumn: offer_name
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field grain; use declared grain, scope and estimand.
+	column 'grain'
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field method; use declared grain, scope and estimand.
+	column 'method'
+		dataType: string
+		sourceColumn: method
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field units; use declared grain, scope and estimand.
+	column 'units'
+		dataType: string
+		sourceColumn: units
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field uncertainty; use declared grain, scope and estimand.
+	column 'uncertainty'
+		dataType: string
+		sourceColumn: uncertainty
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field valid_filter_scope; use declared grain, scope and estimand.
+	column 'valid_filter_scope'
+		dataType: string
+		sourceColumn: valid_filter_scope
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field environment; use declared grain, scope and estimand.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field run_id; use declared grain, scope and estimand.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field build_id; use declared grain, scope and estimand.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field cutoff; use declared grain, scope and estimand.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original promotion_campaign_funnel field manifest_sha256; use declared grain, scope and estimand.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field warehouse_git_commit; use declared grain, scope and estimand.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field warehouse_git_tree; use declared grain, scope and estimand.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field notebook_git_commit; use declared grain, scope and estimand.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field notebook_git_tree; use declared grain, scope and estimand.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+
+	/// Original promotion_campaign_funnel field notebook_git_clean; use declared grain, scope and estimand.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+
+	partition 'a_promotion_campaign_funnel' = m
+		mode: import
+		source =
+			let
+			    Source = ReadAnalytical("promotion_campaign_funnel", {"ship_key", "promotion_key", "campaign_key", "campaign_channel", "arm", "eligible_assigned", "unique_guests", "assignment_units", "independent_sailings", "unique_reached_guests", "exposed", "exposed_rate", "engaged", "engaged_rate", "redeemed", "redeemed_rate", "converted", "converted_rate", "conversion_among_reached", "status", "offer_name", "grain", "method", "units", "uncertainty", "valid_filter_scope", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
+			    Typed = Table.TransformColumnTypes(Source, {{"ship_key", type text}, {"promotion_key", type text}, {"campaign_key", type text}, {"campaign_channel", type text}, {"arm", type text}, {"eligible_assigned", Int64.Type}, {"unique_guests", Int64.Type}, {"assignment_units", Int64.Type}, {"independent_sailings", Int64.Type}, {"unique_reached_guests", Int64.Type}, {"exposed", Int64.Type}, {"exposed_rate", type number}, {"engaged", Int64.Type}, {"engaged_rate", type number}, {"redeemed", Int64.Type}, {"redeemed_rate", type number}, {"converted", Int64.Type}, {"converted_rate", type number}, {"conversion_among_reached", type number}, {"status", type text}, {"offer_name", type text}, {"grain", type text}, {"method", type text}, {"units", type text}, {"uncertainty", type text}, {"valid_filter_scope", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			in
+			    Typed
+

@@ -1,0 +1,53 @@
+expression WarehouseServer =
+		"localhost:55433" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression WarehouseDatabase =
+		"aurelia_release_full" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression AnalyticalImportRoot =
+		"SET_VALIDATED_IMPORT_ROOT" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression ReadWarehouse =
+		(sql as text, checks as list) as table =>
+		let
+		    Database = PostgreSQL.Database(WarehouseServer, WarehouseDatabase, [CreateNavigationProperties=false]),
+		    Violations = List.Transform(checks, each Value.NativeQuery(Database, _){0}[violations]),
+		    Valid = List.AllTrue(List.Transform(Violations, each _ = 0)),
+		    Result = if Valid then Value.NativeQuery(Database, sql) else error "Warehouse lookup/cardinality/ship validation failed"
+		in
+		    Result
+
+expression ValidatedManifest =
+		let
+		    Manifest = Json.Document(File.Contents(AnalyticalImportRoot & "/import_manifest.json")),
+		    RequiredIdentity = {"environment","run_id","build_id","cutoff","manifest_sha256","warehouse_git_commit","warehouse_git_tree","notebook_git_commit","notebook_git_tree","notebook_git_clean"},
+		    ExpectedExports = {"n01_inventory", "n01_date_roles", "n01_coverage", "n01_missingness", "n01_reconciliation", "n01_quality", "n01_commercial", "n01_budget", "n01_yoy", "n01_purchases", "n01_operations", "n01_segments", "n01_segment_adjusted", "n01_spend_distribution", "n01_cross_sell", "n01_spa", "n01_dining_revenue", "n01_dining_budget", "n01_dining_ratings", "n01_dining_comparison", "promotion_campaign_funnel", "promotion_evaluation", "promotion_diagnostics", "promotion_instance_support", "promotion_measurement", "promotion_placebo", "promotion_overlap", "promotion_commercial_context", "promotion_spa_capacity", "n03_satisfaction_metrics", "n03_response_diagnostics", "n03_score_spend", "n03_spending_associations", "n03_venue_experience", "n03_issue_associations", "n03_issue_severity", "n03_dining_ratings", "n03_dining_comparison", "forecast_vintage_risk", "forecast_history", "forecast_backtesting", "forecast_errors", "forecast_next_quarter"},
+		    Id = Manifest[identity],
+		    Valid = Manifest[schema_version] = 1 and Manifest[status] = "validated" and
+		        Record.HasFields(Id, RequiredIdentity) and Id[environment] = "release-full" and Id[notebook_git_clean] = true and
+		        Text.Length(Manifest[package_sha256]) = 64 and
+		        List.IsEmpty(List.Difference(ExpectedExports, Record.FieldNames(Manifest[exports]))) and
+		        List.IsEmpty(List.Difference(Record.FieldNames(Manifest[exports]), ExpectedExports)),
+		    Result = if Valid then Manifest else error "Unvalidated or incompatible analytical import manifest"
+		in
+		    Result
+
+expression ReadAnalytical =
+		(exportName as text, expectedColumns as list) as table =>
+		let
+		    Manifest = ValidatedManifest,
+		    Entry = Record.Field(Manifest[exports], exportName),
+		    Filename = exportName & ".json",
+		    ValidEntry = Entry[file] = Filename and Value.Equals(Entry[columns], expectedColumns) and Text.Length(Entry[sha256]) = 64 and Entry[row_count] >= 0,
+		    Document = if ValidEntry then Json.Document(File.Contents(AnalyticalImportRoot & "/" & Filename)) else error "Invalid analytical manifest entry",
+		    Identity = Manifest[identity],
+		    IdentityKeys = Record.FieldNames(Identity),
+		    Records = Document[rows],
+		    ValidRecords = List.AllTrue(List.Transform(Records, (r) =>
+		        Value.Equals(List.Sort(Record.FieldNames(r)), List.Sort(expectedColumns)) and
+		        List.AllTrue(List.Transform(IdentityKeys, (k) => Record.HasFields(r,k) and Value.Equals(Record.Field(r,k), Record.Field(Identity,k)))))),
+		    Valid = Value.Equals(Document[identity], Identity) and Value.Equals(Document[columns], expectedColumns) and List.Count(Records) = Entry[row_count] and ValidRecords,
+		    Result = if Valid then Table.FromRecords(Records, expectedColumns, MissingField.Error) else error "Analytical identity, row schema or count mismatch"
+		in
+		    Result
+

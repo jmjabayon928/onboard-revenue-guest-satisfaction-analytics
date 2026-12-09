@@ -1,0 +1,78 @@
+/// date_key,sailing_key,embark_loyalty_tier_key,cabin_category_key,party_type_key,channel_key
+table 'mart_bi_pcd_aggregate'
+	isHidden
+
+	/// date_key: id; published source field.
+	column 'date_key'
+		dataType: string
+		sourceColumn: date_key
+		summarizeBy: none
+		isHidden
+
+	/// sailing_key: id; published source field.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// ship_key: id; published source field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// embark_loyalty_tier_key: id; published source field.
+	column 'embark_loyalty_tier_key'
+		dataType: string
+		sourceColumn: embark_loyalty_tier_key
+		summarizeBy: none
+		isHidden
+
+	/// cabin_category_key: id; published source field.
+	column 'cabin_category_key'
+		dataType: string
+		sourceColumn: cabin_category_key
+		summarizeBy: none
+		isHidden
+
+	/// party_type_key: id; published source field.
+	column 'party_type_key'
+		dataType: string
+		sourceColumn: party_type_key
+		summarizeBy: none
+		isHidden
+
+	/// channel_key: id; published source field.
+	column 'channel_key'
+		dataType: string
+		sourceColumn: channel_key
+		summarizeBy: none
+		isHidden
+
+	/// pcd: integer; published source field.
+	column 'pcd'
+		dataType: int64
+		sourceColumn: pcd
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// day_type; published source or governed technical field.
+	column 'day_type'
+		dataType: string
+		sourceColumn: day_type
+		summarizeBy: none
+		isHidden
+
+	partition 'mart_bi_pcd_aggregate' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""date_key"", t.""sailing_key"", t.""ship_key"", t.""embark_loyalty_tier_key"", t.""cabin_category_key"", t.""party_type_key"", t.""channel_key"", t.""pcd"",d.day_type from marts.mart_bi_pcd_aggregate t left join marts.mart_sailing_day_context d on t.sailing_key=d.sailing_key and t.date_key=d.date_key", {"select count(*)::bigint as violations from (select 1 from marts.mart_bi_pcd_aggregate t left join marts.dim_sailing l on t.sailing_key=l.sailing_key and t.ship_key=l.ship_key where l.sailing_key is null) violations", "select count(*)::bigint as violations from (select sailing_key, date_key from marts.mart_sailing_day_context group by sailing_key, date_key having count(*)<>1 or sailing_key is null or date_key is null) violations", "select count(*)::bigint as violations from (select 1 from marts.mart_bi_pcd_aggregate t left join marts.mart_sailing_day_context l on t.sailing_key=l.sailing_key and t.date_key=l.date_key where l.sailing_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"date_key", "sailing_key", "ship_key", "embark_loyalty_tier_key", "cabin_category_key", "party_type_key", "channel_key", "pcd", "day_type"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"date_key", type text}, {"sailing_key", type text}, {"ship_key", type text}, {"embark_loyalty_tier_key", type text}, {"cabin_category_key", type text}, {"party_type_key", type text}, {"channel_key", type text}, {"pcd", Int64.Type}, {"day_type", type text}}, "en-US")
+			in
+			    Typed
+

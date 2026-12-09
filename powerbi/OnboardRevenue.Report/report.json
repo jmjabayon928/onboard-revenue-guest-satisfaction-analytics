@@ -1,0 +1,19 @@
+{
+  "config": "{}",
+  "filters": "[]",
+  "sections": [
+    {
+      "name": "ReportSection00000000000000000000",
+      "displayName": "Blank",
+      "ordinal": 0,
+      "filters": "[]",
+      "config": "{}",
+      "visualContainers": [],
+      "displayOption": 1,
+      "width": 1280,
+      "height": 720
+    }
+  ],
+  "resourcePackages": [],
+  "layoutOptimization": 0
+}

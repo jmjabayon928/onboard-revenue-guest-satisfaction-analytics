@@ -1,0 +1,26 @@
+/// channel
+table 'dim_transaction_channel'
+
+	/// channel_key: id; published source field.
+	column 'channel_key'
+		dataType: string
+		sourceColumn: channel_key
+		summarizeBy: none
+		isHidden
+
+	/// channel: category; published source field.
+	column 'channel'
+		dataType: string
+		sourceColumn: channel
+		summarizeBy: none
+
+	partition 'dim_transaction_channel' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""channel_key"", t.""channel"" from marts.dim_channel t", {"select count(*)::bigint as violations from (select channel_key from marts.dim_channel group by channel_key having count(*)<>1 or channel_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"channel_key", "channel"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"channel_key", type text}, {"channel", type text}}, "en-US")
+			in
+			    Typed
+

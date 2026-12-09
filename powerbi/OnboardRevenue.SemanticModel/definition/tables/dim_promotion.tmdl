@@ -1,0 +1,45 @@
+/// promotion
+table 'dim_promotion'
+
+	/// promotion_key: id; published source field.
+	column 'promotion_key'
+		dataType: string
+		sourceColumn: promotion_key
+		summarizeBy: none
+		isHidden
+
+	/// promotion_id: id; published source field.
+	column 'promotion_id'
+		dataType: string
+		sourceColumn: promotion_id
+		summarizeBy: none
+
+	/// campaign_key: id; published source field.
+	column 'campaign_key'
+		dataType: string
+		sourceColumn: campaign_key
+		summarizeBy: none
+		isHidden
+
+	/// offer_name; published source or governed technical field.
+	column 'offer_name'
+		dataType: string
+		sourceColumn: offer_name
+		summarizeBy: none
+
+	/// discount_rate; published source or governed technical field.
+	column 'discount_rate'
+		dataType: double
+		sourceColumn: discount_rate
+		summarizeBy: none
+
+	partition 'dim_promotion' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""promotion_key"", t.""promotion_id"", t.""campaign_key"",l.offer_name,l.discount_rate from marts.dim_promotion t left join marts.mart_promotion_labels l using(promotion_key)", {"select count(*)::bigint as violations from (select promotion_key from marts.dim_promotion group by promotion_key having count(*)<>1 or promotion_key is null) violations", "select count(*)::bigint as violations from (select promotion_key from marts.mart_promotion_labels group by promotion_key having count(*)<>1 or promotion_key is null) violations", "select count(*)::bigint as violations from (select 1 from marts.dim_promotion t left join marts.mart_promotion_labels l on t.promotion_key=l.promotion_key and t.campaign_key=l.campaign_key where l.promotion_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"promotion_key", "promotion_id", "campaign_key", "offer_name", "discount_rate"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"promotion_key", type text}, {"promotion_id", type text}, {"campaign_key", type text}, {"offer_name", type text}, {"discount_rate", type number}}, "en-US")
+			in
+			    Typed
+

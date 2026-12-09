@@ -1,0 +1,39 @@
+/// itinerary
+table 'dim_itinerary'
+
+	/// itinerary_key: id; published source field.
+	column 'itinerary_key'
+		dataType: string
+		sourceColumn: itinerary_key
+		summarizeBy: none
+		isHidden
+
+	/// itinerary_id: id; published source field.
+	column 'itinerary_id'
+		dataType: string
+		sourceColumn: itinerary_id
+		summarizeBy: none
+
+	/// region: category; published source field.
+	column 'region'
+		dataType: string
+		sourceColumn: region
+		summarizeBy: none
+
+	/// nights: integer; published source field.
+	column 'nights'
+		dataType: int64
+		sourceColumn: nights
+		summarizeBy: none
+		formatString: #,0
+
+	partition 'dim_itinerary' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""itinerary_key"", t.""itinerary_id"", t.""region"", t.""nights"" from marts.dim_itinerary t", {"select count(*)::bigint as violations from (select itinerary_key from marts.dim_itinerary group by itinerary_key having count(*)<>1 or itinerary_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"itinerary_key", "itinerary_id", "region", "nights"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"itinerary_key", type text}, {"itinerary_id", type text}, {"region", type text}, {"nights", Int64.Type}}, "en-US")
+			in
+			    Typed
+

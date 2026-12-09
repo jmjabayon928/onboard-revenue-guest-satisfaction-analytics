@@ -1,0 +1,93 @@
+/// _ImportMetadata
+table '_ImportMetadata'
+	isHidden
+
+	/// environment; published source or governed technical field.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+		isHidden
+
+	/// run_id; published source or governed technical field.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+		isHidden
+
+	/// build_id; published source or governed technical field.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+		isHidden
+
+	/// cutoff; published source or governed technical field.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd
+
+	/// manifest_sha256; published source or governed technical field.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+		isHidden
+
+	/// warehouse_git_commit; published source or governed technical field.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+		isHidden
+
+	/// warehouse_git_tree; published source or governed technical field.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+		isHidden
+
+	/// notebook_git_commit; published source or governed technical field.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+		isHidden
+
+	/// notebook_git_tree; published source or governed technical field.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+		isHidden
+
+	/// notebook_git_clean; published source or governed technical field.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+		isHidden
+
+	/// package_sha256; published source or governed technical field.
+	column 'package_sha256'
+		dataType: string
+		sourceColumn: package_sha256
+		summarizeBy: none
+		isHidden
+
+	partition '_ImportMetadata' = m
+		mode: import
+		source =
+			let
+			    Manifest = ValidatedManifest,
+			    Identity = Record.AddField(Manifest[identity], "package_sha256", Manifest[package_sha256]),
+			    Source = Table.FromRecords({Identity}, {"environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean", "package_sha256"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Source, {{"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}, {"package_sha256", type text}}, "en-US")
+			in
+			    Typed
+

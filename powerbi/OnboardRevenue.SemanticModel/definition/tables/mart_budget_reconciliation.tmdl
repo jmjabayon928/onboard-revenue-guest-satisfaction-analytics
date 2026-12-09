@@ -1,0 +1,83 @@
+/// mart_budget_reconciliation
+table 'mart_budget_reconciliation'
+	isHidden
+
+	/// month; published source or governed technical field.
+	column 'month'
+		dataType: dateTime
+		sourceColumn: month
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd
+
+	/// ship_key; published source or governed technical field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// revenue_center_key; published source or governed technical field.
+	column 'revenue_center_key'
+		dataType: string
+		sourceColumn: revenue_center_key
+		summarizeBy: none
+		isHidden
+
+	/// budget_version_key; published source or governed technical field.
+	column 'budget_version_key'
+		dataType: string
+		sourceColumn: budget_version_key
+		summarizeBy: none
+		isHidden
+
+	/// source_rows; published source or governed technical field.
+	column 'source_rows'
+		dataType: int64
+		sourceColumn: source_rows
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// expected_cents; published source or governed technical field.
+	column 'expected_cents'
+		dataType: int64
+		sourceColumn: expected_cents
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// allocated_cents; published source or governed technical field.
+	column 'allocated_cents'
+		dataType: int64
+		sourceColumn: allocated_cents
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// difference_cents; published source or governed technical field.
+	column 'difference_cents'
+		dataType: int64
+		sourceColumn: difference_cents
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// allocation_rows; published source or governed technical field.
+	column 'allocation_rows'
+		dataType: int64
+		sourceColumn: allocation_rows
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	partition 'mart_budget_reconciliation' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""month"", t.""ship_key"", t.""revenue_center_key"", t.""budget_version_key"", t.""source_rows"", t.""expected_cents"", t.""allocated_cents"", t.""difference_cents"", t.""allocation_rows"" from marts.mart_budget_reconciliation t", {}),
+			    Selected = Table.SelectColumns(Source, {"month", "ship_key", "revenue_center_key", "budget_version_key", "source_rows", "expected_cents", "allocated_cents", "difference_cents", "allocation_rows"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"month", type date}, {"ship_key", type text}, {"revenue_center_key", type text}, {"budget_version_key", type text}, {"source_rows", Int64.Type}, {"expected_cents", Int64.Type}, {"allocated_cents", Int64.Type}, {"difference_cents", Int64.Type}, {"allocation_rows", Int64.Type}}, "en-US")
+			in
+			    Typed
+

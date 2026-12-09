@@ -1,0 +1,38 @@
+/// campaign
+table 'dim_campaign'
+
+	/// campaign_key: id; published source field.
+	column 'campaign_key'
+		dataType: string
+		sourceColumn: campaign_key
+		summarizeBy: none
+		isHidden
+
+	/// campaign_id: id; published source field.
+	column 'campaign_id'
+		dataType: string
+		sourceColumn: campaign_id
+		summarizeBy: none
+
+	/// objective; published source or governed technical field.
+	column 'objective'
+		dataType: string
+		sourceColumn: objective
+		summarizeBy: none
+
+	/// campaign_channel; published source or governed technical field.
+	column 'campaign_channel'
+		dataType: string
+		sourceColumn: campaign_channel
+		summarizeBy: none
+
+	partition 'dim_campaign' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""campaign_key"", t.""campaign_id"",l.objective,l.campaign_channel from marts.dim_campaign t left join (select distinct campaign_key,objective,campaign_channel from marts.mart_promotion_labels) l using(campaign_key)", {"select count(*)::bigint as violations from (select campaign_key from marts.dim_campaign group by campaign_key having count(*)<>1 or campaign_key is null) violations", "select count(*)::bigint as violations from (select campaign_key from (select distinct campaign_key,objective,campaign_channel from marts.mart_promotion_labels) labels group by campaign_key having count(*)<>1 or campaign_key is null) violations", "select count(*)::bigint as violations from (select 1 from marts.dim_campaign t left join (select distinct campaign_key,objective,campaign_channel from marts.mart_promotion_labels) l on t.campaign_key=l.campaign_key where l.campaign_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"campaign_key", "campaign_id", "objective", "campaign_channel"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"campaign_key", type text}, {"campaign_id", type text}, {"objective", type text}, {"campaign_channel", type text}}, "en-US")
+			in
+			    Typed
+

@@ -1,0 +1,245 @@
+/// Accepted analytical export; original grain and scope
+table 'a_promotion_diagnostics'
+
+	/// Original promotion_diagnostics field scope_level; use declared grain, scope and estimand.
+	column 'scope_level'
+		dataType: string
+		sourceColumn: scope_level
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field ship_key; use declared grain, scope and estimand.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_diagnostics field promotion_key; use declared grain, scope and estimand.
+	column 'promotion_key'
+		dataType: string
+		sourceColumn: promotion_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_diagnostics field campaign_key; use declared grain, scope and estimand.
+	column 'campaign_key'
+		dataType: string
+		sourceColumn: campaign_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_diagnostics field component_type; use declared grain, scope and estimand.
+	column 'component_type'
+		dataType: string
+		sourceColumn: component_type
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field status; use declared grain, scope and estimand.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field treatment_sailings; use declared grain, scope and estimand.
+	column 'treatment_sailings'
+		dataType: int64
+		sourceColumn: treatment_sailings
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_diagnostics field control_sailings; use declared grain, scope and estimand.
+	column 'control_sailings'
+		dataType: int64
+		sourceColumn: control_sailings
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_diagnostics field minimum_cluster_sailings_per_arm; use declared grain, scope and estimand.
+	column 'minimum_cluster_sailings_per_arm'
+		dataType: int64
+		sourceColumn: minimum_cluster_sailings_per_arm
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_diagnostics field minimum_guest_assignments_per_arm; use declared grain, scope and estimand.
+	column 'minimum_guest_assignments_per_arm'
+		dataType: int64
+		sourceColumn: minimum_guest_assignments_per_arm
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_diagnostics field minimum_guest_sailings_per_arm; use declared grain, scope and estimand.
+	column 'minimum_guest_sailings_per_arm'
+		dataType: int64
+		sourceColumn: minimum_guest_sailings_per_arm
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_diagnostics field undefined_balance_strata; use declared grain, scope and estimand.
+	column 'undefined_balance_strata'
+		dataType: int64
+		sourceColumn: undefined_balance_strata
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_diagnostics field max_abs_eligible_size_smd; use declared grain, scope and estimand.
+	column 'max_abs_eligible_size_smd'
+		dataType: double
+		sourceColumn: max_abs_eligible_size_smd
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_diagnostics field supported_treatment_instances; use declared grain, scope and estimand.
+	column 'supported_treatment_instances'
+		dataType: int64
+		sourceColumn: supported_treatment_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_diagnostics field unsupported_treatment_instances; use declared grain, scope and estimand.
+	column 'unsupported_treatment_instances'
+		dataType: int64
+		sourceColumn: unsupported_treatment_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_diagnostics field unsupported_no_control_evidence_instances; use declared grain, scope and estimand.
+	column 'unsupported_no_control_evidence_instances'
+		dataType: int64
+		sourceColumn: unsupported_no_control_evidence_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_diagnostics field unsupported_insufficient_control_instances; use declared grain, scope and estimand.
+	column 'unsupported_insufficient_control_instances'
+		dataType: int64
+		sourceColumn: unsupported_insufficient_control_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_diagnostics field unsupported_other_instances; use declared grain, scope and estimand.
+	column 'unsupported_other_instances'
+		dataType: int64
+		sourceColumn: unsupported_other_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_diagnostics field no_eligible_instances; use declared grain, scope and estimand.
+	column 'no_eligible_instances'
+		dataType: int64
+		sourceColumn: no_eligible_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_diagnostics field grain; use declared grain, scope and estimand.
+	column 'grain'
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field method; use declared grain, scope and estimand.
+	column 'method'
+		dataType: string
+		sourceColumn: method
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field units; use declared grain, scope and estimand.
+	column 'units'
+		dataType: string
+		sourceColumn: units
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field uncertainty; use declared grain, scope and estimand.
+	column 'uncertainty'
+		dataType: string
+		sourceColumn: uncertainty
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field valid_filter_scope; use declared grain, scope and estimand.
+	column 'valid_filter_scope'
+		dataType: string
+		sourceColumn: valid_filter_scope
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field environment; use declared grain, scope and estimand.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field run_id; use declared grain, scope and estimand.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field build_id; use declared grain, scope and estimand.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field cutoff; use declared grain, scope and estimand.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original promotion_diagnostics field manifest_sha256; use declared grain, scope and estimand.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field warehouse_git_commit; use declared grain, scope and estimand.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field warehouse_git_tree; use declared grain, scope and estimand.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field notebook_git_commit; use declared grain, scope and estimand.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field notebook_git_tree; use declared grain, scope and estimand.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+
+	/// Original promotion_diagnostics field notebook_git_clean; use declared grain, scope and estimand.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+
+	partition 'a_promotion_diagnostics' = m
+		mode: import
+		source =
+			let
+			    Source = ReadAnalytical("promotion_diagnostics", {"scope_level", "ship_key", "promotion_key", "campaign_key", "component_type", "status", "treatment_sailings", "control_sailings", "minimum_cluster_sailings_per_arm", "minimum_guest_assignments_per_arm", "minimum_guest_sailings_per_arm", "undefined_balance_strata", "max_abs_eligible_size_smd", "supported_treatment_instances", "unsupported_treatment_instances", "unsupported_no_control_evidence_instances", "unsupported_insufficient_control_instances", "unsupported_other_instances", "no_eligible_instances", "grain", "method", "units", "uncertainty", "valid_filter_scope", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
+			    Typed = Table.TransformColumnTypes(Source, {{"scope_level", type text}, {"ship_key", type text}, {"promotion_key", type text}, {"campaign_key", type text}, {"component_type", type text}, {"status", type text}, {"treatment_sailings", Int64.Type}, {"control_sailings", Int64.Type}, {"minimum_cluster_sailings_per_arm", Int64.Type}, {"minimum_guest_assignments_per_arm", Int64.Type}, {"minimum_guest_sailings_per_arm", Int64.Type}, {"undefined_balance_strata", Int64.Type}, {"max_abs_eligible_size_smd", type number}, {"supported_treatment_instances", Int64.Type}, {"unsupported_treatment_instances", Int64.Type}, {"unsupported_no_control_evidence_instances", Int64.Type}, {"unsupported_insufficient_control_instances", Int64.Type}, {"unsupported_other_instances", Int64.Type}, {"no_eligible_instances", Int64.Type}, {"grain", type text}, {"method", type text}, {"units", type text}, {"uncertainty", type text}, {"valid_filter_scope", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			in
+			    Typed
+

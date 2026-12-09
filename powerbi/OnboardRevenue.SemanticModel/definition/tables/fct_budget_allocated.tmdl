@@ -1,0 +1,80 @@
+/// sailing_key × date_key × revenue_center_key × budget_version_key
+table 'fct_budget_allocated'
+	isHidden
+
+	/// sailing_key: id; published source field.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// date_key: id; published source field.
+	column 'date_key'
+		dataType: string
+		sourceColumn: date_key
+		summarizeBy: none
+		isHidden
+
+	/// revenue_center_key: id; published source field.
+	column 'revenue_center_key'
+		dataType: string
+		sourceColumn: revenue_center_key
+		summarizeBy: none
+		isHidden
+
+	/// budget_version_key: id; published source field.
+	column 'budget_version_key'
+		dataType: string
+		sourceColumn: budget_version_key
+		summarizeBy: none
+		isHidden
+
+	/// ship_key: id; published source field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// source_month: date; published source field.
+	column 'source_month'
+		dataType: dateTime
+		sourceColumn: source_month
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd
+
+	/// allocated_amount: money; published source field.
+	column 'allocated_amount'
+		dataType: decimal
+		sourceColumn: allocated_amount
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// planned_pcd: int; published source field.
+	column 'planned_pcd'
+		dataType: int64
+		sourceColumn: planned_pcd
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// day_type; published source or governed technical field.
+	column 'day_type'
+		dataType: string
+		sourceColumn: day_type
+		summarizeBy: none
+		isHidden
+
+	partition 'fct_budget_allocated' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""sailing_key"", t.""date_key"", t.""revenue_center_key"", t.""budget_version_key"", t.""ship_key"", t.""source_month"", t.""allocated_amount"", t.""planned_pcd"",d.day_type from marts.fct_budget_allocated t left join marts.mart_sailing_day_context d on t.sailing_key=d.sailing_key and t.date_key=d.date_key", {"select count(*)::bigint as violations from (select 1 from marts.fct_budget_allocated t left join marts.dim_sailing l on t.sailing_key=l.sailing_key and t.ship_key=l.ship_key where l.sailing_key is null) violations", "select count(*)::bigint as violations from (select sailing_key, date_key from marts.mart_sailing_day_context group by sailing_key, date_key having count(*)<>1 or sailing_key is null or date_key is null) violations", "select count(*)::bigint as violations from (select 1 from marts.fct_budget_allocated t left join marts.mart_sailing_day_context l on t.sailing_key=l.sailing_key and t.date_key=l.date_key where l.sailing_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"sailing_key", "date_key", "revenue_center_key", "budget_version_key", "ship_key", "source_month", "allocated_amount", "planned_pcd", "day_type"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"sailing_key", type text}, {"date_key", type text}, {"revenue_center_key", type text}, {"budget_version_key", type text}, {"ship_key", type text}, {"source_month", type date}, {"allocated_amount", Currency.Type}, {"planned_pcd", Int64.Type}, {"day_type", type text}}, "en-US")
+			in
+			    Typed
+

@@ -1,0 +1,130 @@
+/// response_id
+table 'fct_survey_response'
+	isHidden
+
+	/// response_id: id; published source field.
+	column 'response_id'
+		dataType: string
+		sourceColumn: response_id
+		summarizeBy: none
+		isHidden
+
+	/// guest_key: id; published source field.
+	column 'guest_key'
+		dataType: string
+		sourceColumn: guest_key
+		summarizeBy: none
+		isHidden
+
+	/// sailing_key: id; published source field.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// ship_key: id; published source field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// received_date_key: id; published source field.
+	column 'received_date_key'
+		dataType: string
+		sourceColumn: received_date_key
+		summarizeBy: none
+		isHidden
+
+	/// received_at: ts; published source field.
+	column 'received_at'
+		dataType: dateTime
+		sourceColumn: received_at
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	/// embark_guest_version_key: id; published source field.
+	column 'embark_guest_version_key'
+		dataType: string
+		sourceColumn: embark_guest_version_key
+		summarizeBy: none
+		isHidden
+
+	/// recommendation_score: int; published source field.
+	column 'recommendation_score'
+		dataType: int64
+		sourceColumn: recommendation_score
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// overall_csat: int; published source field.
+	column 'overall_csat'
+		dataType: int64
+		sourceColumn: overall_csat
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Same embarkation snapshot value as eligible guest-sailing.
+	column 'embark_loyalty_tier_key'
+		dataType: string
+		sourceColumn: embark_loyalty_tier_key
+		summarizeBy: none
+		isHidden
+
+	/// any_issue: boolean; published source field.
+	column 'any_issue'
+		dataType: boolean
+		sourceColumn: any_issue
+		summarizeBy: none
+		isHidden
+
+	/// issue_count: integer; published source field.
+	column 'issue_count'
+		dataType: int64
+		sourceColumn: issue_count
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Same embarkation snapshot value as eligible guest-sailing.
+	column 'cabin_category_key'
+		dataType: string
+		sourceColumn: cabin_category_key
+		summarizeBy: none
+		isHidden
+
+	/// Same embarkation snapshot value as eligible guest-sailing.
+	column 'party_type_key'
+		dataType: string
+		sourceColumn: party_type_key
+		summarizeBy: none
+		isHidden
+
+	/// Booking channel from eligible guest-sailing, not survey delivery channel or transaction channel.
+	column 'channel_key'
+		dataType: string
+		sourceColumn: channel_key
+		summarizeBy: none
+		isHidden
+
+	/// guest_sailing_id; published source or governed technical field.
+	column 'guest_sailing_id'
+		dataType: string
+		sourceColumn: guest_sailing_id
+		summarizeBy: none
+		isHidden
+
+	partition 'fct_survey_response' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""response_id"", t.""guest_key"", t.""sailing_key"", t.""ship_key"", t.""received_date_key"", t.""received_at"", t.""embark_guest_version_key"", t.""recommendation_score"", t.""overall_csat"", t.""embark_loyalty_tier_key"", t.""any_issue"", t.""issue_count"", t.""cabin_category_key"", t.""party_type_key"", t.""channel_key"",length(t.guest_key)::text || ':' || t.guest_key || length(t.sailing_key)::text || ':' || t.sailing_key as guest_sailing_id from marts.fct_survey_response t", {"select count(*)::bigint as violations from (select 1 from marts.fct_survey_response t left join marts.dim_sailing l on t.sailing_key=l.sailing_key and t.ship_key=l.ship_key where l.sailing_key is null) violations", "select count(*)::bigint as violations from (select 1 from marts.fct_survey_response t left join marts.fct_guest_sailing l on t.guest_key=l.guest_key and t.sailing_key=l.sailing_key and l.eligible and t.ship_key=l.ship_key where l.guest_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"response_id", "guest_key", "sailing_key", "ship_key", "received_date_key", "received_at", "embark_guest_version_key", "recommendation_score", "overall_csat", "embark_loyalty_tier_key", "any_issue", "issue_count", "cabin_category_key", "party_type_key", "channel_key", "guest_sailing_id"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"response_id", type text}, {"guest_key", type text}, {"sailing_key", type text}, {"ship_key", type text}, {"received_date_key", type text}, {"received_at", type datetime}, {"embark_guest_version_key", type text}, {"recommendation_score", Int64.Type}, {"overall_csat", Int64.Type}, {"embark_loyalty_tier_key", type text}, {"any_issue", type logical}, {"issue_count", Int64.Type}, {"cabin_category_key", type text}, {"party_type_key", type text}, {"channel_key", type text}, {"guest_sailing_id", type text}}, "en-US")
+			in
+			    Typed
+

@@ -1,0 +1,106 @@
+/// guest_key × sailing_key
+table 'fct_guest_sailing'
+	isHidden
+
+	/// guest_key: id; published source field.
+	column 'guest_key'
+		dataType: string
+		sourceColumn: guest_key
+		summarizeBy: none
+		isHidden
+
+	/// sailing_key: id; published source field.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// ship_key: id; published source field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// embark_guest_version_key: id; published source field.
+	column 'embark_guest_version_key'
+		dataType: string
+		sourceColumn: embark_guest_version_key
+		summarizeBy: none
+		isHidden
+
+	/// cabin_category_key: id; published source field.
+	column 'cabin_category_key'
+		dataType: string
+		sourceColumn: cabin_category_key
+		summarizeBy: none
+		isHidden
+
+	/// party_type_key: id; published source field.
+	column 'party_type_key'
+		dataType: string
+		sourceColumn: party_type_key
+		summarizeBy: none
+		isHidden
+
+	/// channel_key: id; published source field.
+	column 'channel_key'
+		dataType: string
+		sourceColumn: channel_key
+		summarizeBy: none
+		isHidden
+
+	/// eligible: bool; published source field.
+	column 'eligible'
+		dataType: boolean
+		sourceColumn: eligible
+		summarizeBy: none
+		isHidden
+
+	/// net_revenue: money; published source field.
+	column 'net_revenue'
+		dataType: decimal
+		sourceColumn: net_revenue
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// purchaser: bool; published source field.
+	column 'purchaser'
+		dataType: boolean
+		sourceColumn: purchaser
+		summarizeBy: none
+		isHidden
+
+	/// survey_responded: bool; published source field.
+	column 'survey_responded'
+		dataType: boolean
+		sourceColumn: survey_responded
+		summarizeBy: none
+		isHidden
+
+	/// embark_loyalty_tier_key: id; published source field.
+	column 'embark_loyalty_tier_key'
+		dataType: string
+		sourceColumn: embark_loyalty_tier_key
+		summarizeBy: none
+		isHidden
+
+	/// guest_sailing_id; published source or governed technical field.
+	column 'guest_sailing_id'
+		dataType: string
+		sourceColumn: guest_sailing_id
+		summarizeBy: none
+		isHidden
+
+	partition 'fct_guest_sailing' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""guest_key"", t.""sailing_key"", t.""ship_key"", t.""embark_guest_version_key"", t.""cabin_category_key"", t.""party_type_key"", t.""channel_key"", t.""eligible"", t.""net_revenue"", t.""purchaser"", t.""survey_responded"", t.""embark_loyalty_tier_key"",length(t.guest_key)::text || ':' || t.guest_key || length(t.sailing_key)::text || ':' || t.sailing_key as guest_sailing_id from marts.fct_guest_sailing t", {"select count(*)::bigint as violations from (select 1 from marts.fct_guest_sailing t left join marts.dim_sailing l on t.sailing_key=l.sailing_key and t.ship_key=l.ship_key where l.sailing_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"guest_key", "sailing_key", "ship_key", "embark_guest_version_key", "cabin_category_key", "party_type_key", "channel_key", "eligible", "net_revenue", "purchaser", "survey_responded", "embark_loyalty_tier_key", "guest_sailing_id"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"guest_key", type text}, {"sailing_key", type text}, {"ship_key", type text}, {"embark_guest_version_key", type text}, {"cabin_category_key", type text}, {"party_type_key", type text}, {"channel_key", type text}, {"eligible", type logical}, {"net_revenue", Currency.Type}, {"purchaser", type logical}, {"survey_responded", type logical}, {"embark_loyalty_tier_key", type text}, {"guest_sailing_id", type text}}, "en-US")
+			in
+			    Typed
+

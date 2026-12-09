@@ -1,0 +1,110 @@
+/// mart_sailing_day_context
+table 'mart_sailing_day_context'
+	isHidden
+
+	/// sailing_key; published source or governed technical field.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// ship_key; published source or governed technical field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// itinerary_key; published source or governed technical field.
+	column 'itinerary_key'
+		dataType: string
+		sourceColumn: itinerary_key
+		summarizeBy: none
+		isHidden
+
+	/// date_key; published source or governed technical field.
+	column 'date_key'
+		dataType: string
+		sourceColumn: date_key
+		summarizeBy: none
+		isHidden
+
+	/// operational_date; published source or governed technical field.
+	column 'operational_date'
+		dataType: dateTime
+		sourceColumn: operational_date
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd
+
+	/// day_type; published source or governed technical field.
+	column 'day_type'
+		dataType: string
+		sourceColumn: day_type
+		summarizeBy: none
+		isHidden
+
+	/// day_number; published source or governed technical field.
+	column 'day_number'
+		dataType: int64
+		sourceColumn: day_number
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// port; published source or governed technical field.
+	column 'port'
+		dataType: string
+		sourceColumn: port
+		summarizeBy: none
+		isHidden
+
+	/// local_utc_offset_minutes; published source or governed technical field.
+	column 'local_utc_offset_minutes'
+		dataType: int64
+		sourceColumn: local_utc_offset_minutes
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// eligible_cruise_day; published source or governed technical field.
+	column 'eligible_cruise_day'
+		dataType: boolean
+		sourceColumn: eligible_cruise_day
+		summarizeBy: none
+		isHidden
+
+	/// planned_guest_count; published source or governed technical field.
+	column 'planned_guest_count'
+		dataType: int64
+		sourceColumn: planned_guest_count
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// actual_guest_count; published source or governed technical field.
+	column 'actual_guest_count'
+		dataType: int64
+		sourceColumn: actual_guest_count
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// sailing_status; published source or governed technical field.
+	column 'sailing_status'
+		dataType: string
+		sourceColumn: sailing_status
+		summarizeBy: none
+		isHidden
+
+	partition 'mart_sailing_day_context' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""sailing_key"", t.""ship_key"", t.""itinerary_key"", t.""date_key"", t.""operational_date"", t.""day_type"", t.""day_number"", t.""port"", t.""local_utc_offset_minutes"", t.""eligible_cruise_day"", t.""planned_guest_count"", t.""actual_guest_count"", t.""sailing_status"" from marts.mart_sailing_day_context t", {"select count(*)::bigint as violations from (select 1 from marts.mart_sailing_day_context t left join marts.dim_sailing l on t.sailing_key=l.sailing_key and t.ship_key=l.ship_key where l.sailing_key is null) violations", "select count(*)::bigint as violations from (select sailing_key, date_key from marts.mart_sailing_day_context group by sailing_key, date_key having count(*)<>1 or sailing_key is null or date_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"sailing_key", "ship_key", "itinerary_key", "date_key", "operational_date", "day_type", "day_number", "port", "local_utc_offset_minutes", "eligible_cruise_day", "planned_guest_count", "actual_guest_count", "sailing_status"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"sailing_key", type text}, {"ship_key", type text}, {"itinerary_key", type text}, {"date_key", type text}, {"operational_date", type date}, {"day_type", type text}, {"day_number", Int64.Type}, {"port", type text}, {"local_utc_offset_minutes", Int64.Type}, {"eligible_cruise_day", type logical}, {"planned_guest_count", Int64.Type}, {"actual_guest_count", Int64.Type}, {"sailing_status", type text}}, "en-US")
+			in
+			    Typed
+

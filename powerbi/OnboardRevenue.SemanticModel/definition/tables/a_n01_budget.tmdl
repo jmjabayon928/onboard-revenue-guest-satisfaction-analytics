@@ -1,0 +1,215 @@
+/// Accepted analytical export; original grain and scope
+table 'a_n01_budget'
+
+	/// Original n01_budget field covered_days; use declared grain, scope and estimand.
+	column 'covered_days'
+		dataType: int64
+		sourceColumn: covered_days
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original n01_budget field invalid_days; use declared grain, scope and estimand.
+	column 'invalid_days'
+		dataType: int64
+		sourceColumn: invalid_days
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original n01_budget field variance_usd; use declared grain, scope and estimand.
+	column 'variance_usd'
+		dataType: decimal
+		sourceColumn: variance_usd
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Original n01_budget field budget_version; use declared grain, scope and estimand.
+	column 'budget_version'
+		dataType: string
+		sourceColumn: budget_version
+		summarizeBy: none
+
+	/// Original n01_budget field metric_id; use declared grain, scope and estimand.
+	column 'metric_id'
+		dataType: string
+		sourceColumn: metric_id
+		summarizeBy: none
+
+	/// Original n01_budget field unit; use declared grain, scope and estimand.
+	column 'unit'
+		dataType: string
+		sourceColumn: unit
+		summarizeBy: none
+
+	/// Original n01_budget field numerator; use declared grain, scope and estimand.
+	column 'numerator'
+		dataType: double
+		sourceColumn: numerator
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_budget field denominator; use declared grain, scope and estimand.
+	column 'denominator'
+		dataType: double
+		sourceColumn: denominator
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_budget field point_estimate; use declared grain, scope and estimand.
+	column 'point_estimate'
+		dataType: double
+		sourceColumn: point_estimate
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_budget field ci_lower; use declared grain, scope and estimand.
+	column 'ci_lower'
+		dataType: double
+		sourceColumn: ci_lower
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_budget field ci_upper; use declared grain, scope and estimand.
+	column 'ci_upper'
+		dataType: double
+		sourceColumn: ci_upper
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_budget field sample_size; use declared grain, scope and estimand.
+	column 'sample_size'
+		dataType: int64
+		sourceColumn: sample_size
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original n01_budget field method; use declared grain, scope and estimand.
+	column 'method'
+		dataType: string
+		sourceColumn: method
+		summarizeBy: none
+
+	/// Original n01_budget field grain; use declared grain, scope and estimand.
+	column 'grain'
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	/// Original n01_budget field filter_scope; use declared grain, scope and estimand.
+	column 'filter_scope'
+		dataType: string
+		sourceColumn: filter_scope
+		summarizeBy: none
+
+	/// Original n01_budget field limitations; use declared grain, scope and estimand.
+	column 'limitations'
+		dataType: string
+		sourceColumn: limitations
+		summarizeBy: none
+
+	/// Original n01_budget field status; use declared grain, scope and estimand.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Original n01_budget field ship_key; use declared grain, scope and estimand.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_budget field sailing_key; use declared grain, scope and estimand.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_budget field revenue_center_key; use declared grain, scope and estimand.
+	column 'revenue_center_key'
+		dataType: string
+		sourceColumn: revenue_center_key
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_budget field month; use declared grain, scope and estimand.
+	column 'month'
+		dataType: string
+		sourceColumn: month
+		summarizeBy: none
+
+	/// Original n01_budget field environment; use declared grain, scope and estimand.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+
+	/// Original n01_budget field run_id; use declared grain, scope and estimand.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	/// Original n01_budget field build_id; use declared grain, scope and estimand.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+
+	/// Original n01_budget field cutoff; use declared grain, scope and estimand.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original n01_budget field manifest_sha256; use declared grain, scope and estimand.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+
+	/// Original n01_budget field warehouse_git_commit; use declared grain, scope and estimand.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+
+	/// Original n01_budget field warehouse_git_tree; use declared grain, scope and estimand.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+
+	/// Original n01_budget field notebook_git_commit; use declared grain, scope and estimand.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+
+	/// Original n01_budget field notebook_git_tree; use declared grain, scope and estimand.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+
+	/// Original n01_budget field notebook_git_clean; use declared grain, scope and estimand.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+
+	partition 'a_n01_budget' = m
+		mode: import
+		source =
+			let
+			    Source = ReadAnalytical("n01_budget", {"covered_days", "invalid_days", "variance_usd", "budget_version", "metric_id", "unit", "numerator", "denominator", "point_estimate", "ci_lower", "ci_upper", "sample_size", "method", "grain", "filter_scope", "limitations", "status", "ship_key", "sailing_key", "revenue_center_key", "month", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
+			    Typed = Table.TransformColumnTypes(Source, {{"covered_days", Int64.Type}, {"invalid_days", Int64.Type}, {"variance_usd", Currency.Type}, {"budget_version", type text}, {"metric_id", type text}, {"unit", type text}, {"numerator", type number}, {"denominator", type number}, {"point_estimate", type number}, {"ci_lower", type number}, {"ci_upper", type number}, {"sample_size", Int64.Type}, {"method", type text}, {"grain", type text}, {"filter_scope", type text}, {"limitations", type text}, {"status", type text}, {"ship_key", type text}, {"sailing_key", type text}, {"revenue_center_key", type text}, {"month", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			in
+			    Typed
+

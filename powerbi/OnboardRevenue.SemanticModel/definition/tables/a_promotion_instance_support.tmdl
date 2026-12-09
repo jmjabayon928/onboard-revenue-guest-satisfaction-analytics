@@ -1,0 +1,193 @@
+/// Accepted analytical export; original grain and scope
+table 'a_promotion_instance_support'
+
+	/// Original promotion_instance_support field instance_id; use declared grain, scope and estimand.
+	column 'instance_id'
+		dataType: string
+		sourceColumn: instance_id
+		summarizeBy: none
+
+	/// Original promotion_instance_support field promotion_key; use declared grain, scope and estimand.
+	column 'promotion_key'
+		dataType: string
+		sourceColumn: promotion_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_instance_support field campaign_key; use declared grain, scope and estimand.
+	column 'campaign_key'
+		dataType: string
+		sourceColumn: campaign_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_instance_support field ship_key; use declared grain, scope and estimand.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_instance_support field sailing_key; use declared grain, scope and estimand.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_instance_support field comparison_supported; use declared grain, scope and estimand.
+	column 'comparison_supported'
+		dataType: boolean
+		sourceColumn: comparison_supported
+		summarizeBy: none
+
+	/// Original promotion_instance_support field treatment_units; use declared grain, scope and estimand.
+	column 'treatment_units'
+		dataType: int64
+		sourceColumn: treatment_units
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_instance_support field minimum_control_units; use declared grain, scope and estimand.
+	column 'minimum_control_units'
+		dataType: int64
+		sourceColumn: minimum_control_units
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_instance_support field minimum_control_sailings; use declared grain, scope and estimand.
+	column 'minimum_control_sailings'
+		dataType: int64
+		sourceColumn: minimum_control_sailings
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_instance_support field posted_execution_cost; use declared grain, scope and estimand.
+	column 'posted_execution_cost'
+		dataType: decimal
+		sourceColumn: posted_execution_cost
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Original promotion_instance_support field comparison_status; use declared grain, scope and estimand.
+	column 'comparison_status'
+		dataType: string
+		sourceColumn: comparison_status
+		summarizeBy: none
+
+	/// Original promotion_instance_support field support_failure_reason; use declared grain, scope and estimand.
+	column 'support_failure_reason'
+		dataType: string
+		sourceColumn: support_failure_reason
+		summarizeBy: none
+
+	/// Original promotion_instance_support field grain; use declared grain, scope and estimand.
+	column 'grain'
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	/// Original promotion_instance_support field method; use declared grain, scope and estimand.
+	column 'method'
+		dataType: string
+		sourceColumn: method
+		summarizeBy: none
+
+	/// Original promotion_instance_support field units; use declared grain, scope and estimand.
+	column 'units'
+		dataType: string
+		sourceColumn: units
+		summarizeBy: none
+
+	/// Original promotion_instance_support field uncertainty; use declared grain, scope and estimand.
+	column 'uncertainty'
+		dataType: string
+		sourceColumn: uncertainty
+		summarizeBy: none
+
+	/// Original promotion_instance_support field valid_filter_scope; use declared grain, scope and estimand.
+	column 'valid_filter_scope'
+		dataType: string
+		sourceColumn: valid_filter_scope
+		summarizeBy: none
+
+	/// Original promotion_instance_support field status; use declared grain, scope and estimand.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Original promotion_instance_support field environment; use declared grain, scope and estimand.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+
+	/// Original promotion_instance_support field run_id; use declared grain, scope and estimand.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	/// Original promotion_instance_support field build_id; use declared grain, scope and estimand.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+
+	/// Original promotion_instance_support field cutoff; use declared grain, scope and estimand.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original promotion_instance_support field manifest_sha256; use declared grain, scope and estimand.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+
+	/// Original promotion_instance_support field warehouse_git_commit; use declared grain, scope and estimand.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+
+	/// Original promotion_instance_support field warehouse_git_tree; use declared grain, scope and estimand.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+
+	/// Original promotion_instance_support field notebook_git_commit; use declared grain, scope and estimand.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+
+	/// Original promotion_instance_support field notebook_git_tree; use declared grain, scope and estimand.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+
+	/// Original promotion_instance_support field notebook_git_clean; use declared grain, scope and estimand.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+
+	partition 'a_promotion_instance_support' = m
+		mode: import
+		source =
+			let
+			    Source = ReadAnalytical("promotion_instance_support", {"instance_id", "promotion_key", "campaign_key", "ship_key", "sailing_key", "comparison_supported", "treatment_units", "minimum_control_units", "minimum_control_sailings", "posted_execution_cost", "comparison_status", "support_failure_reason", "grain", "method", "units", "uncertainty", "valid_filter_scope", "status", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
+			    Typed = Table.TransformColumnTypes(Source, {{"instance_id", type text}, {"promotion_key", type text}, {"campaign_key", type text}, {"ship_key", type text}, {"sailing_key", type text}, {"comparison_supported", type logical}, {"treatment_units", Int64.Type}, {"minimum_control_units", Int64.Type}, {"minimum_control_sailings", Int64.Type}, {"posted_execution_cost", Currency.Type}, {"comparison_status", type text}, {"support_failure_reason", type text}, {"grain", type text}, {"method", type text}, {"units", type text}, {"uncertainty", type text}, {"valid_filter_scope", type text}, {"status", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			in
+			    Typed
+

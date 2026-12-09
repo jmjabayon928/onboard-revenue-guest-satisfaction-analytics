@@ -1,0 +1,171 @@
+role 'Ship Manager'
+	modelPermission: read
+
+	tablePermission 'dim_ship' = ('dim_ship'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'dim_itinerary' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_sailing' = ('dim_sailing'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'dim_date' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_hour' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_loyalty_tier' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_cabin_category' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_party_type' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_channel' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_venue' = ('dim_venue'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'dim_product' = ('dim_product'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('dim_product'[ship_key]) && ((COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0) || ('dim_product'[global_product_shared] && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0))))
+
+	tablePermission 'dim_revenue_center' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_campaign' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_promotion' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_budget_version' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_issue_type' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_embark_date' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_purchase_date' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_posting_date' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_received_date' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_rated_service_date' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_transaction_channel' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_transaction_loyalty_tier' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_day_type' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'dim_arm' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'fct_transaction_line' = ('fct_transaction_line'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'fct_sailing_day' = ('fct_sailing_day'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'mart_bi_pcd_aggregate' = ('mart_bi_pcd_aggregate'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'fct_guest_sailing' = ('fct_guest_sailing'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'fct_survey_response' = ('fct_survey_response'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'fct_venue_rating' = ('fct_venue_rating'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'fct_budget_allocated' = ('fct_budget_allocated'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'fct_campaign_exposure' = ('fct_campaign_exposure'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'mart_sailing_day_context' = ('mart_sailing_day_context'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'mart_venue_operations' = ('mart_venue_operations'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'mart_financial_posting_daily' = ('mart_financial_posting_daily'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'mart_budget_reconciliation' = ('mart_budget_reconciliation'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key]))
+
+	tablePermission 'mart_warehouse_quality' = ('mart_warehouse_quality'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('mart_warehouse_quality'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'security_ship_access' = 'security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))
+
+	tablePermission '_ImportMetadata' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+
+	tablePermission 'a_n01_inventory' = ('a_n01_inventory'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_inventory'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_date_roles' = ('a_n01_date_roles'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_date_roles'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_coverage' = ('a_n01_coverage'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_coverage'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_missingness' = ('a_n01_missingness'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_missingness'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_reconciliation' = ('a_n01_reconciliation'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_reconciliation'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_quality' = ('a_n01_quality'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_quality'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_commercial' = ('a_n01_commercial'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_commercial'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_budget' = ('a_n01_budget'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_budget'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_yoy' = ('a_n01_yoy'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_yoy'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_purchases' = ('a_n01_purchases'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_purchases'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_operations' = ('a_n01_operations'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_operations'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_segments' = ('a_n01_segments'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_segments'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_segment_adjusted' = ('a_n01_segment_adjusted'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_segment_adjusted'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_spend_distribution' = ('a_n01_spend_distribution'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_spend_distribution'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_cross_sell' = ('a_n01_cross_sell'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_cross_sell'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_spa' = ('a_n01_spa'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_spa'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_dining_revenue' = ('a_n01_dining_revenue'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_dining_revenue'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_dining_budget' = ('a_n01_dining_budget'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_dining_budget'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_dining_ratings' = ('a_n01_dining_ratings'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_dining_ratings'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n01_dining_comparison' = ('a_n01_dining_comparison'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n01_dining_comparison'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_promotion_campaign_funnel' = ('a_promotion_campaign_funnel'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_promotion_campaign_funnel'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_promotion_evaluation' = ('a_promotion_evaluation'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_promotion_evaluation'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_promotion_diagnostics' = ('a_promotion_diagnostics'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_promotion_diagnostics'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_promotion_instance_support' = ('a_promotion_instance_support'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_promotion_instance_support'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_promotion_measurement' = ('a_promotion_measurement'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_promotion_measurement'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_promotion_placebo' = ('a_promotion_placebo'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_promotion_placebo'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_promotion_overlap' = ('a_promotion_overlap'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_promotion_overlap'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_promotion_commercial_context' = ('a_promotion_commercial_context'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_promotion_commercial_context'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_promotion_spa_capacity' = ('a_promotion_spa_capacity'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_promotion_spa_capacity'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n03_satisfaction_metrics' = ('a_n03_satisfaction_metrics'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n03_satisfaction_metrics'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n03_response_diagnostics' = ('a_n03_response_diagnostics'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n03_response_diagnostics'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n03_score_spend' = ('a_n03_score_spend'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n03_score_spend'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n03_spending_associations' = ('a_n03_spending_associations'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n03_spending_associations'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n03_venue_experience' = ('a_n03_venue_experience'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n03_venue_experience'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n03_issue_associations' = ('a_n03_issue_associations'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n03_issue_associations'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n03_issue_severity' = ('a_n03_issue_severity'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n03_issue_severity'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n03_dining_ratings' = ('a_n03_dining_ratings'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n03_dining_ratings'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_n03_dining_comparison' = ('a_n03_dining_comparison'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_n03_dining_comparison'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_forecast_vintage_risk' = ('a_forecast_vintage_risk'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_forecast_vintage_risk'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_forecast_history' = ('a_forecast_history'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_forecast_history'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_forecast_backtesting' = ('a_forecast_backtesting'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_forecast_backtesting'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_forecast_errors' = ('a_forecast_errors'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_forecast_errors'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission 'a_forecast_next_quarter' = ('a_forecast_next_quarter'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_forecast_next_quarter'[ship_key]) && (COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0))
+
+	tablePermission '_Measures' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
+

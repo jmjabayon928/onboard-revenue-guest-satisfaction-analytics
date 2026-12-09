@@ -1,0 +1,159 @@
+/// Accepted analytical export; original grain and scope
+table 'a_promotion_overlap'
+
+	/// Original promotion_overlap field ship_key; use declared grain, scope and estimand.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_overlap field promotion_key; use declared grain, scope and estimand.
+	column 'promotion_key'
+		dataType: string
+		sourceColumn: promotion_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_overlap field campaign_key; use declared grain, scope and estimand.
+	column 'campaign_key'
+		dataType: string
+		sourceColumn: campaign_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_overlap field arm; use declared grain, scope and estimand.
+	column 'arm'
+		dataType: string
+		sourceColumn: arm
+		summarizeBy: none
+
+	/// Original promotion_overlap field eligible_assignments; use declared grain, scope and estimand.
+	column 'eligible_assignments'
+		dataType: int64
+		sourceColumn: eligible_assignments
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_overlap field overlapping_treatment_assignments; use declared grain, scope and estimand.
+	column 'overlapping_treatment_assignments'
+		dataType: int64
+		sourceColumn: overlapping_treatment_assignments
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_overlap field overlap_rate; use declared grain, scope and estimand.
+	column 'overlap_rate'
+		dataType: double
+		sourceColumn: overlap_rate
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_overlap field status; use declared grain, scope and estimand.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Original promotion_overlap field grain; use declared grain, scope and estimand.
+	column 'grain'
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	/// Original promotion_overlap field method; use declared grain, scope and estimand.
+	column 'method'
+		dataType: string
+		sourceColumn: method
+		summarizeBy: none
+
+	/// Original promotion_overlap field units; use declared grain, scope and estimand.
+	column 'units'
+		dataType: string
+		sourceColumn: units
+		summarizeBy: none
+
+	/// Original promotion_overlap field uncertainty; use declared grain, scope and estimand.
+	column 'uncertainty'
+		dataType: string
+		sourceColumn: uncertainty
+		summarizeBy: none
+
+	/// Original promotion_overlap field valid_filter_scope; use declared grain, scope and estimand.
+	column 'valid_filter_scope'
+		dataType: string
+		sourceColumn: valid_filter_scope
+		summarizeBy: none
+
+	/// Original promotion_overlap field environment; use declared grain, scope and estimand.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+
+	/// Original promotion_overlap field run_id; use declared grain, scope and estimand.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	/// Original promotion_overlap field build_id; use declared grain, scope and estimand.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+
+	/// Original promotion_overlap field cutoff; use declared grain, scope and estimand.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original promotion_overlap field manifest_sha256; use declared grain, scope and estimand.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+
+	/// Original promotion_overlap field warehouse_git_commit; use declared grain, scope and estimand.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+
+	/// Original promotion_overlap field warehouse_git_tree; use declared grain, scope and estimand.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+
+	/// Original promotion_overlap field notebook_git_commit; use declared grain, scope and estimand.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+
+	/// Original promotion_overlap field notebook_git_tree; use declared grain, scope and estimand.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+
+	/// Original promotion_overlap field notebook_git_clean; use declared grain, scope and estimand.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+
+	partition 'a_promotion_overlap' = m
+		mode: import
+		source =
+			let
+			    Source = ReadAnalytical("promotion_overlap", {"ship_key", "promotion_key", "campaign_key", "arm", "eligible_assignments", "overlapping_treatment_assignments", "overlap_rate", "status", "grain", "method", "units", "uncertainty", "valid_filter_scope", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
+			    Typed = Table.TransformColumnTypes(Source, {{"ship_key", type text}, {"promotion_key", type text}, {"campaign_key", type text}, {"arm", type text}, {"eligible_assignments", Int64.Type}, {"overlapping_treatment_assignments", Int64.Type}, {"overlap_rate", type number}, {"status", type text}, {"grain", type text}, {"method", type text}, {"units", type text}, {"uncertainty", type text}, {"valid_filter_scope", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			in
+			    Typed
+

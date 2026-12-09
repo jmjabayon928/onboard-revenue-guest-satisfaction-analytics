@@ -1,0 +1,139 @@
+/// Accepted analytical export; original grain and scope
+table 'a_n01_missingness'
+
+	/// Original n01_missingness field relation; use declared grain, scope and estimand.
+	column 'relation'
+		dataType: string
+		sourceColumn: relation
+		summarizeBy: none
+
+	/// Original n01_missingness field field; use declared grain, scope and estimand.
+	column 'field'
+		dataType: string
+		sourceColumn: field
+		summarizeBy: none
+
+	/// Original n01_missingness field row_count; use declared grain, scope and estimand.
+	column 'row_count'
+		dataType: int64
+		sourceColumn: row_count
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original n01_missingness field missing_count; use declared grain, scope and estimand.
+	column 'missing_count'
+		dataType: int64
+		sourceColumn: missing_count
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original n01_missingness field missing_fraction; use declared grain, scope and estimand.
+	column 'missing_fraction'
+		dataType: double
+		sourceColumn: missing_fraction
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_missingness field status; use declared grain, scope and estimand.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Original n01_missingness field limitation; use declared grain, scope and estimand.
+	column 'limitation'
+		dataType: string
+		sourceColumn: limitation
+		summarizeBy: none
+
+	/// Original n01_missingness field grain; use declared grain, scope and estimand.
+	column 'grain'
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	/// Original n01_missingness field filter_scope; use declared grain, scope and estimand.
+	column 'filter_scope'
+		dataType: string
+		sourceColumn: filter_scope
+		summarizeBy: none
+
+	/// Original n01_missingness field ship_key; use declared grain, scope and estimand.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Original n01_missingness field environment; use declared grain, scope and estimand.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+
+	/// Original n01_missingness field run_id; use declared grain, scope and estimand.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	/// Original n01_missingness field build_id; use declared grain, scope and estimand.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+
+	/// Original n01_missingness field cutoff; use declared grain, scope and estimand.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original n01_missingness field manifest_sha256; use declared grain, scope and estimand.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+
+	/// Original n01_missingness field warehouse_git_commit; use declared grain, scope and estimand.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+
+	/// Original n01_missingness field warehouse_git_tree; use declared grain, scope and estimand.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+
+	/// Original n01_missingness field notebook_git_commit; use declared grain, scope and estimand.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+
+	/// Original n01_missingness field notebook_git_tree; use declared grain, scope and estimand.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+
+	/// Original n01_missingness field notebook_git_clean; use declared grain, scope and estimand.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+
+	partition 'a_n01_missingness' = m
+		mode: import
+		source =
+			let
+			    Source = ReadAnalytical("n01_missingness", {"relation", "field", "row_count", "missing_count", "missing_fraction", "status", "limitation", "grain", "filter_scope", "ship_key", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
+			    Typed = Table.TransformColumnTypes(Source, {{"relation", type text}, {"field", type text}, {"row_count", Int64.Type}, {"missing_count", Int64.Type}, {"missing_fraction", type number}, {"status", type text}, {"limitation", type text}, {"grain", type text}, {"filter_scope", type text}, {"ship_key", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			in
+			    Typed
+

@@ -1,0 +1,133 @@
+/// mart_venue_operations
+table 'mart_venue_operations'
+	isHidden
+
+	/// operation_event_id; published source or governed technical field.
+	column 'operation_event_id'
+		dataType: string
+		sourceColumn: operation_event_id
+		summarizeBy: none
+		isHidden
+
+	/// sailing_key; published source or governed technical field.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// ship_key; published source or governed technical field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// venue_key; published source or governed technical field.
+	column 'venue_key'
+		dataType: string
+		sourceColumn: venue_key
+		summarizeBy: none
+		isHidden
+
+	/// date_key; published source or governed technical field.
+	column 'date_key'
+		dataType: string
+		sourceColumn: date_key
+		summarizeBy: none
+		isHidden
+
+	/// start_at; published source or governed technical field.
+	column 'start_at'
+		dataType: dateTime
+		sourceColumn: start_at
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	/// end_at; published source or governed technical field.
+	column 'end_at'
+		dataType: dateTime
+		sourceColumn: end_at
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	/// available_capacity; published source or governed technical field.
+	column 'available_capacity'
+		dataType: int64
+		sourceColumn: available_capacity
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// planned_capacity; published source or governed technical field.
+	column 'planned_capacity'
+		dataType: int64
+		sourceColumn: planned_capacity
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// wait_minutes; published source or governed technical field.
+	column 'wait_minutes'
+		dataType: double
+		sourceColumn: wait_minutes
+		summarizeBy: none
+		isHidden
+
+	/// disruption_code; published source or governed technical field.
+	column 'disruption_code'
+		dataType: string
+		sourceColumn: disruption_code
+		summarizeBy: none
+		isHidden
+
+	/// reservations_requested; published source or governed technical field.
+	column 'reservations_requested'
+		dataType: int64
+		sourceColumn: reservations_requested
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// reservations_fulfilled; published source or governed technical field.
+	column 'reservations_fulfilled'
+		dataType: int64
+		sourceColumn: reservations_fulfilled
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// lost_reservations; published source or governed technical field.
+	column 'lost_reservations'
+		dataType: int64
+		sourceColumn: lost_reservations
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// revenue_center_key; published source or governed technical field.
+	column 'revenue_center_key'
+		dataType: string
+		sourceColumn: revenue_center_key
+		summarizeBy: none
+		isHidden
+
+	/// day_type; published source or governed technical field.
+	column 'day_type'
+		dataType: string
+		sourceColumn: day_type
+		summarizeBy: none
+		isHidden
+
+	partition 'mart_venue_operations' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""operation_event_id"", t.""sailing_key"", t.""ship_key"", t.""venue_key"", t.""date_key"", t.""start_at"", t.""end_at"", t.""available_capacity"", t.""planned_capacity"", t.""wait_minutes"", t.""disruption_code"", t.""reservations_requested"", t.""reservations_fulfilled"", t.""lost_reservations"",v.revenue_center_key,d.day_type from marts.mart_venue_operations t left join marts.dim_venue v using(venue_key) left join marts.mart_sailing_day_context d on t.sailing_key=d.sailing_key and t.date_key=d.date_key", {"select count(*)::bigint as violations from (select 1 from marts.mart_venue_operations t left join marts.dim_sailing l on t.sailing_key=l.sailing_key and t.ship_key=l.ship_key where l.sailing_key is null) violations", "select count(*)::bigint as violations from (select venue_key from marts.dim_venue group by venue_key having count(*)<>1 or venue_key is null) violations", "select count(*)::bigint as violations from (select sailing_key, date_key from marts.mart_sailing_day_context group by sailing_key, date_key having count(*)<>1 or sailing_key is null or date_key is null) violations", "select count(*)::bigint as violations from (select 1 from marts.mart_venue_operations t left join marts.dim_venue l on t.venue_key=l.venue_key and t.ship_key=l.ship_key where l.venue_key is null) violations", "select count(*)::bigint as violations from (select 1 from marts.mart_venue_operations t left join marts.mart_sailing_day_context l on t.sailing_key=l.sailing_key and t.date_key=l.date_key where l.sailing_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"operation_event_id", "sailing_key", "ship_key", "venue_key", "date_key", "start_at", "end_at", "available_capacity", "planned_capacity", "wait_minutes", "disruption_code", "reservations_requested", "reservations_fulfilled", "lost_reservations", "revenue_center_key", "day_type"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"operation_event_id", type text}, {"sailing_key", type text}, {"ship_key", type text}, {"venue_key", type text}, {"date_key", type text}, {"start_at", type datetime}, {"end_at", type datetime}, {"available_capacity", Int64.Type}, {"planned_capacity", Int64.Type}, {"wait_minutes", type number}, {"disruption_code", type text}, {"reservations_requested", Int64.Type}, {"reservations_fulfilled", Int64.Type}, {"lost_reservations", Int64.Type}, {"revenue_center_key", type text}, {"day_type", type text}}, "en-US")
+			in
+			    Typed
+

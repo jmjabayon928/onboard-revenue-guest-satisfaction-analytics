@@ -1,0 +1,220 @@
+/// Accepted analytical export; original grain and scope
+table 'a_forecast_backtesting'
+
+	/// Original forecast_backtesting field model; use declared grain, scope and estimand.
+	column 'model'
+		dataType: string
+		sourceColumn: model
+		summarizeBy: none
+
+	/// Original forecast_backtesting field origin; use declared grain, scope and estimand.
+	column 'origin'
+		dataType: string
+		sourceColumn: origin
+		summarizeBy: none
+
+	/// Original forecast_backtesting field month; use declared grain, scope and estimand.
+	column 'month'
+		dataType: string
+		sourceColumn: month
+		summarizeBy: none
+
+	/// Original forecast_backtesting field horizon; use declared grain, scope and estimand.
+	column 'horizon'
+		dataType: int64
+		sourceColumn: horizon
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original forecast_backtesting field split; use declared grain, scope and estimand.
+	column 'split'
+		dataType: string
+		sourceColumn: split
+		summarizeBy: none
+
+	/// Original forecast_backtesting field vintage_status; use declared grain, scope and estimand.
+	column 'vintage_status'
+		dataType: string
+		sourceColumn: vintage_status
+		summarizeBy: none
+
+	/// Original forecast_backtesting field status; use declared grain, scope and estimand.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Original forecast_backtesting field training_months; use declared grain, scope and estimand.
+	column 'training_months'
+		dataType: int64
+		sourceColumn: training_months
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original forecast_backtesting field forecast_yield; use declared grain, scope and estimand.
+	column 'forecast_yield'
+		dataType: double
+		sourceColumn: forecast_yield
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_backtesting field expected_pcd; use declared grain, scope and estimand.
+	column 'expected_pcd'
+		dataType: double
+		sourceColumn: expected_pcd
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_backtesting field actual_pcd; use declared grain, scope and estimand.
+	column 'actual_pcd'
+		dataType: int64
+		sourceColumn: actual_pcd
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original forecast_backtesting field forecast_revenue; use declared grain, scope and estimand.
+	column 'forecast_revenue'
+		dataType: double
+		sourceColumn: forecast_revenue
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_backtesting field actual_revenue; use declared grain, scope and estimand.
+	column 'actual_revenue'
+		dataType: decimal
+		sourceColumn: actual_revenue
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Original forecast_backtesting field mase_scale; use declared grain, scope and estimand.
+	column 'mase_scale'
+		dataType: double
+		sourceColumn: mase_scale
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_backtesting field scaled_error; use declared grain, scope and estimand.
+	column 'scaled_error'
+		dataType: double
+		sourceColumn: scaled_error
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_backtesting field ship_key; use declared grain, scope and estimand.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_backtesting field uncertainty; use declared grain, scope and estimand.
+	column 'uncertainty'
+		dataType: string
+		sourceColumn: uncertainty
+		summarizeBy: none
+
+	/// Original forecast_backtesting field month_start; use declared grain, scope and estimand.
+	column 'month_start'
+		dataType: dateTime
+		sourceColumn: month_start
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original forecast_backtesting field grain; use declared grain, scope and estimand.
+	column 'grain'
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	/// Original forecast_backtesting field method; use declared grain, scope and estimand.
+	column 'method'
+		dataType: string
+		sourceColumn: method
+		summarizeBy: none
+
+	/// Original forecast_backtesting field units; use declared grain, scope and estimand.
+	column 'units'
+		dataType: string
+		sourceColumn: units
+		summarizeBy: none
+
+	/// Original forecast_backtesting field valid_filter_scope; use declared grain, scope and estimand.
+	column 'valid_filter_scope'
+		dataType: string
+		sourceColumn: valid_filter_scope
+		summarizeBy: none
+
+	/// Original forecast_backtesting field environment; use declared grain, scope and estimand.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+
+	/// Original forecast_backtesting field run_id; use declared grain, scope and estimand.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	/// Original forecast_backtesting field build_id; use declared grain, scope and estimand.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+
+	/// Original forecast_backtesting field cutoff; use declared grain, scope and estimand.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original forecast_backtesting field manifest_sha256; use declared grain, scope and estimand.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+
+	/// Original forecast_backtesting field warehouse_git_commit; use declared grain, scope and estimand.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+
+	/// Original forecast_backtesting field warehouse_git_tree; use declared grain, scope and estimand.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+
+	/// Original forecast_backtesting field notebook_git_commit; use declared grain, scope and estimand.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+
+	/// Original forecast_backtesting field notebook_git_tree; use declared grain, scope and estimand.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+
+	/// Original forecast_backtesting field notebook_git_clean; use declared grain, scope and estimand.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+
+	partition 'a_forecast_backtesting' = m
+		mode: import
+		source =
+			let
+			    Source = ReadAnalytical("forecast_backtesting", {"model", "origin", "month", "horizon", "split", "vintage_status", "status", "training_months", "forecast_yield", "expected_pcd", "actual_pcd", "forecast_revenue", "actual_revenue", "mase_scale", "scaled_error", "ship_key", "uncertainty", "month_start", "grain", "method", "units", "valid_filter_scope", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
+			    Typed = Table.TransformColumnTypes(Source, {{"model", type text}, {"origin", type text}, {"month", type text}, {"horizon", Int64.Type}, {"split", type text}, {"vintage_status", type text}, {"status", type text}, {"training_months", Int64.Type}, {"forecast_yield", type number}, {"expected_pcd", type number}, {"actual_pcd", Int64.Type}, {"forecast_revenue", type number}, {"actual_revenue", Currency.Type}, {"mase_scale", type number}, {"scaled_error", type number}, {"ship_key", type text}, {"uncertainty", type text}, {"month_start", type date}, {"grain", type text}, {"method", type text}, {"units", type text}, {"valid_filter_scope", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			in
+			    Typed
+

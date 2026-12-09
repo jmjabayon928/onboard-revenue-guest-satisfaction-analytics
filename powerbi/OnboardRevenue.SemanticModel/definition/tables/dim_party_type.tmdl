@@ -1,0 +1,26 @@
+/// party_type
+table 'dim_party_type'
+
+	/// party_type_key: id; published source field.
+	column 'party_type_key'
+		dataType: string
+		sourceColumn: party_type_key
+		summarizeBy: none
+		isHidden
+
+	/// party_type: category; published source field.
+	column 'party_type'
+		dataType: string
+		sourceColumn: party_type
+		summarizeBy: none
+
+	partition 'dim_party_type' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""party_type_key"", t.""party_type"" from marts.dim_party_type t", {"select count(*)::bigint as violations from (select party_type_key from marts.dim_party_type group by party_type_key having count(*)<>1 or party_type_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"party_type_key", "party_type"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"party_type_key", type text}, {"party_type", type text}}, "en-US")
+			in
+			    Typed
+

@@ -1,0 +1,26 @@
+/// issue_type
+table 'dim_issue_type'
+
+	/// issue_type_key: id; published source field.
+	column 'issue_type_key'
+		dataType: string
+		sourceColumn: issue_type_key
+		summarizeBy: none
+		isHidden
+
+	/// issue_category: category; published source field.
+	column 'issue_category'
+		dataType: string
+		sourceColumn: issue_category
+		summarizeBy: none
+
+	partition 'dim_issue_type' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""issue_type_key"", t.""issue_category"" from marts.dim_issue_type t", {"select count(*)::bigint as violations from (select issue_type_key from marts.dim_issue_type group by issue_type_key having count(*)<>1 or issue_type_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"issue_type_key", "issue_category"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"issue_type_key", type text}, {"issue_category", type text}}, "en-US")
+			in
+			    Typed
+

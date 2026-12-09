@@ -1,0 +1,39 @@
+/// mart_warehouse_quality
+table 'mart_warehouse_quality'
+
+	/// rule_id; published source or governed technical field.
+	column 'rule_id'
+		dataType: string
+		sourceColumn: rule_id
+		summarizeBy: none
+
+	/// measure; published source or governed technical field.
+	column 'measure'
+		dataType: string
+		sourceColumn: measure
+		summarizeBy: none
+
+	/// ship_key; published source or governed technical field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// evidence_count; published source or governed technical field.
+	column 'evidence_count'
+		dataType: int64
+		sourceColumn: evidence_count
+		summarizeBy: none
+		formatString: #,0
+
+	partition 'mart_warehouse_quality' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""rule_id"", t.""measure"", t.""ship_key"", t.""evidence_count"" from marts.mart_warehouse_quality t", {}),
+			    Selected = Table.SelectColumns(Source, {"rule_id", "measure", "ship_key", "evidence_count"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"rule_id", type text}, {"measure", type text}, {"ship_key", type text}, {"evidence_count", Int64.Type}}, "en-US")
+			in
+			    Typed
+

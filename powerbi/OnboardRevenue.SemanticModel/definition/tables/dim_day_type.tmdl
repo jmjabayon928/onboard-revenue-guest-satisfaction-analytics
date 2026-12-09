@@ -1,0 +1,19 @@
+/// day_type
+table 'dim_day_type'
+
+	/// day_type; published source or governed technical field.
+	column 'day_type'
+		dataType: string
+		sourceColumn: day_type
+		summarizeBy: none
+
+	partition 'dim_day_type' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select day_type from (values ('embark'),('sea'),('port'),('debark')) as allowed(day_type)", {"select count(*)::bigint as violations from marts.mart_sailing_day_context where day_type is null or day_type not in ('embark','sea','port','debark')"}),
+			    Selected = Table.SelectColumns(Source, {"day_type"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"day_type", type text}}, "en-US")
+			in
+			    Typed
+

@@ -1,0 +1,389 @@
+/// Accepted analytical export; original grain and scope
+table 'a_promotion_evaluation'
+
+	/// Original promotion_evaluation field scope_level; use declared grain, scope and estimand.
+	column 'scope_level'
+		dataType: string
+		sourceColumn: scope_level
+		summarizeBy: none
+
+	/// Original promotion_evaluation field ship_key; use declared grain, scope and estimand.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field promotion_key; use declared grain, scope and estimand.
+	column 'promotion_key'
+		dataType: string
+		sourceColumn: promotion_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field campaign_key; use declared grain, scope and estimand.
+	column 'campaign_key'
+		dataType: string
+		sourceColumn: campaign_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field component_type; use declared grain, scope and estimand.
+	column 'component_type'
+		dataType: string
+		sourceColumn: component_type
+		summarizeBy: none
+
+	/// Original promotion_evaluation field status; use declared grain, scope and estimand.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Original promotion_evaluation field treatment_sailings; use declared grain, scope and estimand.
+	column 'treatment_sailings'
+		dataType: int64
+		sourceColumn: treatment_sailings
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field control_sailings; use declared grain, scope and estimand.
+	column 'control_sailings'
+		dataType: int64
+		sourceColumn: control_sailings
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field independent_clusters; use declared grain, scope and estimand.
+	column 'independent_clusters'
+		dataType: int64
+		sourceColumn: independent_clusters
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field treatment_units; use declared grain, scope and estimand.
+	column 'treatment_units'
+		dataType: int64
+		sourceColumn: treatment_units
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field instance_count; use declared grain, scope and estimand.
+	column 'instance_count'
+		dataType: int64
+		sourceColumn: instance_count
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field treated_eligible_assignments; use declared grain, scope and estimand.
+	column 'treated_eligible_assignments'
+		dataType: int64
+		sourceColumn: treated_eligible_assignments
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field control_eligible_assignments; use declared grain, scope and estimand.
+	column 'control_eligible_assignments'
+		dataType: int64
+		sourceColumn: control_eligible_assignments
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field posted_scope_cost; use declared grain, scope and estimand.
+	column 'posted_scope_cost'
+		dataType: decimal
+		sourceColumn: posted_scope_cost
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Original promotion_evaluation field observed_net_revenue; use declared grain, scope and estimand.
+	column 'observed_net_revenue'
+		dataType: decimal
+		sourceColumn: observed_net_revenue
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Original promotion_evaluation field counterfactual_net_revenue; use declared grain, scope and estimand.
+	column 'counterfactual_net_revenue'
+		dataType: double
+		sourceColumn: counterfactual_net_revenue
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field observed_margin; use declared grain, scope and estimand.
+	column 'observed_margin'
+		dataType: decimal
+		sourceColumn: observed_margin
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Original promotion_evaluation field counterfactual_margin; use declared grain, scope and estimand.
+	column 'counterfactual_margin'
+		dataType: double
+		sourceColumn: counterfactual_margin
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field execution_cost; use declared grain, scope and estimand.
+	column 'execution_cost'
+		dataType: decimal
+		sourceColumn: execution_cost
+		summarizeBy: none
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// Original promotion_evaluation field incremental_revenue; use declared grain, scope and estimand.
+	column 'incremental_revenue'
+		dataType: double
+		sourceColumn: incremental_revenue
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field incremental_margin; use declared grain, scope and estimand.
+	column 'incremental_margin'
+		dataType: double
+		sourceColumn: incremental_margin
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field roi; use declared grain, scope and estimand.
+	column 'roi'
+		dataType: double
+		sourceColumn: roi
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field revenue_uplift_rate; use declared grain, scope and estimand.
+	column 'revenue_uplift_rate'
+		dataType: double
+		sourceColumn: revenue_uplift_rate
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field revenue_lower; use declared grain, scope and estimand.
+	column 'revenue_lower'
+		dataType: double
+		sourceColumn: revenue_lower
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field revenue_upper; use declared grain, scope and estimand.
+	column 'revenue_upper'
+		dataType: double
+		sourceColumn: revenue_upper
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field margin_lower; use declared grain, scope and estimand.
+	column 'margin_lower'
+		dataType: double
+		sourceColumn: margin_lower
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field margin_upper; use declared grain, scope and estimand.
+	column 'margin_upper'
+		dataType: double
+		sourceColumn: margin_upper
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field roi_lower; use declared grain, scope and estimand.
+	column 'roi_lower'
+		dataType: double
+		sourceColumn: roi_lower
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field roi_upper; use declared grain, scope and estimand.
+	column 'roi_upper'
+		dataType: double
+		sourceColumn: roi_upper
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field max_abs_eligible_size_smd; use declared grain, scope and estimand.
+	column 'max_abs_eligible_size_smd'
+		dataType: double
+		sourceColumn: max_abs_eligible_size_smd
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_evaluation field undefined_balance_strata; use declared grain, scope and estimand.
+	column 'undefined_balance_strata'
+		dataType: int64
+		sourceColumn: undefined_balance_strata
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field supported_treatment_instances; use declared grain, scope and estimand.
+	column 'supported_treatment_instances'
+		dataType: int64
+		sourceColumn: supported_treatment_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field unsupported_treatment_instances; use declared grain, scope and estimand.
+	column 'unsupported_treatment_instances'
+		dataType: int64
+		sourceColumn: unsupported_treatment_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field unsupported_no_control_evidence_instances; use declared grain, scope and estimand.
+	column 'unsupported_no_control_evidence_instances'
+		dataType: int64
+		sourceColumn: unsupported_no_control_evidence_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field unsupported_insufficient_control_instances; use declared grain, scope and estimand.
+	column 'unsupported_insufficient_control_instances'
+		dataType: int64
+		sourceColumn: unsupported_insufficient_control_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field unsupported_other_instances; use declared grain, scope and estimand.
+	column 'unsupported_other_instances'
+		dataType: int64
+		sourceColumn: unsupported_other_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field no_eligible_instances; use declared grain, scope and estimand.
+	column 'no_eligible_instances'
+		dataType: int64
+		sourceColumn: no_eligible_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_evaluation field offer_name; use declared grain, scope and estimand.
+	column 'offer_name'
+		dataType: string
+		sourceColumn: offer_name
+		summarizeBy: none
+
+	/// Original promotion_evaluation field causal_interpretation_status; use declared grain, scope and estimand.
+	column 'causal_interpretation_status'
+		dataType: string
+		sourceColumn: causal_interpretation_status
+		summarizeBy: none
+
+	/// Original promotion_evaluation field grain; use declared grain, scope and estimand.
+	column 'grain'
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	/// Original promotion_evaluation field method; use declared grain, scope and estimand.
+	column 'method'
+		dataType: string
+		sourceColumn: method
+		summarizeBy: none
+
+	/// Original promotion_evaluation field uncertainty; use declared grain, scope and estimand.
+	column 'uncertainty'
+		dataType: string
+		sourceColumn: uncertainty
+		summarizeBy: none
+
+	/// Original promotion_evaluation field units; use declared grain, scope and estimand.
+	column 'units'
+		dataType: string
+		sourceColumn: units
+		summarizeBy: none
+
+	/// Original promotion_evaluation field valid_filter_scope; use declared grain, scope and estimand.
+	column 'valid_filter_scope'
+		dataType: string
+		sourceColumn: valid_filter_scope
+		summarizeBy: none
+
+	/// Original promotion_evaluation field environment; use declared grain, scope and estimand.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+
+	/// Original promotion_evaluation field run_id; use declared grain, scope and estimand.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	/// Original promotion_evaluation field build_id; use declared grain, scope and estimand.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+
+	/// Original promotion_evaluation field cutoff; use declared grain, scope and estimand.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original promotion_evaluation field manifest_sha256; use declared grain, scope and estimand.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+
+	/// Original promotion_evaluation field warehouse_git_commit; use declared grain, scope and estimand.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+
+	/// Original promotion_evaluation field warehouse_git_tree; use declared grain, scope and estimand.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+
+	/// Original promotion_evaluation field notebook_git_commit; use declared grain, scope and estimand.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+
+	/// Original promotion_evaluation field notebook_git_tree; use declared grain, scope and estimand.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+
+	/// Original promotion_evaluation field notebook_git_clean; use declared grain, scope and estimand.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+
+	partition 'a_promotion_evaluation' = m
+		mode: import
+		source =
+			let
+			    Source = ReadAnalytical("promotion_evaluation", {"scope_level", "ship_key", "promotion_key", "campaign_key", "component_type", "status", "treatment_sailings", "control_sailings", "independent_clusters", "treatment_units", "instance_count", "treated_eligible_assignments", "control_eligible_assignments", "posted_scope_cost", "observed_net_revenue", "counterfactual_net_revenue", "observed_margin", "counterfactual_margin", "execution_cost", "incremental_revenue", "incremental_margin", "roi", "revenue_uplift_rate", "revenue_lower", "revenue_upper", "margin_lower", "margin_upper", "roi_lower", "roi_upper", "max_abs_eligible_size_smd", "undefined_balance_strata", "supported_treatment_instances", "unsupported_treatment_instances", "unsupported_no_control_evidence_instances", "unsupported_insufficient_control_instances", "unsupported_other_instances", "no_eligible_instances", "offer_name", "causal_interpretation_status", "grain", "method", "uncertainty", "units", "valid_filter_scope", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
+			    Typed = Table.TransformColumnTypes(Source, {{"scope_level", type text}, {"ship_key", type text}, {"promotion_key", type text}, {"campaign_key", type text}, {"component_type", type text}, {"status", type text}, {"treatment_sailings", Int64.Type}, {"control_sailings", Int64.Type}, {"independent_clusters", Int64.Type}, {"treatment_units", Int64.Type}, {"instance_count", Int64.Type}, {"treated_eligible_assignments", Int64.Type}, {"control_eligible_assignments", Int64.Type}, {"posted_scope_cost", Currency.Type}, {"observed_net_revenue", Currency.Type}, {"counterfactual_net_revenue", type number}, {"observed_margin", Currency.Type}, {"counterfactual_margin", type number}, {"execution_cost", Currency.Type}, {"incremental_revenue", type number}, {"incremental_margin", type number}, {"roi", type number}, {"revenue_uplift_rate", type number}, {"revenue_lower", type number}, {"revenue_upper", type number}, {"margin_lower", type number}, {"margin_upper", type number}, {"roi_lower", type number}, {"roi_upper", type number}, {"max_abs_eligible_size_smd", type number}, {"undefined_balance_strata", Int64.Type}, {"supported_treatment_instances", Int64.Type}, {"unsupported_treatment_instances", Int64.Type}, {"unsupported_no_control_evidence_instances", Int64.Type}, {"unsupported_insufficient_control_instances", Int64.Type}, {"unsupported_other_instances", Int64.Type}, {"no_eligible_instances", Int64.Type}, {"offer_name", type text}, {"causal_interpretation_status", type text}, {"grain", type text}, {"method", type text}, {"uncertainty", type text}, {"units", type text}, {"valid_filter_scope", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			in
+			    Typed
+

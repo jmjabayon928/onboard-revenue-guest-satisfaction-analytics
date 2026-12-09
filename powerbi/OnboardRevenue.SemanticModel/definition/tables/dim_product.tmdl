@@ -1,0 +1,93 @@
+/// Stable identity × effective version
+table 'dim_product'
+
+	/// product_key: id; published source field.
+	column 'product_key'
+		dataType: string
+		sourceColumn: product_key
+		summarizeBy: none
+		isHidden
+
+	/// product_id: id; published source field.
+	column 'product_id'
+		dataType: string
+		sourceColumn: product_id
+		summarizeBy: none
+
+	/// revenue_center_key: id; published source field.
+	column 'revenue_center_key'
+		dataType: string
+		sourceColumn: revenue_center_key
+		summarizeBy: none
+		isHidden
+
+	/// effective_from: date; published source field.
+	column 'effective_from'
+		dataType: dateTime
+		sourceColumn: effective_from
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// effective_to: date; published source field.
+	column 'effective_to'
+		dataType: dateTime
+		sourceColumn: effective_to
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// ship_key; published source or governed technical field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// product_name; published source or governed technical field.
+	column 'product_name'
+		dataType: string
+		sourceColumn: product_name
+		summarizeBy: none
+
+	/// commercial_model; published source or governed technical field.
+	column 'commercial_model'
+		dataType: string
+		sourceColumn: commercial_model
+		summarizeBy: none
+
+	/// recognition_rate; published source or governed technical field.
+	column 'recognition_rate'
+		dataType: double
+		sourceColumn: recognition_rate
+		summarizeBy: none
+
+	/// catalog_price; published source or governed technical field.
+	column 'catalog_price'
+		dataType: decimal
+		sourceColumn: catalog_price
+		summarizeBy: none
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// catalog_cost; published source or governed technical field.
+	column 'catalog_cost'
+		dataType: decimal
+		sourceColumn: catalog_cost
+		summarizeBy: none
+		formatString: $#,0.00;($#,0.00);$0.00
+
+	/// global_product_shared; published source or governed technical field.
+	column 'global_product_shared'
+		dataType: boolean
+		sourceColumn: global_product_shared
+		summarizeBy: none
+		isHidden
+
+	partition 'dim_product' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""product_key"", t.""product_id"", t.""revenue_center_key"", t.""effective_from"", t.""effective_to"",l.ship_key,l.product_name,l.commercial_model,l.recognition_rate,l.catalog_price,l.catalog_cost,(l.ship_key is null and coalesce(u.ship_count,0)=(select count(*) from marts.dim_ship)) as global_product_shared from marts.dim_product t left join marts.mart_product_labels l using(product_key) left join (select product_key,count(distinct ship_key) as ship_count from marts.fct_transaction_line group by product_key) u using(product_key)", {"select count(*)::bigint as violations from (select product_key from marts.dim_product group by product_key having count(*)<>1 or product_key is null) violations", "select count(*)::bigint as violations from (select product_key from marts.mart_product_labels group by product_key having count(*)<>1 or product_key is null) violations", "select count(*)::bigint as violations from (select 1 from marts.dim_product t left join marts.mart_product_labels l on t.product_key=l.product_key where l.product_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"product_key", "product_id", "revenue_center_key", "effective_from", "effective_to", "ship_key", "product_name", "commercial_model", "recognition_rate", "catalog_price", "catalog_cost", "global_product_shared"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"product_key", type text}, {"product_id", type text}, {"revenue_center_key", type text}, {"effective_from", type date}, {"effective_to", type date}, {"ship_key", type text}, {"product_name", type text}, {"commercial_model", type text}, {"recognition_rate", type number}, {"catalog_price", Currency.Type}, {"catalog_cost", Currency.Type}, {"global_product_shared", type logical}}, "en-US")
+			in
+			    Typed
+

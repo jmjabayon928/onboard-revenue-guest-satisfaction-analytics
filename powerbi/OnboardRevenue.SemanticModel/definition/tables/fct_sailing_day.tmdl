@@ -1,0 +1,65 @@
+/// sailing_key × date_key
+table 'fct_sailing_day'
+	isHidden
+
+	/// sailing_key: id; published source field.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// ship_key: id; published source field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// date_key: id; published source field.
+	column 'date_key'
+		dataType: string
+		sourceColumn: date_key
+		summarizeBy: none
+		isHidden
+
+	/// itinerary_day_key: id; published source field.
+	column 'itinerary_day_key'
+		dataType: string
+		sourceColumn: itinerary_day_key
+		summarizeBy: none
+		isHidden
+
+	/// pcd: int; published source field.
+	column 'pcd'
+		dataType: int64
+		sourceColumn: pcd
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// apcd: int; published source field.
+	column 'apcd'
+		dataType: int64
+		sourceColumn: apcd
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// day_type: enum(embark,sea,port,debark); published source field.
+	column 'day_type'
+		dataType: string
+		sourceColumn: day_type
+		summarizeBy: none
+		isHidden
+
+	partition 'fct_sailing_day' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""sailing_key"", t.""ship_key"", t.""date_key"", t.""itinerary_day_key"", t.""pcd"", t.""apcd"", t.""day_type"" from marts.fct_sailing_day t", {"select count(*)::bigint as violations from (select 1 from marts.fct_sailing_day t left join marts.dim_sailing l on t.sailing_key=l.sailing_key and t.ship_key=l.ship_key where l.sailing_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"sailing_key", "ship_key", "date_key", "itinerary_day_key", "pcd", "apcd", "day_type"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"sailing_key", type text}, {"ship_key", type text}, {"date_key", type text}, {"itinerary_day_key", type text}, {"pcd", Int64.Type}, {"apcd", Int64.Type}, {"day_type", type text}}, "en-US")
+			in
+			    Typed
+

@@ -1,0 +1,43 @@
+/// security_ship_access
+table 'security_ship_access'
+	isHidden
+
+	/// user_identity; published source or governed technical field.
+	column 'user_identity'
+		dataType: string
+		sourceColumn: user_identity
+		summarizeBy: none
+		isHidden
+
+	/// ship_key; published source or governed technical field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// fleet_ship_count; published source or governed technical field.
+	column 'fleet_ship_count'
+		dataType: int64
+		sourceColumn: fleet_ship_count
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// full_fleet_authorized; published source or governed technical field.
+	column 'full_fleet_authorized'
+		dataType: boolean
+		sourceColumn: full_fleet_authorized
+		summarizeBy: none
+		isHidden
+
+	partition 'security_ship_access' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("with fleet as (select ship_key,ship_id from marts.dim_ship), totals as (select count(*) as n,count(*) filter(where ship_id in ('dawn','horizon')) as mapped from fleet) select 'director@aurelia.example'::text as user_identity,f.ship_key,t.n as fleet_ship_count,(t.n=t.mapped and t.n>0) as full_fleet_authorized from fleet f cross join totals t where f.ship_id in ('dawn','horizon') union all select case f.ship_id when 'dawn' then 'dawn.manager@aurelia.example' else 'horizon.manager@aurelia.example' end,f.ship_key,t.n,false from fleet f cross join totals t where f.ship_id in ('dawn','horizon')", {"select count(*)::bigint as violations from (select ship_key from marts.dim_ship group by ship_key having count(*)<>1 or ship_key is null) violations", "select count(*)::bigint as violations from (select ship_id from marts.dim_ship group by ship_id having count(*)<>1 or ship_id is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"user_identity", "ship_key", "fleet_ship_count", "full_fleet_authorized"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"user_identity", type text}, {"ship_key", type text}, {"fleet_ship_count", Int64.Type}, {"full_fleet_authorized", type logical}}, "en-US")
+			in
+			    Typed
+

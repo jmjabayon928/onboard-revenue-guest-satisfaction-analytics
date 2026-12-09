@@ -1,0 +1,212 @@
+/// Accepted analytical export; original grain and scope
+table 'a_forecast_next_quarter'
+
+	/// Original forecast_next_quarter field month; use declared grain, scope and estimand.
+	column 'month'
+		dataType: string
+		sourceColumn: month
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field origin; use declared grain, scope and estimand.
+	column 'origin'
+		dataType: string
+		sourceColumn: origin
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field horizon; use declared grain, scope and estimand.
+	column 'horizon'
+		dataType: int64
+		sourceColumn: horizon
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original forecast_next_quarter field model; use declared grain, scope and estimand.
+	column 'model'
+		dataType: string
+		sourceColumn: model
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field forecast_yield; use declared grain, scope and estimand.
+	column 'forecast_yield'
+		dataType: double
+		sourceColumn: forecast_yield
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_next_quarter field expected_pcd; use declared grain, scope and estimand.
+	column 'expected_pcd'
+		dataType: double
+		sourceColumn: expected_pcd
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_next_quarter field forecast_revenue; use declared grain, scope and estimand.
+	column 'forecast_revenue'
+		dataType: double
+		sourceColumn: forecast_revenue
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_next_quarter field lower; use declared grain, scope and estimand.
+	column 'lower'
+		dataType: double
+		sourceColumn: lower
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_next_quarter field upper; use declared grain, scope and estimand.
+	column 'upper'
+		dataType: double
+		sourceColumn: upper
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_next_quarter field uncertainty; use declared grain, scope and estimand.
+	column 'uncertainty'
+		dataType: string
+		sourceColumn: uncertainty
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field vintage_status; use declared grain, scope and estimand.
+	column 'vintage_status'
+		dataType: string
+		sourceColumn: vintage_status
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field calibration_n; use declared grain, scope and estimand.
+	column 'calibration_n'
+		dataType: int64
+		sourceColumn: calibration_n
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original forecast_next_quarter field training_months; use declared grain, scope and estimand.
+	column 'training_months'
+		dataType: int64
+		sourceColumn: training_months
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original forecast_next_quarter field pcd_method; use declared grain, scope and estimand.
+	column 'pcd_method'
+		dataType: string
+		sourceColumn: pcd_method
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field status; use declared grain, scope and estimand.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field ship_key; use declared grain, scope and estimand.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Original forecast_next_quarter field month_start; use declared grain, scope and estimand.
+	column 'month_start'
+		dataType: dateTime
+		sourceColumn: month_start
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original forecast_next_quarter field grain; use declared grain, scope and estimand.
+	column 'grain'
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field method; use declared grain, scope and estimand.
+	column 'method'
+		dataType: string
+		sourceColumn: method
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field units; use declared grain, scope and estimand.
+	column 'units'
+		dataType: string
+		sourceColumn: units
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field valid_filter_scope; use declared grain, scope and estimand.
+	column 'valid_filter_scope'
+		dataType: string
+		sourceColumn: valid_filter_scope
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field environment; use declared grain, scope and estimand.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field run_id; use declared grain, scope and estimand.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field build_id; use declared grain, scope and estimand.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field cutoff; use declared grain, scope and estimand.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original forecast_next_quarter field manifest_sha256; use declared grain, scope and estimand.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field warehouse_git_commit; use declared grain, scope and estimand.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field warehouse_git_tree; use declared grain, scope and estimand.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field notebook_git_commit; use declared grain, scope and estimand.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field notebook_git_tree; use declared grain, scope and estimand.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+
+	/// Original forecast_next_quarter field notebook_git_clean; use declared grain, scope and estimand.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+
+	partition 'a_forecast_next_quarter' = m
+		mode: import
+		source =
+			let
+			    Source = ReadAnalytical("forecast_next_quarter", {"month", "origin", "horizon", "model", "forecast_yield", "expected_pcd", "forecast_revenue", "lower", "upper", "uncertainty", "vintage_status", "calibration_n", "training_months", "pcd_method", "status", "ship_key", "month_start", "grain", "method", "units", "valid_filter_scope", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
+			    Typed = Table.TransformColumnTypes(Source, {{"month", type text}, {"origin", type text}, {"horizon", Int64.Type}, {"model", type text}, {"forecast_yield", type number}, {"expected_pcd", type number}, {"forecast_revenue", type number}, {"lower", type number}, {"upper", type number}, {"uncertainty", type text}, {"vintage_status", type text}, {"calibration_n", Int64.Type}, {"training_months", Int64.Type}, {"pcd_method", type text}, {"status", type text}, {"ship_key", type text}, {"month_start", type date}, {"grain", type text}, {"method", type text}, {"units", type text}, {"valid_filter_scope", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			in
+			    Typed
+

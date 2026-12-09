@@ -1,0 +1,60 @@
+/// Stable identity × effective version
+table 'dim_venue'
+
+	/// venue_key: id; published source field.
+	column 'venue_key'
+		dataType: string
+		sourceColumn: venue_key
+		summarizeBy: none
+		isHidden
+
+	/// venue_id: id; published source field.
+	column 'venue_id'
+		dataType: string
+		sourceColumn: venue_id
+		summarizeBy: none
+
+	/// ship_key: id; published source field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// revenue_center_key: id; published source field.
+	column 'revenue_center_key'
+		dataType: string
+		sourceColumn: revenue_center_key
+		summarizeBy: none
+		isHidden
+
+	/// effective_from: date; published source field.
+	column 'effective_from'
+		dataType: dateTime
+		sourceColumn: effective_from
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// effective_to: date; published source field.
+	column 'effective_to'
+		dataType: dateTime
+		sourceColumn: effective_to
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// venue_name; published source or governed technical field.
+	column 'venue_name'
+		dataType: string
+		sourceColumn: venue_name
+		summarizeBy: none
+
+	partition 'dim_venue' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""venue_key"", t.""venue_id"", t.""ship_key"", t.""revenue_center_key"", t.""effective_from"", t.""effective_to"", l.venue_name from marts.dim_venue t left join marts.mart_venue_labels l using(venue_key)", {"select count(*)::bigint as violations from (select venue_key from marts.dim_venue group by venue_key having count(*)<>1 or venue_key is null) violations", "select count(*)::bigint as violations from (select venue_key from marts.mart_venue_labels group by venue_key having count(*)<>1 or venue_key is null) violations", "select count(*)::bigint as violations from (select 1 from marts.dim_venue t left join marts.mart_venue_labels l on t.venue_key=l.venue_key and t.ship_key=l.ship_key where l.venue_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"venue_key", "venue_id", "ship_key", "revenue_center_key", "effective_from", "effective_to", "venue_name"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"venue_key", type text}, {"venue_id", type text}, {"ship_key", type text}, {"revenue_center_key", type text}, {"effective_from", type date}, {"effective_to", type date}, {"venue_name", type text}}, "en-US")
+			in
+			    Typed
+

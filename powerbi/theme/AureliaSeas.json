@@ -1,0 +1,19 @@
+{
+  "name": "Aurelia Seas | Synthetic portfolio",
+  "dataColors": [
+    "#173B57",
+    "#007C83",
+    "#D8902F",
+    "#537AA1",
+    "#7A517D",
+    "#2D6B4D",
+    "#A7504D",
+    "#536878"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#172B3A",
+  "tableAccent": "#007C83",
+  "good": "#286445",
+  "neutral": "#946413",
+  "bad": "#A12E38"
+}

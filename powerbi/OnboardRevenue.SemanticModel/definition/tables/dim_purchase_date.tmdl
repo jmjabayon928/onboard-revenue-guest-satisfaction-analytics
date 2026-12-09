@@ -1,0 +1,43 @@
+/// date
+table 'dim_purchase_date'
+	dataCategory: Time
+
+	/// date_key: id; published source field.
+	column 'date_key'
+		dataType: string
+		sourceColumn: date_key
+		summarizeBy: none
+		isHidden
+
+	/// operational_date: date; published source field.
+	column 'operational_date'
+		dataType: dateTime
+		sourceColumn: operational_date
+		summarizeBy: none
+		isKey
+		formatString: yyyy-MM-dd
+
+	/// calendar_month: date; published source field.
+	column 'calendar_month'
+		dataType: dateTime
+		sourceColumn: calendar_month
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// calendar_year: integer; published source field.
+	column 'calendar_year'
+		dataType: int64
+		sourceColumn: calendar_year
+		summarizeBy: none
+		formatString: #,0
+
+	partition 'dim_purchase_date' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""date_key"", t.""operational_date"", t.""calendar_month"", t.""calendar_year"" from marts.dim_date t", {"select count(*)::bigint as violations from (select date_key from marts.dim_date group by date_key having count(*)<>1 or date_key is null) violations", "select case when count(*)=0 or count(*)<>count(distinct operational_date) or count(*)<>max(operational_date)-min(operational_date)+1 then 1 else 0 end::bigint as violations from marts.dim_date"}),
+			    Selected = Table.SelectColumns(Source, {"date_key", "operational_date", "calendar_month", "calendar_year"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"date_key", type text}, {"operational_date", type date}, {"calendar_month", type date}, {"calendar_year", Int64.Type}}, "en-US")
+			in
+			    Typed
+

@@ -1,0 +1,68 @@
+/// sailing
+table 'dim_sailing'
+
+	/// sailing_key: id; published source field.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// sailing_id: id; published source field.
+	column 'sailing_id'
+		dataType: string
+		sourceColumn: sailing_id
+		summarizeBy: none
+
+	/// ship_key: id; published source field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// itinerary_key: id; published source field.
+	column 'itinerary_key'
+		dataType: string
+		sourceColumn: itinerary_key
+		summarizeBy: none
+		isHidden
+
+	/// embark_date_key: id; published source field.
+	column 'embark_date_key'
+		dataType: string
+		sourceColumn: embark_date_key
+		summarizeBy: none
+		isHidden
+
+	/// debark_date_key: id; published source field.
+	column 'debark_date_key'
+		dataType: string
+		sourceColumn: debark_date_key
+		summarizeBy: none
+		isHidden
+
+	/// embark_at: timestamp; published source field.
+	column 'embark_at'
+		dataType: dateTime
+		sourceColumn: embark_at
+		summarizeBy: none
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	/// debark_at: timestamp; published source field.
+	column 'debark_at'
+		dataType: dateTime
+		sourceColumn: debark_at
+		summarizeBy: none
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	partition 'dim_sailing' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""sailing_key"", t.""sailing_id"", t.""ship_key"", t.""itinerary_key"", t.""embark_date_key"", t.""debark_date_key"", t.""embark_at"", t.""debark_at"" from marts.dim_sailing t", {"select count(*)::bigint as violations from (select sailing_key from marts.dim_sailing group by sailing_key having count(*)<>1 or sailing_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"sailing_key", "sailing_id", "ship_key", "itinerary_key", "embark_date_key", "debark_date_key", "embark_at", "debark_at"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"sailing_key", type text}, {"sailing_id", type text}, {"ship_key", type text}, {"itinerary_key", type text}, {"embark_date_key", type text}, {"debark_date_key", type text}, {"embark_at", type datetime}, {"debark_at", type datetime}}, "en-US")
+			in
+			    Typed
+

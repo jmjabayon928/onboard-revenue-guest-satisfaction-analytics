@@ -1,0 +1,465 @@
+/// Accepted analytical export; original grain and scope
+table 'a_promotion_placebo'
+
+	/// Original promotion_placebo field scope_level; use declared grain, scope and estimand.
+	column 'scope_level'
+		dataType: string
+		sourceColumn: scope_level
+		summarizeBy: none
+
+	/// Original promotion_placebo field ship_key; use declared grain, scope and estimand.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_placebo field promotion_key; use declared grain, scope and estimand.
+	column 'promotion_key'
+		dataType: string
+		sourceColumn: promotion_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_placebo field campaign_key; use declared grain, scope and estimand.
+	column 'campaign_key'
+		dataType: string
+		sourceColumn: campaign_key
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_placebo field effect_code; use declared grain, scope and estimand.
+	column 'effect_code'
+		dataType: string
+		sourceColumn: effect_code
+		summarizeBy: none
+
+	/// Original promotion_placebo field component_type; use declared grain, scope and estimand.
+	column 'component_type'
+		dataType: string
+		sourceColumn: component_type
+		summarizeBy: none
+
+	/// Original promotion_placebo field outcome; use declared grain, scope and estimand.
+	column 'outcome'
+		dataType: string
+		sourceColumn: outcome
+		summarizeBy: none
+
+	/// Original promotion_placebo field estimand; use declared grain, scope and estimand.
+	column 'estimand'
+		dataType: string
+		sourceColumn: estimand
+		summarizeBy: none
+
+	/// Original promotion_placebo field denominator_basis; use declared grain, scope and estimand.
+	column 'denominator_basis'
+		dataType: string
+		sourceColumn: denominator_basis
+		summarizeBy: none
+
+	/// Original promotion_placebo field treatment_sailings; use declared grain, scope and estimand.
+	column 'treatment_sailings'
+		dataType: int64
+		sourceColumn: treatment_sailings
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field control_sailings; use declared grain, scope and estimand.
+	column 'control_sailings'
+		dataType: int64
+		sourceColumn: control_sailings
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field independent_sailings; use declared grain, scope and estimand.
+	column 'independent_sailings'
+		dataType: int64
+		sourceColumn: independent_sailings
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field treated_eligible_assignments; use declared grain, scope and estimand.
+	column 'treated_eligible_assignments'
+		dataType: int64
+		sourceColumn: treated_eligible_assignments
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field control_eligible_assignments; use declared grain, scope and estimand.
+	column 'control_eligible_assignments'
+		dataType: int64
+		sourceColumn: control_eligible_assignments
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field measurement_rows; use declared grain, scope and estimand.
+	column 'measurement_rows'
+		dataType: int64
+		sourceColumn: measurement_rows
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field covered_rows; use declared grain, scope and estimand.
+	column 'covered_rows'
+		dataType: int64
+		sourceColumn: covered_rows
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field treatment_paid_receipts; use declared grain, scope and estimand.
+	column 'treatment_paid_receipts'
+		dataType: int64
+		sourceColumn: treatment_paid_receipts
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field control_paid_receipts; use declared grain, scope and estimand.
+	column 'control_paid_receipts'
+		dataType: int64
+		sourceColumn: control_paid_receipts
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field capacity_status; use declared grain, scope and estimand.
+	column 'capacity_status'
+		dataType: string
+		sourceColumn: capacity_status
+		summarizeBy: none
+
+	/// Original promotion_placebo field discount_status; use declared grain, scope and estimand.
+	column 'discount_status'
+		dataType: string
+		sourceColumn: discount_status
+		summarizeBy: none
+
+	/// Original promotion_placebo field discounted_sales; use declared grain, scope and estimand.
+	column 'discounted_sales'
+		dataType: int64
+		sourceColumn: discounted_sales
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field off_rate_sales; use declared grain, scope and estimand.
+	column 'off_rate_sales'
+		dataType: int64
+		sourceColumn: off_rate_sales
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field status; use declared grain, scope and estimand.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Original promotion_placebo field observed; use declared grain, scope and estimand.
+	column 'observed'
+		dataType: double
+		sourceColumn: observed
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_placebo field counterfactual; use declared grain, scope and estimand.
+	column 'counterfactual'
+		dataType: double
+		sourceColumn: counterfactual
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_placebo field estimate; use declared grain, scope and estimand.
+	column 'estimate'
+		dataType: double
+		sourceColumn: estimate
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_placebo field lower; use declared grain, scope and estimand.
+	column 'lower'
+		dataType: double
+		sourceColumn: lower
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_placebo field upper; use declared grain, scope and estimand.
+	column 'upper'
+		dataType: double
+		sourceColumn: upper
+		summarizeBy: none
+		isHidden
+
+	/// Original promotion_placebo field estimand_scope; use declared grain, scope and estimand.
+	column 'estimand_scope'
+		dataType: string
+		sourceColumn: estimand_scope
+		summarizeBy: none
+
+	/// Original promotion_placebo field supported_treatment_instances; use declared grain, scope and estimand.
+	column 'supported_treatment_instances'
+		dataType: int64
+		sourceColumn: supported_treatment_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field unsupported_treatment_instances; use declared grain, scope and estimand.
+	column 'unsupported_treatment_instances'
+		dataType: int64
+		sourceColumn: unsupported_treatment_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field unsupported_no_control_evidence_instances; use declared grain, scope and estimand.
+	column 'unsupported_no_control_evidence_instances'
+		dataType: int64
+		sourceColumn: unsupported_no_control_evidence_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field unsupported_insufficient_control_instances; use declared grain, scope and estimand.
+	column 'unsupported_insufficient_control_instances'
+		dataType: int64
+		sourceColumn: unsupported_insufficient_control_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field unsupported_other_instances; use declared grain, scope and estimand.
+	column 'unsupported_other_instances'
+		dataType: int64
+		sourceColumn: unsupported_other_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field no_eligible_instances; use declared grain, scope and estimand.
+	column 'no_eligible_instances'
+		dataType: int64
+		sourceColumn: no_eligible_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field adequate_capacity_instances; use declared grain, scope and estimand.
+	column 'adequate_capacity_instances'
+		dataType: int64
+		sourceColumn: adequate_capacity_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field constrained_capacity_instances; use declared grain, scope and estimand.
+	column 'constrained_capacity_instances'
+		dataType: int64
+		sourceColumn: constrained_capacity_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field missing_capacity_instances; use declared grain, scope and estimand.
+	column 'missing_capacity_instances'
+		dataType: int64
+		sourceColumn: missing_capacity_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field full_placebo_rows; use declared grain, scope and estimand.
+	column 'full_placebo_rows'
+		dataType: int64
+		sourceColumn: full_placebo_rows
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field full_placebo_covered_rows; use declared grain, scope and estimand.
+	column 'full_placebo_covered_rows'
+		dataType: int64
+		sourceColumn: full_placebo_covered_rows
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field expected_placebo_rows; use declared grain, scope and estimand.
+	column 'expected_placebo_rows'
+		dataType: int64
+		sourceColumn: expected_placebo_rows
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field structurally_unavailable_rows; use declared grain, scope and estimand.
+	column 'structurally_unavailable_rows'
+		dataType: int64
+		sourceColumn: structurally_unavailable_rows
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field eligible_preperiod_rows; use declared grain, scope and estimand.
+	column 'eligible_preperiod_rows'
+		dataType: int64
+		sourceColumn: eligible_preperiod_rows
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field eligible_preperiod_covered_rows; use declared grain, scope and estimand.
+	column 'eligible_preperiod_covered_rows'
+		dataType: int64
+		sourceColumn: eligible_preperiod_covered_rows
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field unverified_preperiod_rows; use declared grain, scope and estimand.
+	column 'unverified_preperiod_rows'
+		dataType: int64
+		sourceColumn: unverified_preperiod_rows
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field unexpected_incomplete_rows; use declared grain, scope and estimand.
+	column 'unexpected_incomplete_rows'
+		dataType: int64
+		sourceColumn: unexpected_incomplete_rows
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field placebo_population_mismatch_instances; use declared grain, scope and estimand.
+	column 'placebo_population_mismatch_instances'
+		dataType: int64
+		sourceColumn: placebo_population_mismatch_instances
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field reference_null; use declared grain, scope and estimand.
+	column 'reference_null'
+		dataType: int64
+		sourceColumn: reference_null
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// Original promotion_placebo field diagnostic_status; use declared grain, scope and estimand.
+	column 'diagnostic_status'
+		dataType: string
+		sourceColumn: diagnostic_status
+		summarizeBy: none
+
+	/// Original promotion_placebo field grain; use declared grain, scope and estimand.
+	column 'grain'
+		dataType: string
+		sourceColumn: grain
+		summarizeBy: none
+
+	/// Original promotion_placebo field method; use declared grain, scope and estimand.
+	column 'method'
+		dataType: string
+		sourceColumn: method
+		summarizeBy: none
+
+	/// Original promotion_placebo field units; use declared grain, scope and estimand.
+	column 'units'
+		dataType: string
+		sourceColumn: units
+		summarizeBy: none
+
+	/// Original promotion_placebo field uncertainty; use declared grain, scope and estimand.
+	column 'uncertainty'
+		dataType: string
+		sourceColumn: uncertainty
+		summarizeBy: none
+
+	/// Original promotion_placebo field valid_filter_scope; use declared grain, scope and estimand.
+	column 'valid_filter_scope'
+		dataType: string
+		sourceColumn: valid_filter_scope
+		summarizeBy: none
+
+	/// Original promotion_placebo field environment; use declared grain, scope and estimand.
+	column 'environment'
+		dataType: string
+		sourceColumn: environment
+		summarizeBy: none
+
+	/// Original promotion_placebo field run_id; use declared grain, scope and estimand.
+	column 'run_id'
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	/// Original promotion_placebo field build_id; use declared grain, scope and estimand.
+	column 'build_id'
+		dataType: string
+		sourceColumn: build_id
+		summarizeBy: none
+
+	/// Original promotion_placebo field cutoff; use declared grain, scope and estimand.
+	column 'cutoff'
+		dataType: dateTime
+		sourceColumn: cutoff
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	/// Original promotion_placebo field manifest_sha256; use declared grain, scope and estimand.
+	column 'manifest_sha256'
+		dataType: string
+		sourceColumn: manifest_sha256
+		summarizeBy: none
+
+	/// Original promotion_placebo field warehouse_git_commit; use declared grain, scope and estimand.
+	column 'warehouse_git_commit'
+		dataType: string
+		sourceColumn: warehouse_git_commit
+		summarizeBy: none
+
+	/// Original promotion_placebo field warehouse_git_tree; use declared grain, scope and estimand.
+	column 'warehouse_git_tree'
+		dataType: string
+		sourceColumn: warehouse_git_tree
+		summarizeBy: none
+
+	/// Original promotion_placebo field notebook_git_commit; use declared grain, scope and estimand.
+	column 'notebook_git_commit'
+		dataType: string
+		sourceColumn: notebook_git_commit
+		summarizeBy: none
+
+	/// Original promotion_placebo field notebook_git_tree; use declared grain, scope and estimand.
+	column 'notebook_git_tree'
+		dataType: string
+		sourceColumn: notebook_git_tree
+		summarizeBy: none
+
+	/// Original promotion_placebo field notebook_git_clean; use declared grain, scope and estimand.
+	column 'notebook_git_clean'
+		dataType: boolean
+		sourceColumn: notebook_git_clean
+		summarizeBy: none
+
+	partition 'a_promotion_placebo' = m
+		mode: import
+		source =
+			let
+			    Source = ReadAnalytical("promotion_placebo", {"scope_level", "ship_key", "promotion_key", "campaign_key", "effect_code", "component_type", "outcome", "estimand", "denominator_basis", "treatment_sailings", "control_sailings", "independent_sailings", "treated_eligible_assignments", "control_eligible_assignments", "measurement_rows", "covered_rows", "treatment_paid_receipts", "control_paid_receipts", "capacity_status", "discount_status", "discounted_sales", "off_rate_sales", "status", "observed", "counterfactual", "estimate", "lower", "upper", "estimand_scope", "supported_treatment_instances", "unsupported_treatment_instances", "unsupported_no_control_evidence_instances", "unsupported_insufficient_control_instances", "unsupported_other_instances", "no_eligible_instances", "adequate_capacity_instances", "constrained_capacity_instances", "missing_capacity_instances", "full_placebo_rows", "full_placebo_covered_rows", "expected_placebo_rows", "structurally_unavailable_rows", "eligible_preperiod_rows", "eligible_preperiod_covered_rows", "unverified_preperiod_rows", "unexpected_incomplete_rows", "placebo_population_mismatch_instances", "reference_null", "diagnostic_status", "grain", "method", "units", "uncertainty", "valid_filter_scope", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
+			    Typed = Table.TransformColumnTypes(Source, {{"scope_level", type text}, {"ship_key", type text}, {"promotion_key", type text}, {"campaign_key", type text}, {"effect_code", type text}, {"component_type", type text}, {"outcome", type text}, {"estimand", type text}, {"denominator_basis", type text}, {"treatment_sailings", Int64.Type}, {"control_sailings", Int64.Type}, {"independent_sailings", Int64.Type}, {"treated_eligible_assignments", Int64.Type}, {"control_eligible_assignments", Int64.Type}, {"measurement_rows", Int64.Type}, {"covered_rows", Int64.Type}, {"treatment_paid_receipts", Int64.Type}, {"control_paid_receipts", Int64.Type}, {"capacity_status", type text}, {"discount_status", type text}, {"discounted_sales", Int64.Type}, {"off_rate_sales", Int64.Type}, {"status", type text}, {"observed", type number}, {"counterfactual", type number}, {"estimate", type number}, {"lower", type number}, {"upper", type number}, {"estimand_scope", type text}, {"supported_treatment_instances", Int64.Type}, {"unsupported_treatment_instances", Int64.Type}, {"unsupported_no_control_evidence_instances", Int64.Type}, {"unsupported_insufficient_control_instances", Int64.Type}, {"unsupported_other_instances", Int64.Type}, {"no_eligible_instances", Int64.Type}, {"adequate_capacity_instances", Int64.Type}, {"constrained_capacity_instances", Int64.Type}, {"missing_capacity_instances", Int64.Type}, {"full_placebo_rows", Int64.Type}, {"full_placebo_covered_rows", Int64.Type}, {"expected_placebo_rows", Int64.Type}, {"structurally_unavailable_rows", Int64.Type}, {"eligible_preperiod_rows", Int64.Type}, {"eligible_preperiod_covered_rows", Int64.Type}, {"unverified_preperiod_rows", Int64.Type}, {"unexpected_incomplete_rows", Int64.Type}, {"placebo_population_mismatch_instances", Int64.Type}, {"reference_null", Int64.Type}, {"diagnostic_status", type text}, {"grain", type text}, {"method", type text}, {"units", type text}, {"uncertainty", type text}, {"valid_filter_scope", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			in
+			    Typed
+

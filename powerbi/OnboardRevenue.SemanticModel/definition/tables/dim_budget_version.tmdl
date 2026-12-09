@@ -1,0 +1,39 @@
+/// budget_version
+table 'dim_budget_version'
+
+	/// budget_version_key: id; published source field.
+	column 'budget_version_key'
+		dataType: string
+		sourceColumn: budget_version_key
+		summarizeBy: none
+		isHidden
+
+	/// budget_version: category; published source field.
+	column 'budget_version'
+		dataType: string
+		sourceColumn: budget_version
+		summarizeBy: none
+
+	/// version_type: category; published source field.
+	column 'version_type'
+		dataType: string
+		sourceColumn: version_type
+		summarizeBy: none
+
+	/// issue_date: date; published source field.
+	column 'issue_date'
+		dataType: dateTime
+		sourceColumn: issue_date
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+
+	partition 'dim_budget_version' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""budget_version_key"", t.""budget_version"", t.""version_type"", t.""issue_date"" from marts.dim_budget_version t", {"select count(*)::bigint as violations from (select budget_version_key from marts.dim_budget_version group by budget_version_key having count(*)<>1 or budget_version_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"budget_version_key", "budget_version", "version_type", "issue_date"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"budget_version_key", type text}, {"budget_version", type text}, {"version_type", type text}, {"issue_date", type date}}, "en-US")
+			in
+			    Typed
+

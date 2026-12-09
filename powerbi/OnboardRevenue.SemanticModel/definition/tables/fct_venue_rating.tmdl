@@ -1,0 +1,128 @@
+/// response_id × venue_key
+table 'fct_venue_rating'
+	isHidden
+
+	/// response_id: id; published source field.
+	column 'response_id'
+		dataType: string
+		sourceColumn: response_id
+		summarizeBy: none
+		isHidden
+
+	/// venue_key: id; published source field.
+	column 'venue_key'
+		dataType: string
+		sourceColumn: venue_key
+		summarizeBy: none
+		isHidden
+
+	/// sailing_key: id; published source field.
+	column 'sailing_key'
+		dataType: string
+		sourceColumn: sailing_key
+		summarizeBy: none
+		isHidden
+
+	/// ship_key: id; published source field.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// csat: int; published source field.
+	column 'csat'
+		dataType: int64
+		sourceColumn: csat
+		summarizeBy: none
+		isHidden
+		formatString: #,0
+
+	/// issue_type_key: id; published source field.
+	column 'issue_type_key'
+		dataType: string
+		sourceColumn: issue_type_key
+		summarizeBy: none
+		isHidden
+
+	/// severity: enum(none,low,medium,high); published source field.
+	column 'severity'
+		dataType: string
+		sourceColumn: severity
+		summarizeBy: none
+		isHidden
+
+	/// rated_service_date: date; published source field.
+	column 'rated_service_date'
+		dataType: dateTime
+		sourceColumn: rated_service_date
+		summarizeBy: none
+		isHidden
+		formatString: yyyy-MM-dd
+
+	/// Same embarkation snapshot value as eligible guest-sailing.
+	column 'cabin_category_key'
+		dataType: string
+		sourceColumn: cabin_category_key
+		summarizeBy: none
+		isHidden
+
+	/// Same embarkation snapshot value as eligible guest-sailing.
+	column 'embark_loyalty_tier_key'
+		dataType: string
+		sourceColumn: embark_loyalty_tier_key
+		summarizeBy: none
+		isHidden
+
+	/// Same embarkation snapshot value as eligible guest-sailing.
+	column 'party_type_key'
+		dataType: string
+		sourceColumn: party_type_key
+		summarizeBy: none
+		isHidden
+
+	/// Booking channel from eligible guest-sailing, not survey delivery channel or transaction channel.
+	column 'channel_key'
+		dataType: string
+		sourceColumn: channel_key
+		summarizeBy: none
+		isHidden
+
+	/// guest_key: id; published source field.
+	column 'guest_key'
+		dataType: string
+		sourceColumn: guest_key
+		summarizeBy: none
+		isHidden
+
+	/// embark_guest_version_key: id; published source field.
+	column 'embark_guest_version_key'
+		dataType: string
+		sourceColumn: embark_guest_version_key
+		summarizeBy: none
+		isHidden
+
+	/// revenue_center_key; published source or governed technical field.
+	column 'revenue_center_key'
+		dataType: string
+		sourceColumn: revenue_center_key
+		summarizeBy: none
+		isHidden
+
+	/// rated_service_date_key; published source or governed technical field.
+	column 'rated_service_date_key'
+		dataType: string
+		sourceColumn: rated_service_date_key
+		summarizeBy: none
+		isHidden
+
+	partition 'fct_venue_rating' = m
+		mode: import
+		source =
+			let
+			    Source = ReadWarehouse("select t.""response_id"", t.""venue_key"", t.""sailing_key"", t.""ship_key"", t.""csat"", t.""issue_type_key"", t.""severity"", t.""rated_service_date"", t.""cabin_category_key"", t.""embark_loyalty_tier_key"", t.""party_type_key"", t.""channel_key"", t.""guest_key"", t.""embark_guest_version_key"",v.revenue_center_key,to_char(t.rated_service_date,'YYYY-MM-DD') as rated_service_date_key from marts.fct_venue_rating t left join marts.dim_venue v using(venue_key)", {"select count(*)::bigint as violations from (select 1 from marts.fct_venue_rating t left join marts.dim_sailing l on t.sailing_key=l.sailing_key and t.ship_key=l.ship_key where l.sailing_key is null) violations", "select count(*)::bigint as violations from (select venue_key from marts.dim_venue group by venue_key having count(*)<>1 or venue_key is null) violations", "select count(*)::bigint as violations from (select 1 from marts.fct_venue_rating t left join marts.dim_venue l on t.venue_key=l.venue_key and t.ship_key=l.ship_key where l.venue_key is null) violations"}),
+			    Selected = Table.SelectColumns(Source, {"response_id", "venue_key", "sailing_key", "ship_key", "csat", "issue_type_key", "severity", "rated_service_date", "cabin_category_key", "embark_loyalty_tier_key", "party_type_key", "channel_key", "guest_key", "embark_guest_version_key", "revenue_center_key", "rated_service_date_key"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Selected, {{"response_id", type text}, {"venue_key", type text}, {"sailing_key", type text}, {"ship_key", type text}, {"csat", Int64.Type}, {"issue_type_key", type text}, {"severity", type text}, {"rated_service_date", type date}, {"cabin_category_key", type text}, {"embark_loyalty_tier_key", type text}, {"party_type_key", type text}, {"channel_key", type text}, {"guest_key", type text}, {"embark_guest_version_key", type text}, {"revenue_center_key", type text}, {"rated_service_date_key", type text}}, "en-US")
+			in
+			    Typed
+
