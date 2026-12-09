@@ -4,7 +4,7 @@ from decimal import Decimal
 import pandas as pd
 import pytest
 
-from analysis.common import Context, validate_metadata, write_results
+from analysis.common import Context, read_frame, validate_metadata, write_results
 
 
 def receipt():
@@ -39,3 +39,52 @@ def test_export_identity_and_decimal(tmp_path):
     assert "private" not in path.read_text()
     with pytest.raises(ValueError):
         write_results(frame, "../bad", context=context)
+
+
+@pytest.mark.parametrize("sql", ["delete from marts.fct_guest_sailing",
+                                 "select 1; delete from marts.fct_guest_sailing",
+                                 "set transaction read write"])
+def test_read_frame_rejects_non_select_or_multiple_statements(sql):
+    with pytest.raises(ValueError):
+        read_frame(sql, context=None)
+
+
+def test_read_frame_keeps_decimal_and_checks_role(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    from analysis import common
+
+    meta = receipt()
+    context = Context("ci-small", "db", 55432, tmp_path, meta, tmp_path,
+                      "d" * 40, "e" * 40, "private")
+
+    class Cursor:
+        description = [SimpleNamespace(name="amount")]
+
+        def fetchone(self):
+            return ("db", "aurelia_bi", 160000, "on")
+
+        def fetchall(self):
+            return [(Decimal("4.50"),), (None,)]
+
+    class Connection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def execute(self, sql, params=None, **kwargs):
+            if "foundation_environment" in sql:
+                return SimpleNamespace(fetchall=lambda: [("ci-small",)])
+            if sql.startswith("select current_database"):
+                return Cursor()
+            assert params == ("key",)
+            assert kwargs == {"prepare": True}
+            return Cursor()
+
+    monkeypatch.setattr(common, "_connect", lambda context: Connection())
+    frame = read_frame("select amount from marts.example where key = %s", ("key",),
+                       context=context)
+    assert frame.amount.iloc[0] == Decimal("4.50")
+    assert frame.amount.iloc[1] is None

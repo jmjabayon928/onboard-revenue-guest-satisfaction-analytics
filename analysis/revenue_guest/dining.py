@@ -114,6 +114,12 @@ def dining_ratings(ratings):
                                    sample_size=count, **keys, grain=" × ".join(scope),
                                    scope="valid Specialty Dining venue ratings, rated service date",
                                    limitation="Responding venue ratings, not all diners."))
+    if not rows:
+        rows.append(metric("dining_venue_csat_avg", "points", sample_size=0,
+                           ship_key=None, month=None, period=None, venue_key=None,
+                           grain="ship_key × month",
+                           scope="valid Specialty Dining ratings",
+                           limitation="No valid Specialty Dining ratings."))
     return pd.DataFrame(rows)
 
 

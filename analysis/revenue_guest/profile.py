@@ -65,8 +65,11 @@ def quality_evidence(context, controls):
     for number in range(1, 15):
         rule = f"Q{number}"
         if not any(row["rule_id"] == rule for row in rows):
-            rows.append(dict(rule_id=rule, source=None, outcome="unavailable",
-                             affected_count=None, evidence_scope="no rule-level receipt supplied"))
+            rows.append(dict(rule_id=rule, source=None,
+                             outcome="untested" if rule == "Q14" else "unavailable",
+                             affected_count=None, evidence_scope=(
+                                 "not exercised in this accepted load; no separate rejection receipt"
+                                 if rule == "Q14" else "no rule-level receipt supplied")))
     return pd.DataFrame(rows).sort_values("rule_id", key=lambda s: s.str[1:].astype(int))
 
 
@@ -145,7 +148,7 @@ def commercial_metrics(revenue, days, guests, scope):
         for col in value_cols:
             revenue[col] = revenue[col].where(revenue[col].notna(), 0)
     daily_totals = {
-        tuple(k.values()): (total(block.pcd), total(block.apcd))
+        tuple(k.values()): (total(block.pcd), total(block.apcd), len(block))
         for k, block in groups(data, daily_keys)
     } if day_supported else {}
     eligible_totals = {
@@ -157,14 +160,16 @@ def commercial_metrics(revenue, days, guests, scope):
         n = item["net_revenue"]
         gp = n - item["recognized_cogs"]
         cm = gp - item["other_variable_cost"]
-        pcd, apcd = daily_totals.get(tuple(item[key] for key in daily_keys), (None, None))
+        pcd, apcd, day_count = daily_totals.get(
+            tuple(item[key] for key in daily_keys), (None, None, None))
         eligible = eligible_totals.get(tuple(item[key] for key in eligible_keys))
         common = dict(**dimensions, scope=scope, grain=" × ".join(keys) or "fleet",
                       scope_label=scope)
 
-        def add(name, unit, numerator, denominator=None, point=None, limitation=""):
+        def add(name, unit, numerator, denominator=None, point=None, limitation="", sample=None):
             rows.append(metric(name, unit, numerator, denominator, estimate=point,
-                               sample_size=item["events"], limitation=limitation, **common))
+                               sample_size=item["events"] if sample is None else sample,
+                               limitation=limitation, **common))
 
         for name, value in (("net_revenue", n), ("gross_profit", gp),
                             ("contribution_margin", cm), ("gross_sales", item["gross_sales"]),
@@ -178,20 +183,21 @@ def commercial_metrics(revenue, days, guests, scope):
         if day_supported:
             add("revenue_per_pcd", "USD/guest-day", n, pcd, ratio(n, pcd),
                 "Center/venue uses the whole eligible ship denominator." if
-                scope in ("center", "venue") else "")
+                scope in ("center", "venue") else "", sample=pcd)
         else:
             add("revenue_per_pcd", "USD/guest-day", n, limitation="Unsupported denominator scope.")
         if apcd_supported:
-            add("pcd", "guest-days", pcd, point=pcd)
-            add("apcd", "berth-days", apcd, point=apcd)
-            add("occupancy_pct", "fraction", pcd, apcd, ratio(pcd, apcd))
-            add("revenue_per_apcd", "USD/berth-day", n, apcd, ratio(n, apcd))
+            add("pcd", "guest-days", pcd, point=pcd, sample=day_count)
+            add("apcd", "berth-days", apcd, point=apcd, sample=day_count)
+            add("occupancy_pct", "fraction", pcd, apcd, ratio(pcd, apcd), sample=day_count)
+            add("revenue_per_apcd", "USD/berth-day", n, apcd, ratio(n, apcd), sample=apcd)
         if penetration_supported:
             add("penetration", "fraction", item["purchasers"], eligible,
-                ratio(item["purchasers"], eligible))
+                ratio(item["purchasers"], eligible), sample=eligible)
             add("spend_per_spender", "USD/guest-sailing", n, item["purchasers"],
-                ratio(n, item["purchasers"]))
-        add("atv", "USD/receipt", n, item["receipts"], ratio(n, item["receipts"]))
+                ratio(n, item["purchasers"]), sample=item["purchasers"])
+        add("atv", "USD/receipt", n, item["receipts"], ratio(n, item["receipts"]),
+            sample=item["receipts"])
     return pd.DataFrame(rows)
 
 

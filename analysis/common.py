@@ -34,6 +34,7 @@ class Context:
     notebook_git_commit: str
     notebook_git_tree: str
     password: str = field(repr=False)
+    notebook_git_clean: bool = True
 
 
 def _absolute(name):
@@ -48,7 +49,8 @@ def validate_metadata(data, environment):
     if data.get("environment") != environment or data.get("status") != "accepted":
         raise ValueError("Metadata must describe an accepted build for this environment")
     for key in ("run_id", "build_id"):
-        UUID(data[key])
+        if str(UUID(data[key])) != data[key]:
+            raise ValueError(f"Noncanonical {key}")
     for key in ("warehouse_git_commit", "warehouse_git_tree"):
         if not HEX.fullmatch(data[key]):
             raise ValueError(f"Invalid {key}")
@@ -110,7 +112,8 @@ def load_context():
         raise ValueError("Invalid BI credential")
     output = ROOT / "analysis" / "outputs" / "local" / metadata["build_id"]
     context = Context(environment, database, port, root, metadata, output,
-                      _git("rev-parse", "HEAD"), _git("rev-parse", "HEAD^{tree}"), password)
+                      _git("rev-parse", "HEAD"), _git("rev-parse", "HEAD^{tree}"), password,
+                      not _git("status", "--porcelain", "--untracked-files=all"))
     with _connect(context) as conn:
         _check(conn, context)
     return context
@@ -147,7 +150,8 @@ def write_results(frame, name, *, context):
         raise ValueError("Invalid result name")
     identity = {key: context.metadata[key] for key in IDENTITY}
     identity.update(notebook_git_commit=context.notebook_git_commit,
-                    notebook_git_tree=context.notebook_git_tree)
+                    notebook_git_tree=context.notebook_git_tree,
+                    notebook_git_clean=context.notebook_git_clean)
     if set(frame.columns) & set(identity):
         raise ValueError("Reserved provenance column")
     result = frame.assign(**identity)

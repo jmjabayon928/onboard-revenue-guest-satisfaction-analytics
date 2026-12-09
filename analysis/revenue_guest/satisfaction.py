@@ -90,7 +90,11 @@ def satisfaction_metrics(cohort):
                     row["ci_lower"], row["ci_upper"] = _score_interval(block, row["metric_id"])
                     row["method"] = "Descriptive; sailing-cluster bootstrap where >=12 clusters"
                 rows.append(row)
-    return pd.DataFrame(rows)
+    result = pd.DataFrame(rows)
+    for column in ("ship_key", "sailing_key", "embark_month", "itinerary_key", *SEGMENTS):
+        if column not in result:
+            result[column] = None
+    return result
 
 
 def response_diagnostics(cohort):
@@ -117,7 +121,11 @@ def response_diagnostics(cohort):
                  ratio(total(lag), len(lag))),
             ]:
                 rows.append(metric(name, unit, a, b, estimate=point, **common))
-    return pd.DataFrame(rows)
+    result = pd.DataFrame(rows)
+    for column in ("ship_key", "survey_maturity", "survey_responded", *SEGMENTS):
+        if column not in result:
+            result[column] = None
+    return result
 
 
 def score_spending(cohort):
@@ -145,6 +153,11 @@ def score_spending(cohort):
                                        grain=" × ".join(scope),
                                        scope="canonical valid recommendation respondents",
                                        limitation="Individual recommendation score is not NPS."))
+    if not rows:
+        rows.append(metric("mean_guest_spend", "USD/guest-sailing", sample_size=0,
+                           score_band=None, recommendation_score=None,
+                           grain="score_band", scope="valid paired scores and spending",
+                           limitation="No valid paired observations."))
     return pd.DataFrame(rows)
 
 
@@ -244,6 +257,11 @@ def venue_experience(ratings):
                                        estimate=ratio(score, count), sample_size=count,
                                        **keys, **attributes, grain="venue-rating issue subgroup",
                                        scope="ratings in selected issue subgroup"))
+    if not rows:
+        rows.append(metric("venue_csat_avg", "points", sample_size=0,
+                           ship_key=None, venue_key=None, grain="ship_key × venue_key",
+                           scope="valid rated venue responses",
+                           limitation="No valid venue ratings."))
     return pd.DataFrame(rows)
 
 
