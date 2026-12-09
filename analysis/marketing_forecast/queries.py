@@ -76,7 +76,7 @@ select instance_id, assignment_unit_id as evaluation_unit_id,
 from spend group by 1,2
 """
 OVERLAP = """
-with overlaps as (
+with overlap_matches as (
     select distinct e.instance_id, e.guest_key, e.sailing_key
     from marts.fct_campaign_exposure e
     join marts.fct_campaign_exposure other on other.guest_key=e.guest_key
@@ -88,7 +88,7 @@ select e.ship_key, e.promotion_key, e.campaign_key, e.arm,
        count(*) eligible_assignments,
        count(o.instance_id) overlapping_treatment_assignments
 from marts.fct_campaign_exposure e
-left join overlaps o using (instance_id, guest_key, sailing_key)
+left join overlap_matches o using (instance_id, guest_key, sailing_key)
 group by 1,2,3,4
 """
 # Independent commercial context, not the assignment-specific counterfactual.
