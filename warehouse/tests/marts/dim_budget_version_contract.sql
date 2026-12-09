@@ -6,7 +6,7 @@ with duplicate_grain as (
 ), invalid_keys as (
     select m.budget_version_key
     from {{ ref('dim_budget_version') }} as m
-    
+
     where m.budget_version_key is null
         or m.budget_version is null
         or m.version_type is null

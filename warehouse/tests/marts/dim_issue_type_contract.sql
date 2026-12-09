@@ -6,7 +6,7 @@ with duplicate_grain as (
 ), invalid_keys as (
     select m.issue_type_key
     from {{ ref('dim_issue_type') }} as m
-    
+
     where m.issue_type_key is null
         or m.issue_category is null
 )

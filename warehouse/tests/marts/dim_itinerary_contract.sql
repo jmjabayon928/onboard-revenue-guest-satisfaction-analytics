@@ -6,7 +6,7 @@ with duplicate_grain as (
 ), invalid_keys as (
     select m.itinerary_key
     from {{ ref('dim_itinerary') }} as m
-    
+
     where m.itinerary_key is null
         or m.itinerary_id is null
         or m.region is null

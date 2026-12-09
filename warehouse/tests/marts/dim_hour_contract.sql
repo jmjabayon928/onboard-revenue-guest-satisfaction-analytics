@@ -6,7 +6,7 @@ with duplicate_grain as (
 ), invalid_keys as (
     select m.hour_key
     from {{ ref('dim_hour') }} as m
-    
+
     where m.hour_key is null
         or m.local_hour is null
 )

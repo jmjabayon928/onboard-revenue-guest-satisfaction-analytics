@@ -6,7 +6,7 @@ with duplicate_grain as (
 ), invalid_keys as (
     select m.party_type_key
     from {{ ref('dim_party_type') }} as m
-    
+
     where m.party_type_key is null
         or m.party_type is null
 )

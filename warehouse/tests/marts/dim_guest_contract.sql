@@ -6,7 +6,7 @@ with duplicate_grain as (
 ), invalid_keys as (
     select m.guest_key
     from {{ ref('dim_guest') }} as m
-    
+
     where m.guest_key is null
         or m.guest_id is null
         or m.age_band is null

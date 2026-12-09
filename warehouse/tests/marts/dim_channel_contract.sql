@@ -6,7 +6,7 @@ with duplicate_grain as (
 ), invalid_keys as (
     select m.channel_key
     from {{ ref('dim_channel') }} as m
-    
+
     where m.channel_key is null
         or m.channel is null
 )

@@ -6,7 +6,7 @@ with duplicate_grain as (
 ), invalid_keys as (
     select m.date_key
     from {{ ref('dim_date') }} as m
-    
+
     where m.date_key is null
         or m.operational_date is null
         or m.calendar_month is null

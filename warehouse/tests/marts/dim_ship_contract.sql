@@ -6,7 +6,7 @@ with duplicate_grain as (
 ), invalid_keys as (
     select m.ship_key
     from {{ ref('dim_ship') }} as m
-    
+
     where m.ship_key is null
         or m.ship_id is null
         or m.lower_berths is null
