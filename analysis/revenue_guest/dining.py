@@ -143,8 +143,8 @@ def dining_comparison(days, operations, ratings):
     rows = []
     dimensions = ["ship_id", "sailing_key", "itinerary_key", "date_key", "day_type"]
     day = days[days.pcd > 0].copy()
-    day["yield"] = day.dining_net_revenue.astype(float) / day.pcd.astype(float)
-    rows.extend(_comparative_rows(day, "yield", "pcd", "dining_revenue_yield", "USD/guest-day"))
+    day["dining_yield"] = day.dining_net_revenue.astype(float) / day.pcd.astype(float)
+    rows.extend(_comparative_rows(day, "dining_yield", "pcd", "dining_revenue_yield", "USD/guest-day"))
     ops = operations[operations.revenue_center == DINING].copy()
     value_cols = ["available_capacity", "planned_capacity", "requested", "fulfilled",
                   "lost", "wait_sum", "wait_observations", "unknown_capacity_events"]
@@ -174,6 +174,13 @@ def dining_rating_comparison(ratings):
         csat=("csat", "mean"), rating_count=("csat", "size"))
     rows = _comparative_rows(daily, "csat", "rating_count", "dining_csat", "points",
                              minimum=200)
+    raw = data.assign(rating_weight=1)
+    sensitivity = dining_did(raw, outcome="csat", weight="rating_weight",
+                             minimum_per_cell=200, two_way=True)
+    rows.append(metric("dining_csat_did_two_way", "points", **sensitivity,
+                       grain="valid venue rating", method="Two-way guest/sailing clustered DID",
+                       scope="Dawn versus Horizon, shared itinerary support",
+                       limitation="Observational; sensitivity for repeated guest dependence."))
     horizon = data[data.ship_id == "horizon"].copy()
     horizon["post"] = horizon.date_key >= ONSET
     cell_clusters = horizon.groupby("post").sailing_key.nunique()

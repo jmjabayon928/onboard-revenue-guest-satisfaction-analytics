@@ -24,6 +24,8 @@ def prepare_cohort(frame, cutoff):
         raise ValueError("Noncanonical guest-sailing grain")
     if not (frame.response_id.notna() == frame.survey_responded.astype(bool)).all():
         raise ValueError("Survey response flag does not reconcile")
+    if frame[["guest_key", "sailing_key", "ship_key", "net_revenue"]].isna().any().any():
+        raise ValueError("Missing required eligible cohort identity or spend")
     data = frame.copy()
     data["embark_month"] = data.embark_date_key.str[:7]
     data["recommendation_score"] = pd.to_numeric(data.recommendation_score, errors="coerce")
@@ -119,7 +121,9 @@ def response_diagnostics(cohort):
 
 
 def score_spending(cohort):
-    data = cohort[cohort.recommendation_score.between(0, 10)].copy()
+    data = cohort[cohort.recommendation_score.between(0, 10)
+                  & (cohort.recommendation_score % 1 == 0)
+                  & cohort.net_revenue.notna()].copy()
     data["score_band"] = np.select(
         [data.recommendation_score <= 6, data.recommendation_score <= 8],
         ["0–6", "7–8"], default="9–10")
@@ -213,7 +217,7 @@ def venue_experience(ratings):
     data["csat"] = pd.to_numeric(data.csat, errors="coerce")
     data = data[data.csat.between(1, 5)]
     rows = []
-    for scope in (("ship_key", "venue_key"), ("ship_key", "revenue_center")):
+    for scope in (("ship_key", "venue_key"), ("ship_key", "revenue_center_key", "revenue_center")):
         for keys, block in groups(data, scope):
             n = len(block)
             score = int(block.csat.sum())
@@ -252,7 +256,7 @@ def severity_sensitivity(cohort, ratings):
     respondents = cohort[cohort.response_id.notna()].copy()
     respondents["max_severity"] = respondents.response_id.map(ranks).map(
         {1: "low", 2: "medium", 3: "high"}).fillna("unknown")
-    respondents.loc[respondents.any_issue == False, "max_severity"] = "none"  # noqa: E712
+    respondents.loc[respondents.any_issue.eq(False), "max_severity"] = "none"
     respondents["issue_count_band"] = np.select(
         [respondents.issue_count == 0, respondents.issue_count == 1],
         ["none", "one"], default="multiple")

@@ -173,7 +173,7 @@ where g.eligible
 
 VENUE_RATING = """
 select v.*, h.ship_id, d.itinerary_key, d.day_type, d.date_key,
-    c.revenue_center, s.embark_date_key, i.issue_category
+    c.revenue_center_key, c.revenue_center, s.embark_date_key, i.issue_category
 from marts.fct_venue_rating v
 join marts.dim_venue e using (venue_key)
 join marts.dim_revenue_center c using (revenue_center_key)

@@ -156,7 +156,8 @@ def write_results(frame, name, *, context):
     csv_path, json_path = folder / f"{name}.csv", folder / f"{name}.json"
     result.to_csv(csv_path, index=False)
     records = result.astype(object).where(pd.notna(result), None).to_dict("records")
-    json_path.write_text(json.dumps({"identity": identity, "rows": records},
+    json_path.write_text(json.dumps({"identity": identity, "columns": list(result.columns),
+                                     "rows": records},
                                     default=_json_value, allow_nan=False, indent=2),
                          encoding="utf-8")
     return csv_path

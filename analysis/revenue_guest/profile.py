@@ -1,7 +1,6 @@
 """Commercial intelligence, data profiling and exact financial summaries."""
 
 import calendar
-from decimal import Decimal
 from math import ceil
 
 import numpy as np
@@ -105,7 +104,7 @@ def reconciliation(context, fleet, days, guests):
     return pd.DataFrame(rows)
 
 
-def coverage(days, guests, context):
+def coverage(days, guests):
     result = []
     for scope in ((), ("ship_key", "ship_id")):
         for keys, block in groups(days, scope):
@@ -116,7 +115,7 @@ def coverage(days, guests, context):
                                ship_count=block.ship_key.nunique(),
                                eligible_guest_sailings=len(population),
                                guest_count=population.guest_key.nunique(),
-                               operational_day_rows=len(block), cutoff=context.metadata["cutoff"]))
+                               operational_day_rows=len(block)))
     return pd.DataFrame(result)
 
 
@@ -145,21 +144,21 @@ def commercial_metrics(revenue, days, guests, scope):
         value_cols = [c for c in revenue if c not in keys]
         for col in value_cols:
             revenue[col] = revenue[col].where(revenue[col].notna(), 0)
+    daily_totals = {
+        tuple(k.values()): (total(block.pcd), total(block.apcd))
+        for k, block in groups(data, daily_keys)
+    } if day_supported else {}
+    eligible_totals = {
+        tuple(k.values()): len(block) for k, block in groups(guests, eligible_keys)
+    } if penetration_supported else {}
     rows = []
     for item in revenue.to_dict("records"):
         dimensions = {key: item[key] for key in keys}
-        day_base = data
-        guest_base = guests
-        for key in daily_keys:
-            day_base = day_base[day_base[key] == item[key]]
-        for key in eligible_keys:
-            guest_base = guest_base[guest_base[key] == item[key]]
         n = item["net_revenue"]
         gp = n - item["recognized_cogs"]
         cm = gp - item["other_variable_cost"]
-        pcd = total(day_base.pcd) if day_supported else None
-        apcd = total(day_base.apcd) if apcd_supported else None
-        eligible = len(guest_base) if penetration_supported else None
+        pcd, apcd = daily_totals.get(tuple(item[key] for key in daily_keys), (None, None))
+        eligible = eligible_totals.get(tuple(item[key] for key in eligible_keys))
         common = dict(**dimensions, scope=scope, grain=" × ".join(keys) or "fleet",
                       scope_label=scope)
 
@@ -170,7 +169,10 @@ def commercial_metrics(revenue, days, guests, scope):
         for name, value in (("net_revenue", n), ("gross_profit", gp),
                             ("contribution_margin", cm), ("gross_sales", item["gross_sales"]),
                             ("discount_amount", item["discount_amount"]),
-                            ("refund_amount", item["refund_amount"])):
+                            ("refund_amount", item["refund_amount"]),
+                            ("sales_after_discounts", item["gross_sales"] - item["discount_amount"]),
+                            ("tax_collected", item["tax_collected"]),
+                            ("cogs", item["recognized_cogs"])):
             add(name, "USD", value, point=value)
         add("contribution_margin_pct", "fraction", cm, n, ratio(cm, n))
         if day_supported:
@@ -238,8 +240,7 @@ def yoy_metrics(days, cutoff):
         prior = current - 12
         comparable = (calendar.monthrange(current.year, current.month)[1]
                       == calendar.monthrange(prior.year, prior.month)[1])
-        for ships in ([ship] for ship in bounds.index):
-            ship = ships[0]
+        for ship in bounds.index:
             valid = comparable and complete(ship, current) and complete(ship, prior)
             actual = monthly.get((ship, month), 0) if valid else None
             previous = monthly.get((ship, str(prior)), 0) if valid else None

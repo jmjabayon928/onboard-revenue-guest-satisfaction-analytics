@@ -152,17 +152,21 @@ def spa_yield(frame):
         k = 0 if row.day_type == "sea" else 2
         values[i, j, k:k + 2] += [row.net_revenue, row.pcd]
 
-    def estimate(totals):
+    def yields(totals):
         ar, ap, br, bp = totals.T
         valid = (ap > 0) & (bp > 0)
         if not valid.any():
-            return np.nan
+            return np.nan, np.nan
         weights = np.minimum(ap[valid], bp[valid])
         a = np.average(ar[valid] / ap[valid], weights=weights)
         b = np.average(br[valid] / bp[valid], weights=weights)
+        return a, b
+
+    def estimate(totals):
+        a, b = yields(totals)
         return a / b - 1 if b > 0 else np.nan
 
-    point = lo = hi = None
+    point = lo = hi = adjusted_sea = adjusted_port = None
     if len(clusters) >= 12 and min(sea_days, port_days) >= 24:
         totals = values.sum(axis=0)
         result = estimate(totals)
@@ -172,7 +176,9 @@ def spa_yield(frame):
         lo, hi = _bounds(draws)
         if np.isfinite(result) and lo is not None:
             point = float(result)
+            adjusted_sea, adjusted_port = yields(totals)
     return metric("spa_matched_sea_port_yield_change", "fraction",
+                  adjusted_sea, adjusted_port,
                   estimate=point, lower=lo, upper=hi, sample_size=len(data),
                   sailing_clusters=len(clusters), sea_days=sea_days, port_days=port_days,
                   grain="sailing × service day, common strata",
@@ -216,7 +222,7 @@ def adjusted_association(frame, *, outcome, predictor, controls, minimum=400):
 
 
 def dining_did(frame, *, outcome, weight, minimum_per_cell=1, onset="2025-07-01",
-               pretrend=False):
+               pretrend=False, two_way=False):
     """Weighted comparative change on shared itinerary support, clustered by sailing."""
     data = frame.dropna(subset=[outcome, weight, "date_key", "ship_id", "sailing_key",
                                "itinerary_key", "day_type"]).copy()
@@ -249,13 +255,25 @@ def dining_did(frame, *, outcome, weight, minimum_per_cell=1, onset="2025-07-01"
     formula = (f"{outcome} ~ horizon * "
                + ("month_index" if pretrend else "post")
                + " + C(season_month) + C(day_type) + C(itinerary_key)")
-    fit = smf.wls(formula, data=data, weights=data[weight]).fit(
-        cov_type="cluster", cov_kwds={"groups": data.sailing_key, "use_correction": True})
+    model = smf.wls(formula, data=data, weights=data[weight])
+    if two_way:
+        if data.guest_key.isna().any() or data.guest_key.nunique() < 12:
+            return result
+        fit = model.fit()
+        codes = [pd.factorize(data[key])[0] for key in ("guest_key", "sailing_key")]
+        covariance = cov_cluster_2groups(fit, *codes)[0]
+        result["guest_clusters"] = data.guest_key.nunique()
+    else:
+        fit = model.fit(cov_type="cluster",
+                        cov_kwds={"groups": data.sailing_key, "use_correction": True})
+        covariance = np.asarray(fit.cov_params())
     index = fit.model.exog_names.index(term)
     design = fit.model.exog
     if np.linalg.matrix_rank(np.delete(design, index, axis=1)) == fit.model.rank:
         return result
-    point, se = float(fit.params[term]), float(fit.bse[term])
+    variance = covariance[index, index]
+    point = float(fit.params[term])
+    se = float(np.sqrt(variance)) if variance > 0 else np.nan
     if not np.isfinite(point) or not np.isfinite(se) or se <= 0:
         return result
     width = float(stats.t.ppf(0.975, int(clusters.min()) - 1) * se)

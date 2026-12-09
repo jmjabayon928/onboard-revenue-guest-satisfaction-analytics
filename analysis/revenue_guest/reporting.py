@@ -5,7 +5,7 @@ from statistics import median
 
 import numpy as np
 import pandas as pd
-from IPython.display import HTML, display
+from IPython.display import HTML, Markdown, display
 
 from analysis.common import write_results
 
@@ -39,6 +39,8 @@ def publish(context, prefix, name, data, *, grain=None, scope=None, show=True):
         frame["grain"] = grain
     if scope is not None:
         frame["filter_scope"] = scope
+    if "ship_key" not in frame:
+        frame["ship_key"] = None  # Fleet-only results must be suppressed under ship RLS.
     write_results(frame, f"{prefix}_{name}", context=context)
     if show:
         display(frame.head(24))
@@ -104,3 +106,92 @@ def labels(context):
             raise ValueError(f"Nonunique presentation key: {relation}")
         result[key] = dict(zip(frame[original], frame[column]))
     return result
+
+def trend(frame, x, y, series, *, title, unit=""):
+    """Monthly small-multiple lines, retaining gaps rather than interpolating them."""
+    data = frame[[x, y, series]].copy()
+    data[y] = pd.to_numeric(data[y], errors="coerce")
+    data = data[data[x].notna() & data[series].notna()]
+    dates = sorted(data[x].unique())
+    if not dates or data[y].notna().sum() == 0:
+        display(HTML(f"<p><b>{escape(title)}</b>: unsupported or no observations.</p>"))
+        return
+    ymin, ymax = min(0.0, float(data[y].min())), max(0.0, float(data[y].max()))
+    span = ymax - ymin or 1
+    palette = ("#176c80", "#bb7346", "#705b9e", "#52744a")
+    left, top, width, height = 115, 42, 570, 180
+    position = {key: left + width * i / max(1, len(dates) - 1)
+                for i, key in enumerate(dates)}
+    parts = ['<svg viewBox="0 0 720 280" role="img" style="max-width:720px;width:100%" '
+             f'aria-label="{escape(title, quote=True)}">',
+             '<rect width="100%" height="100%" fill="white"/>',
+             f'<text x="10" y="24" font-size="16" font-weight="bold" fill="#18354a">'
+             f'{escape(title)}</text>']
+    for tick in np.linspace(ymin, ymax, 5):
+        py = top + height * (ymax - tick) / span
+        parts.append(f'<line x1="{left}" x2="{left + width}" y1="{py}" y2="{py}" '
+                     'stroke="#d9e0e6"/>')
+        parts.append(f'<text x="4" y="{py + 4}" font-size="10" fill="#20374a">'
+                     f'{tick:,.1f} {escape(unit)}</text>')
+    for i, (label, block) in enumerate(data.groupby(series, sort=True)):
+        color = palette[i % len(palette)]
+        lookup = dict(zip(block[x], block[y]))
+        points = []
+        for key in dates:
+            value = lookup.get(key, np.nan)
+            if pd.isna(value):
+                if points:
+                    parts.append(f'<polyline points="{" ".join(points)}" fill="none" '
+                                 f'stroke="{color}" stroke-width="2.5"/>')
+                    points = []
+                continue
+            px, py = position[key], top + height * (ymax - float(value)) / span
+            points.append(f"{px},{py}")
+            parts.append(f'<circle cx="{px}" cy="{py}" r="2.2" fill="{color}"/>')
+        if points:
+            parts.append(f'<polyline points="{" ".join(points)}" fill="none" '
+                         f'stroke="{color}" stroke-width="2.5"/>')
+        parts.append(f'<text x="{left + 145 * (i % 4)}" y="{258 + 13 * (i // 4)}" '
+                     f'font-size="11" fill="{color}">{escape(str(label))}</text>')
+    for key in dates[::max(1, len(dates) // 6)]:
+        parts.append(f'<text x="{position[key]}" y="241" font-size="10" text-anchor="middle" '
+                     f'fill="#20374a">{escape(str(key))}</text>')
+    parts.append("</svg>")
+    display(HTML("".join(parts) + "<small>Synthetic data — fictional company.</small>"))
+
+
+def named(frame, key, lookup, *, label="label"):
+    result = frame.copy()
+    result[label] = result[key].map(lookup).fillna(result[key])
+    return result
+
+
+def format_estimate(value, unit):
+    if value is None or pd.isna(value):
+        return "unsupported"
+    if unit == "fraction":
+        return f"{float(value):.1%}"
+    if unit.startswith("USD"):
+        return f"${float(value):,.2f}" + (unit[3:] if unit != "USD" else "")
+    return f"{float(value):,.2f} {unit}"
+
+
+def interpret_metric(frame, name, *, title, direction=False):
+    """Render observed values, not a predetermined success claim."""
+    selected = frame[frame.metric_id == name]
+    if selected.empty or selected.iloc[0].status != "observed":
+        display(Markdown(f"**{title}:** unsupported at the selected grain."))
+        return
+    row = selected.iloc[0]
+    value = format_estimate(row.point_estimate, row.unit)
+    message = f"**{title}:** {value}."
+    if pd.notna(row.ci_lower) and pd.notna(row.ci_upper):
+        lower = format_estimate(row.ci_lower, row.unit)
+        upper = format_estimate(row.ci_upper, row.unit)
+        message += f" 95% interval: {lower} to {upper}."
+        if direction:
+            message += (" The interval includes zero." if row.ci_lower <= 0 <= row.ci_upper
+                        else " The interval excludes zero in this fitted comparison.")
+    if row.limitations:
+        message += f" {row.limitations}"
+    display(Markdown(message))
