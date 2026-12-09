@@ -168,3 +168,59 @@ def test_null_capacity_and_exact_decimal_survive_compaction():
     assert not frame.measurement_complete.iloc[0]
     assert pd.isna(frame.paid_receipts.iloc[0])
     assert frame.paid_units.iloc[1] == Decimal("1.123456789012345679")
+
+
+@pytest.mark.parametrize("values", [np.arange(1009, dtype=float),
+                                   np.repeat(np.arange(100, dtype=float), 100)])
+def test_single_replicate_never_exceeds_draw_cap(monkeypatch, values):
+    from analysis.marketing_forecast import performance
+
+    # Exercise both an oversized uncompressed population and a repeated-score
+    # population whose distinct multiplicity width exceeds the budget.
+    monkeypatch.setattr(performance, "BOOTSTRAP_CELLS", 31)
+    original_rng = np.random.default_rng
+    expected = original_rng(7301).choice(
+        values - values.mean(), (17, len(values)), replace=True
+    ).sum(axis=1)
+    calls = []
+
+    class CheckedRng:
+        def __init__(self, seed):
+            self.rng = original_rng(seed)
+
+        def choice(self, values, size, replace):
+            calls.append(size)
+            assert np.prod(size) <= 31
+            return self.rng.choice(values, size, replace=replace)
+
+    monkeypatch.setattr(np.random, "default_rng", CheckedRng)
+    actual = bootstrap_draws((values,), replicates=17, seed=7301)
+    assert sum(np.prod(size) for size in calls) == 17 * len(values)
+    np.testing.assert_allclose(actual, expected, rtol=1e-12, atol=1e-10)
+
+
+def test_receipt_baseline_gate_does_not_resample_and_is_reused(monkeypatch):
+    from analysis.marketing_forecast import measurement
+    from test_measurement import fixture
+
+    frame, inventory = fixture()
+    frame.loc[frame.component_type.eq("adjacent"), "paid_receipts"] = 10
+    original = measurement._contrast
+    baseline_calls = []
+
+    def tracked(part, outcome, **kwargs):
+        if not kwargs.get("interval", True):
+            baseline_calls.append((part.component_type.iloc[0], outcome))
+        return original(part, outcome, **kwargs)
+
+    monkeypatch.setattr(measurement, "_contrast", tracked)
+    result = measurement.evaluate_measurements(frame, inventory)
+    assert baseline_calls == [("window", "paid_receipts"), ("adjacent", "paid_receipts")] * 2
+    assert result.loc[result.component_type.eq("two_window"), "status"].eq("supported").all()
+    part = measurement._prepare(frame[frame.component_type.eq("window")])
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("receipt baseline must not execute bootstrap")
+
+    monkeypatch.setattr(measurement, "_bounds", forbidden)
+    assert measurement._gate(part, receipt_gate=True) == "supported"

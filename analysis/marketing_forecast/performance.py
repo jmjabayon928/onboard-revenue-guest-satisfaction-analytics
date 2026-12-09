@@ -137,8 +137,17 @@ def bootstrap_draws(clusters, *, replicates, seed, minimum=0):
         # Equal-valued cluster scores can be sampled via their exact multinomial
         # multiplicities. The distribution is identical; the seeded realization
         # may differ from individual draws. Keep the original path for small sets.
-        compressed = n >= 10_000 and len(distinct) * 8 <= n
+        compressed = (n >= 10_000 and len(distinct) * 8 <= n
+                      and len(distinct) <= BOOTSTRAP_CELLS)
         width = len(distinct) if compressed else n
+        if width > BOOTSTRAP_CELLS:
+            # Even one full replicate can exceed the cell cap. Tile its draws
+            # in stream order; only floating-point summation order changes.
+            for replicate in range(replicates):
+                for offset in range(0, n, BOOTSTRAP_CELLS):
+                    size = min(BOOTSTRAP_CELLS, n - offset)
+                    draws[replicate] += rng.choice(values, (1, size), replace=True).sum()
+            continue
         batch = max(1, min(100, BOOTSTRAP_CELLS // max(1, width)))
         for start in range(0, replicates, batch):
             size = min(batch, replicates - start)

@@ -91,6 +91,7 @@ def evaluate_measurements(measurements, inventory):
                      ("placebo", "paid_bookings", True, True),
                      ("placebo", "net_revenue", True, False)]
         previous_component = None
+        component_gates = {}
         for component, outcome, per_guest, as_ratio in specs:
             if component != previous_component:
                 part = group[group.component_type.isin(["window", "adjacent"])] if (
@@ -100,11 +101,13 @@ def evaluate_measurements(measurements, inventory):
                 if gate == "supported":
                     if component == "two_window":
                         for c in ("window", "adjacent"):
-                            gate = _gate(part[part.component_type.eq(c)], receipt_gate=True)
+                            gate = component_gates[c]
                             if gate != "supported":
                                 break
                     else:
                         gate = _gate(part, receipt_gate=e4 and component != "placebo", support=support)
+                        # Cache the component gate before the scope-specific inventory check.
+                        component_gates[component] = gate
                 if gate == "supported":
                     if not set(required.instance_id) <= set(part.loc[part.arm.eq("treatment"),
                                                                       "instance_id"].unique()):

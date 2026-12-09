@@ -107,6 +107,11 @@ individual-score implementation. Small samples retain the original draw
 algorithm. No cluster or observation is dropped. Floating residual and interval
 arithmetic may differ at machine precision. This is a source optimization, not
 a measured native full-scale runtime or peak-memory guarantee.
+The random draw tile is limited to 1,000,000 cells even if a single
+replicate exceeds that width. Oversized individual draws are consumed in
+seeded stream order; only floating-point summation order can change. The
+E4 two-window gate reuses the individual window receipt-support checks
+without additional bootstrap execution.
 
 ## Forecast
 
