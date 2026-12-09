@@ -28,7 +28,7 @@ DAYS = """
 with bounds as (
     select min(date_key::date) lo, max(date_key::date) hi from marts.fct_sailing_day
 ), monthly as (
-    select ship_key, date_trunc('month', date_key::date)::date month,
+    select ship_key, date_trunc('month', date_key::date)::date AS month,
            sum(pcd) pcd, sum(apcd) apcd
     from marts.fct_sailing_day
     group by 1, 2
@@ -137,7 +137,7 @@ group by o.ship_key
 """
 VINTAGE_RISK = """
 with actual as (
-    select ship_key, date_trunc('month', service_date_key::date)::date month,
+    select ship_key, date_trunc('month', service_date_key::date)::date AS month,
            sum(net_revenue) as final_revenue
     from marts.fct_transaction_line group by 1,2
 ), vintage as (
