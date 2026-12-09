@@ -135,21 +135,21 @@
               "ship_key": "ef67ff0160c2465bb1d5f61ee44d529f",
               "revenue_center_key": "rc",
               "budget_version_key": "approved",
-              "approved_amount": 1.01
+              "approved_amount": "1.01"
             },
             {
               "month": "2025-07-01",
               "ship_key": "ef67ff0160c2465bb1d5f61ee44d529f",
               "revenue_center_key": "rc",
               "budget_version_key": "approved",
-              "approved_amount": 1.01
+              "approved_amount": "1.01"
             },
             {
               "month": "2025-07-01",
               "ship_key": "ef67ff0160c2465bb1d5f61ee44d529f",
               "revenue_center_key": "rc",
               "budget_version_key": "revised",
-              "approved_amount": 1.03
+              "approved_amount": "1.03"
             }
           ]
         }
@@ -159,31 +159,31 @@
           {
             "date_key": "2025-06-30",
             "budget_version_key": "approved",
-            "allocated_amount": 1.01,
+            "allocated_amount": "1.01",
             "planned_pcd": 3
           },
           {
             "date_key": "2025-07-01",
             "budget_version_key": "approved",
-            "allocated_amount": 0.51,
+            "allocated_amount": "0.51",
             "planned_pcd": 3
           },
           {
             "date_key": "2025-07-02",
             "budget_version_key": "approved",
-            "allocated_amount": 0.5,
+            "allocated_amount": "0.50",
             "planned_pcd": 3
           },
           {
             "date_key": "2025-07-01",
             "budget_version_key": "revised",
-            "allocated_amount": 0.52,
+            "allocated_amount": "0.52",
             "planned_pcd": 3
           },
           {
             "date_key": "2025-07-02",
             "budget_version_key": "revised",
-            "allocated_amount": 0.51,
+            "allocated_amount": "0.51",
             "planned_pcd": 3
           }
         ]
@@ -207,10 +207,10 @@
               "evaluation_unit_id": "g1",
               "component_type": "window",
               "complete_scope_supported": true,
-              "observed_net_revenue": 10,
-              "counterfactual_net_revenue": 8,
-              "observed_margin": 6,
-              "counterfactual_margin": 4
+              "observed_net_revenue": "10.00",
+              "counterfactual_net_revenue": "8.00",
+              "observed_margin": "6.00",
+              "counterfactual_margin": "4.00"
             },
             {
               "instance_id": "i1",
@@ -218,10 +218,10 @@
               "evaluation_unit_id": "g1",
               "component_type": "adjacent",
               "complete_scope_supported": true,
-              "observed_net_revenue": 10,
-              "counterfactual_net_revenue": 8,
-              "observed_margin": 6,
-              "counterfactual_margin": 4
+              "observed_net_revenue": "10.00",
+              "counterfactual_net_revenue": "8.00",
+              "observed_margin": "6.00",
+              "counterfactual_margin": "4.00"
             },
             {
               "instance_id": "i1",
@@ -229,10 +229,10 @@
               "evaluation_unit_id": "g1",
               "component_type": "affected_venue",
               "complete_scope_supported": true,
-              "observed_net_revenue": 10,
-              "counterfactual_net_revenue": 8,
-              "observed_margin": 6,
-              "counterfactual_margin": 4
+              "observed_net_revenue": "10.00",
+              "counterfactual_net_revenue": "8.00",
+              "observed_margin": "6.00",
+              "counterfactual_margin": "4.00"
             },
             {
               "instance_id": "i1",
@@ -240,10 +240,10 @@
               "evaluation_unit_id": "g2",
               "component_type": "window",
               "complete_scope_supported": true,
-              "observed_net_revenue": 10,
-              "counterfactual_net_revenue": 8,
-              "observed_margin": 6,
-              "counterfactual_margin": 4
+              "observed_net_revenue": "10.00",
+              "counterfactual_net_revenue": "8.00",
+              "observed_margin": "6.00",
+              "counterfactual_margin": "4.00"
             },
             {
               "instance_id": "i1",
@@ -251,10 +251,10 @@
               "evaluation_unit_id": "g2",
               "component_type": "adjacent",
               "complete_scope_supported": true,
-              "observed_net_revenue": 10,
-              "counterfactual_net_revenue": 8,
-              "observed_margin": 6,
-              "counterfactual_margin": 4
+              "observed_net_revenue": "10.00",
+              "counterfactual_net_revenue": "8.00",
+              "observed_margin": "6.00",
+              "counterfactual_margin": "4.00"
             },
             {
               "instance_id": "i1",
@@ -262,10 +262,10 @@
               "evaluation_unit_id": "g2",
               "component_type": "affected_venue",
               "complete_scope_supported": true,
-              "observed_net_revenue": 10,
-              "counterfactual_net_revenue": 8,
-              "observed_margin": 6,
-              "counterfactual_margin": 4
+              "observed_net_revenue": "10.00",
+              "counterfactual_net_revenue": "8.00",
+              "observed_margin": "6.00",
+              "counterfactual_margin": "4.00"
             },
             {
               "instance_id": "i2",
@@ -273,8 +273,8 @@
               "evaluation_unit_id": "g3",
               "component_type": "window",
               "complete_scope_supported": false,
-              "observed_net_revenue": 10,
-              "observed_margin": 6,
+              "observed_net_revenue": "10.00",
+              "observed_margin": "6.00",
               "counterfactual_net_revenue": null,
               "counterfactual_margin": null
             }
@@ -286,17 +286,17 @@
             {
               "instance_id": "i1",
               "posting_date": "2025-07-01",
-              "cost_amount": 1.01
+              "cost_amount": "1.01"
             },
             {
               "instance_id": "i2",
               "posting_date": "2025-07-01",
-              "cost_amount": 5
+              "cost_amount": "5.00"
             },
             {
               "instance_id": "i1",
               "posting_date": "2025-07-11",
-              "cost_amount": 100
+              "cost_amount": "100.00"
             }
           ]
         }
@@ -307,61 +307,61 @@
             "instance_id": "i1",
             "component_id": "window",
             "evaluation_unit_id": "g1",
-            "execution_cost": 0.51,
-            "observed_net_revenue": 10,
-            "counterfactual_net_revenue": 8,
-            "observed_margin": 6,
-            "counterfactual_margin": 4
+            "execution_cost": "0.51",
+            "observed_net_revenue": "10.00",
+            "counterfactual_net_revenue": "8.00",
+            "observed_margin": "6.00",
+            "counterfactual_margin": "4.00"
           },
           {
             "instance_id": "i1",
             "component_id": "adjacent",
             "evaluation_unit_id": "g1",
-            "execution_cost": 0,
-            "observed_net_revenue": 10,
-            "counterfactual_net_revenue": 8,
-            "observed_margin": 6,
-            "counterfactual_margin": 4
+            "execution_cost": "0.00",
+            "observed_net_revenue": "10.00",
+            "counterfactual_net_revenue": "8.00",
+            "observed_margin": "6.00",
+            "counterfactual_margin": "4.00"
           },
           {
             "instance_id": "i1",
             "component_id": "affected_venue",
             "evaluation_unit_id": "g1",
-            "execution_cost": 0,
-            "observed_net_revenue": 10,
-            "counterfactual_net_revenue": 8,
-            "observed_margin": 6,
-            "counterfactual_margin": 4
+            "execution_cost": "0.00",
+            "observed_net_revenue": "10.00",
+            "counterfactual_net_revenue": "8.00",
+            "observed_margin": "6.00",
+            "counterfactual_margin": "4.00"
           },
           {
             "instance_id": "i1",
             "component_id": "window",
             "evaluation_unit_id": "g2",
-            "execution_cost": 0.5,
-            "observed_net_revenue": 10,
-            "counterfactual_net_revenue": 8,
-            "observed_margin": 6,
-            "counterfactual_margin": 4
+            "execution_cost": "0.50",
+            "observed_net_revenue": "10.00",
+            "counterfactual_net_revenue": "8.00",
+            "observed_margin": "6.00",
+            "counterfactual_margin": "4.00"
           },
           {
             "instance_id": "i1",
             "component_id": "adjacent",
             "evaluation_unit_id": "g2",
-            "execution_cost": 0,
-            "observed_net_revenue": 10,
-            "counterfactual_net_revenue": 8,
-            "observed_margin": 6,
-            "counterfactual_margin": 4
+            "execution_cost": "0.00",
+            "observed_net_revenue": "10.00",
+            "counterfactual_net_revenue": "8.00",
+            "observed_margin": "6.00",
+            "counterfactual_margin": "4.00"
           },
           {
             "instance_id": "i1",
             "component_id": "affected_venue",
             "evaluation_unit_id": "g2",
-            "execution_cost": 0,
-            "observed_net_revenue": 10,
-            "counterfactual_net_revenue": 8,
-            "observed_margin": 6,
-            "counterfactual_margin": 4
+            "execution_cost": "0.00",
+            "observed_net_revenue": "10.00",
+            "counterfactual_net_revenue": "8.00",
+            "observed_margin": "6.00",
+            "counterfactual_margin": "4.00"
           }
         ]
       }

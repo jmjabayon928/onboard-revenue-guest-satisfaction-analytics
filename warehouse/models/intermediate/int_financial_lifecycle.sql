@@ -23,14 +23,14 @@ with linked as (
 select s.*,
     coalesce(l.void_count, 0) as void_count,
     coalesce(l.monetary_count, 0) as monetary_count,
-    coalesce(l.refunded, 0) as refunded,
-    coalesce(l.refunded_tax, 0) as refunded_tax,
-    coalesce(l.reversed_cogs, 0) as reversed_cogs,
-    coalesce(l.reversed_variable, 0) as reversed_variable,
-    coalesce(l.negative_adjustments, 0) as negative_adjustments,
-    coalesce(l.negative_tax_adjustments, 0) as negative_tax_adjustments,
-    coalesce(l.negative_cogs_adjustments, 0) as negative_cogs_adjustments,
-    coalesce(l.negative_variable_adjustments, 0) as negative_variable_adjustments,
+    round(coalesce(l.refunded, 0), 2) as refunded,
+    round(coalesce(l.refunded_tax, 0), 2) as refunded_tax,
+    round(coalesce(l.reversed_cogs, 0), 2) as reversed_cogs,
+    round(coalesce(l.reversed_variable, 0), 2) as reversed_variable,
+    round(coalesce(l.negative_adjustments, 0), 2) as negative_adjustments,
+    round(coalesce(l.negative_tax_adjustments, 0), 2) as negative_tax_adjustments,
+    round(coalesce(l.negative_cogs_adjustments, 0), 2) as negative_cogs_adjustments,
+    round(coalesce(l.negative_variable_adjustments, 0), 2) as negative_variable_adjustments,
     case
         when s.status <> 'completed' then 'not_completed'
         when coalesce(l.void_count, 0) > 0 then 'voided'

@@ -1,3 +1,9 @@
+with first_exposures as (
+    select instance_id, guest_id, min(event_at) as first_exposure_at
+    from {{ ref('stg_campaign_exposures') }}
+    where event_type = 'exposure'
+    group by instance_id, guest_id
+)
 select m.instance_id, m.guest_id, 'assignment' as violation
 from {{ ref('int_promotion_members') }} as m
 join {{ ref('int_promotion_instances') }} as i using (instance_id)
@@ -18,13 +24,12 @@ from {{ ref('stg_campaign_exposures') }} as x
 join {{ ref('int_promotion_instances') }} as i using (instance_id)
 left join {{ ref('int_promotion_members') }} as m
     on x.instance_id = m.instance_id and x.guest_id = m.guest_id
+left join first_exposures as e
+    on x.instance_id = e.instance_id and x.guest_id = e.guest_id
 where {{ utc_date('x.event_at') }} <= {{ cutoff_date() }} and (
     m.guest_id is null or m.arm <> 'treatment' or x.sailing_id <> m.sailing_id
     or x.event_at <= m.assigned_at or x.event_at >= i.window_end_at
     or (x.event_type = 'exposure' and x.event_at >= i.window_start_at)
-    or (x.event_type = 'engagement' and not exists (
-        select 1 from {{ ref('stg_campaign_exposures') }} as e
-        where e.instance_id = x.instance_id and e.guest_id = x.guest_id
-            and e.event_type = 'exposure' and e.event_at <= x.event_at
-    ))
+    or (x.event_type = 'engagement'
+        and (e.first_exposure_at is null or e.first_exposure_at > x.event_at))
 )
