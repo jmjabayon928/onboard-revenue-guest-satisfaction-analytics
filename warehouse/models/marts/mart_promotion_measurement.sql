@@ -84,6 +84,12 @@ with instances as (
         bool_and(measurement_complete) as measurement_complete,
         min(measure_date) as first_measure_date, max(measure_date) as last_measure_date
     from coverage group by 1,2,3,4
+), redemption_links as (
+    select distinct r.instance_id, r.sailing_id, r.guest_id, r.sale_line_id
+    from {{ ref('stg_promotion_redemptions') }} r
+    join instances i on i.instance_id=r.instance_id
+    where r.redeemed_at>=i.window_start_at and r.redeemed_at<i.window_end_at
+        and {{ utc_date('r.redeemed_at') }} <= {{ cutoff_date() }}
 ), amounts as (
     select p.instance_id, p.assignment_unit_id, p.component_id,
         count(distinct f.sale_line_id) filter (
@@ -103,10 +109,12 @@ with instances as (
         coalesce(sum(f.net_revenue),0)::numeric(18,2) as net_revenue,
         coalesce(sum(f.gross_sales) filter (where f.event_type='sale'),0) as gross_sales,
         coalesce(sum(f.discount_amount) filter (where f.event_type='sale'),0) as discounts,
+        -- Redemption evidence is for discount verification only, never a
+        -- condition on the paid-booking or revenue outcomes above.
         count(*) filter (where f.event_type='sale' and f.gross_sales>f.discount_amount
-            and f.discount_amount>0) as discounted_sales,
+            and r.sale_line_id is not null and p.component_type='window') as discounted_sales,
         count(*) filter (where f.event_type='sale' and f.gross_sales>f.discount_amount
-            and f.discount_amount>0
+            and r.sale_line_id is not null and p.component_type='window'
             and f.discount_amount<>round(f.gross_sales*i.discount_rate,2)) as off_rate_sales
     from coverage p join instances i using (instance_id)
     left join {{ ref('int_recognized_financial') }} f
@@ -114,6 +122,8 @@ with instances as (
         and f.venue_id=p.measure_venue_id
         and ((p.whole_day and f.service_date=p.measure_date) or
             (not p.whole_day and f.service_at>=p.start_at and f.service_at<p.end_at))
+    left join redemption_links r on r.instance_id=p.instance_id and r.sailing_id=p.sailing_id
+        and r.guest_id=p.guest_id and r.sale_line_id=f.sale_line_id
     group by p.instance_id, p.assignment_unit_id, p.component_id
 ), unit_measure as (
     select u.instance_id, u.assignment_unit_id as evaluation_unit_id,
@@ -139,8 +149,8 @@ with instances as (
         sum(o.reservations_requested) as reservations_requested,
         sum(o.reservations_fulfilled) as reservations_fulfilled,
         sum(o.lost_reservations) as lost_reservations,
-        case when range_agg(tstzrange(o.start_at,o.end_at,'[)')) filter (where o.operation_event_id is not null)
-            @> tstzrange(i.window_start_at,i.window_end_at,'[)')
+        case when (range_agg(tstzrange(o.start_at,o.end_at,'[)'))
+            filter (where o.operation_event_id is not null)) @> tstzrange(i.window_start_at,i.window_end_at,'[)')
             then bool_and(o.available_capacity>=o.reservations_requested
                 and o.available_capacity>0 and o.lost_reservations=0)
         end as capacity_adequate

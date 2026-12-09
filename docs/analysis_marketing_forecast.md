@@ -48,7 +48,7 @@ matched control baseline scaled to treated units must also have 200.
 E5 standardizes control outcomes to treated eligible guest counts within
 stratum. Capacity evidence requires full window coverage and positive
 available capacity with no unfulfilled requests. Discount verification
-requires the declared 20% rate and observed discounted paid sales at that
+requires the declared 20% rate and positive paid promotion-redemption sale lines at that
 rate; undiscounted eligible purchases remain in ITT. The linearized
 whole-cluster bootstrap is approximate; the two-window net-revenue
 contrast rounds control means to cents per treated unit before summing.
@@ -119,3 +119,9 @@ an accepted build containing these marts. Run the focused dbt unit and data
 tests on the authorized disposable target using the existing local build
 procedure, then obtain a new accepted warehouse receipt. No existing build
 receipt establishes that these two new objects have been certified.
+
+Focused dbt fixtures: `vintage_late_void_prepaid_refund_and_posting` and
+`measurement_boundaries_zero_population_and_spa_placebo`. Singular data tests
+`financial_recognition_vintage_reconciliation` and
+`promotion_measurement_reconciliation` verify the published grains against
+existing facts/observations. No native dbt execution is claimed.

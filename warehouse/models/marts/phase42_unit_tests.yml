@@ -1,0 +1,895 @@
+{
+  "version": 2,
+  "unit_tests": [
+    {
+      "name": "vintage_late_void_prepaid_refund_and_posting",
+      "model": "mart_financial_recognition_vintage",
+      "overrides": {
+        "vars": {
+          "cutoff": "2025-03-31"
+        }
+      },
+      "given": [
+        {
+          "input": "ref('int_financial_lifecycle')",
+          "rows": [
+            {
+              "sale_line_id": "late_void",
+              "status": "completed",
+              "service_status": "delivered",
+              "service_date": "2025-01-10",
+              "event_at": "2025-01-09T12:00:00Z",
+              "posting_date": "2025-01-09",
+              "service_status_at": "2025-01-10T12:00:00Z"
+            },
+            {
+              "sale_line_id": "prepaid",
+              "status": "completed",
+              "service_status": "delivered",
+              "service_date": "2025-01-28",
+              "event_at": "2025-01-01T12:00:00Z",
+              "posting_date": "2025-01-01",
+              "service_status_at": "2025-02-01T12:00:00Z"
+            },
+            {
+              "sale_line_id": "early_void",
+              "status": "completed",
+              "service_status": "delivered",
+              "service_date": "2025-02-10",
+              "event_at": "2025-01-01T12:00:00Z",
+              "posting_date": "2025-01-01",
+              "service_status_at": "2025-02-10T12:00:00Z"
+            },
+            {
+              "sale_line_id": "canceled",
+              "status": "completed",
+              "service_status": "cancelled",
+              "service_date": "2025-01-15",
+              "event_at": "2025-01-01T12:00:00Z",
+              "posting_date": "2025-01-01",
+              "service_status_at": "2025-01-14T12:00:00Z"
+            },
+            {
+              "sale_line_id": "late_post",
+              "status": "completed",
+              "service_status": "delivered",
+              "service_date": "2025-01-21",
+              "event_at": "2025-01-21T12:00:00Z",
+              "posting_date": "2025-02-04",
+              "service_status_at": "2025-01-21T12:00:00Z"
+            }
+          ]
+        },
+        {
+          "input": "ref('int_financial_posting')",
+          "rows": [
+            {
+              "event_id": "e1",
+              "event_type": "sale",
+              "sale_line_id": "late_void",
+              "original_sale_line_id": null,
+              "sailing_id": "s1",
+              "service_date": "2025-01-10",
+              "event_at": "2025-01-09T12:00:00Z",
+              "posting_date": "2025-01-09",
+              "recognition_state": "voided",
+              "gross_sales": "10.01",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00"
+            },
+            {
+              "event_id": "v1",
+              "event_type": "void",
+              "sale_line_id": null,
+              "original_sale_line_id": "late_void",
+              "sailing_id": "s1",
+              "service_date": "2025-01-10",
+              "event_at": "2025-02-01T12:00:00Z",
+              "posting_date": "2025-02-03",
+              "recognition_state": "voided",
+              "gross_sales": "0.00",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00"
+            },
+            {
+              "event_id": "e2",
+              "event_type": "sale",
+              "sale_line_id": "prepaid",
+              "original_sale_line_id": null,
+              "sailing_id": "s1",
+              "service_date": "2025-01-28",
+              "event_at": "2025-01-01T12:00:00Z",
+              "posting_date": "2025-01-01",
+              "recognition_state": "delivered",
+              "gross_sales": "20.05",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00"
+            },
+            {
+              "event_id": "r2",
+              "event_type": "refund",
+              "sale_line_id": null,
+              "original_sale_line_id": "prepaid",
+              "sailing_id": "s1",
+              "service_date": "2025-01-28",
+              "event_at": "2025-02-02T12:00:00Z",
+              "posting_date": "2025-03-02",
+              "recognition_state": "delivered",
+              "gross_sales": "0.00",
+              "discount_amount": "0.00",
+              "refund_amount": "3.02",
+              "net_adjustment": "0.00"
+            },
+            {
+              "event_id": "a2",
+              "event_type": "adjustment",
+              "sale_line_id": null,
+              "original_sale_line_id": "prepaid",
+              "sailing_id": "s1",
+              "service_date": "2025-01-28",
+              "event_at": "2025-03-03T12:00:00Z",
+              "posting_date": "2025-03-03",
+              "recognition_state": "delivered",
+              "gross_sales": "0.00",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.11"
+            },
+            {
+              "event_id": "e3",
+              "event_type": "sale",
+              "sale_line_id": "early_void",
+              "original_sale_line_id": null,
+              "sailing_id": "s1",
+              "service_date": "2025-02-10",
+              "event_at": "2025-01-01T12:00:00Z",
+              "posting_date": "2025-01-01",
+              "recognition_state": "voided",
+              "gross_sales": "7.01",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00"
+            },
+            {
+              "event_id": "v3",
+              "event_type": "void",
+              "sale_line_id": null,
+              "original_sale_line_id": "early_void",
+              "sailing_id": "s1",
+              "service_date": "2025-02-10",
+              "event_at": "2025-01-20T12:00:00Z",
+              "posting_date": "2025-01-20",
+              "recognition_state": "voided",
+              "gross_sales": "0.00",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00"
+            },
+            {
+              "event_id": "e4",
+              "event_type": "sale",
+              "sale_line_id": "canceled",
+              "original_sale_line_id": null,
+              "sailing_id": "s1",
+              "service_date": "2025-01-15",
+              "event_at": "2025-01-01T12:00:00Z",
+              "posting_date": "2025-01-01",
+              "recognition_state": "cancelled",
+              "gross_sales": "99.99",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00"
+            },
+            {
+              "event_id": "e5",
+              "event_type": "sale",
+              "sale_line_id": "late_post",
+              "original_sale_line_id": null,
+              "sailing_id": "s1",
+              "service_date": "2025-01-21",
+              "event_at": "2025-01-21T12:00:00Z",
+              "posting_date": "2025-02-04",
+              "recognition_state": "delivered",
+              "gross_sales": "1.01",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00"
+            },
+            {
+              "event_id": "a5",
+              "event_type": "adjustment",
+              "sale_line_id": null,
+              "original_sale_line_id": null,
+              "sailing_id": "s1",
+              "service_date": "2025-02-05",
+              "event_at": "2025-03-02T12:00:00Z",
+              "posting_date": "2025-03-02",
+              "recognition_state": "delivered",
+              "gross_sales": "0.00",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.99"
+            }
+          ]
+        },
+        {
+          "input": "ref('dim_sailing')",
+          "rows": [
+            {
+              "sailing_id": "s1",
+              "ship_key": "ship"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "rows": [
+          {
+            "ship_key": "ship",
+            "month": "2025-01-01",
+            "available_month": "2025-01-01",
+            "net_revenue": "10.01"
+          },
+          {
+            "ship_key": "ship",
+            "month": "2025-01-01",
+            "available_month": "2025-02-01",
+            "net_revenue": "11.05"
+          },
+          {
+            "ship_key": "ship",
+            "month": "2025-01-01",
+            "available_month": "2025-03-01",
+            "net_revenue": "-2.91"
+          },
+          {
+            "ship_key": "ship",
+            "month": "2025-02-01",
+            "available_month": "2025-03-01",
+            "net_revenue": "0.99"
+          }
+        ]
+      }
+    },
+    {
+      "name": "measurement_boundaries_zero_population_and_spa_placebo",
+      "model": "mart_promotion_measurement",
+      "overrides": {
+        "vars": {
+          "cutoff": "2025-08-10"
+        }
+      },
+      "given": [
+        {
+          "input": "ref('int_promotion_instances')",
+          "rows": [
+            {
+              "instance_id": "b",
+              "promotion_id": "happy_hour",
+              "sailing_id": "sb",
+              "ship_id": "h",
+              "venue_id": "bar",
+              "promotion_key": "happy_hour",
+              "campaign_key": "happy_hour",
+              "sailing_key": "sb",
+              "ship_key": "h",
+              "operational_date": "2025-08-04",
+              "local_utc_offset_minutes": 120,
+              "window_start_at": "2025-08-04T14:00:00Z",
+              "window_end_at": "2025-08-04T16:00:00Z",
+              "evaluation_end_at": "2025-08-04T18:00:00Z",
+              "assignment_unit": "venue_time",
+              "itinerary_id": "itin",
+              "season_group": "ordinary",
+              "day_type": "sea",
+              "weekday": 1,
+              "local_start_hour": 16
+            },
+            {
+              "instance_id": "p",
+              "promotion_id": "spa",
+              "sailing_id": "sp",
+              "ship_id": "h",
+              "venue_id": "spa",
+              "promotion_key": "spa",
+              "campaign_key": "spa",
+              "sailing_key": "sp",
+              "ship_key": "h",
+              "operational_date": "2025-08-05",
+              "local_utc_offset_minutes": 0,
+              "window_start_at": "2025-08-05T09:00:00Z",
+              "window_end_at": "2025-08-05T17:00:00Z",
+              "evaluation_end_at": "2025-08-05T17:00:00Z",
+              "assignment_unit": "guest",
+              "itinerary_id": "itin",
+              "season_group": "ordinary",
+              "day_type": "port",
+              "weekday": 1,
+              "local_start_hour": 9
+            },
+            {
+              "instance_id": "block",
+              "promotion_id": "other",
+              "sailing_id": "sp",
+              "ship_id": "h",
+              "venue_id": "spa",
+              "promotion_key": "other",
+              "campaign_key": "other",
+              "sailing_key": "sp",
+              "ship_key": "h",
+              "operational_date": "2025-08-04",
+              "local_utc_offset_minutes": 0,
+              "window_start_at": "2025-08-04T09:00:00Z",
+              "window_end_at": "2025-08-04T17:00:00Z",
+              "evaluation_end_at": "2025-08-04T17:00:00Z",
+              "assignment_unit": "guest",
+              "itinerary_id": "itin",
+              "season_group": "ordinary",
+              "day_type": "sea",
+              "weekday": 1,
+              "local_start_hour": 9
+            }
+          ]
+        },
+        {
+          "input": "ref('stg_promotions')",
+          "rows": [
+            {
+              "promotion_id": "happy_hour",
+              "discount_rate": "0.05"
+            },
+            {
+              "promotion_id": "spa",
+              "discount_rate": "0.20"
+            },
+            {
+              "promotion_id": "other",
+              "discount_rate": "0.10"
+            }
+          ]
+        },
+        {
+          "input": "ref('stg_venues')",
+          "rows": [
+            {
+              "venue_id": "bar",
+              "ship_id": "h",
+              "effective_from": "2025-01-01",
+              "effective_to_exclusive": null,
+              "revenue_center": "Bars"
+            },
+            {
+              "venue_id": "spa",
+              "ship_id": "h",
+              "effective_from": "2025-01-01",
+              "effective_to_exclusive": null,
+              "revenue_center": "Spa"
+            }
+          ]
+        },
+        {
+          "input": "ref('int_promotion_members')",
+          "rows": [
+            {
+              "instance_id": "b",
+              "sailing_id": "sb",
+              "guest_id": "g1",
+              "guest_key": "g1",
+              "assignment_unit_id": "u",
+              "arm": "treatment",
+              "assignment_method": "randomized",
+              "assigned_at": "2025-08-02T08:00:00Z"
+            },
+            {
+              "instance_id": "b",
+              "sailing_id": "sb",
+              "guest_id": "g2",
+              "guest_key": "g2",
+              "assignment_unit_id": "u",
+              "arm": "treatment",
+              "assignment_method": "randomized",
+              "assigned_at": "2025-08-02T08:00:00Z"
+            },
+            {
+              "instance_id": "p",
+              "sailing_id": "sp",
+              "guest_id": "g3",
+              "guest_key": "g3",
+              "assignment_unit_id": "g3",
+              "arm": "treatment",
+              "assignment_method": "randomized",
+              "assigned_at": "2025-08-02T08:00:00Z"
+            },
+            {
+              "instance_id": "p",
+              "sailing_id": "sp",
+              "guest_id": "g4",
+              "guest_key": "g4",
+              "assignment_unit_id": "g4",
+              "arm": "control",
+              "assignment_method": "randomized",
+              "assigned_at": "2025-08-02T08:00:00Z"
+            },
+            {
+              "instance_id": "block",
+              "sailing_id": "sp",
+              "guest_id": "g3",
+              "guest_key": "g3",
+              "assignment_unit_id": "g3",
+              "arm": "treatment",
+              "assignment_method": "randomized",
+              "assigned_at": "2025-08-02T08:00:00Z"
+            }
+          ]
+        },
+        {
+          "input": "ref('int_promotion_components')",
+          "rows": [
+            {
+              "instance_id": "b",
+              "sailing_id": "sb",
+              "venue_id": "bar",
+              "component_id": "window",
+              "component_type": "window",
+              "start_at": "2025-08-04T14:00:00Z",
+              "end_at": "2025-08-04T16:00:00Z"
+            },
+            {
+              "instance_id": "b",
+              "sailing_id": "sb",
+              "venue_id": "bar",
+              "component_id": "adjacent",
+              "component_type": "adjacent",
+              "start_at": "2025-08-04T16:00:00Z",
+              "end_at": "2025-08-04T18:00:00Z"
+            },
+            {
+              "instance_id": "p",
+              "sailing_id": "sp",
+              "venue_id": "spa",
+              "component_id": "window",
+              "component_type": "window",
+              "start_at": "2025-08-05T09:00:00Z",
+              "end_at": "2025-08-05T17:00:00Z"
+            },
+            {
+              "instance_id": "block",
+              "sailing_id": "sp",
+              "venue_id": "spa",
+              "component_id": "window",
+              "component_type": "window",
+              "start_at": "2025-08-04T09:00:00Z",
+              "end_at": "2025-08-04T17:00:00Z"
+            }
+          ]
+        },
+        {
+          "input": "ref('int_guest_sailing')",
+          "rows": [
+            {
+              "sailing_id": "sp",
+              "guest_id": "g3",
+              "eligible": true,
+              "eligible_from": "2025-08-02",
+              "eligible_to_exclusive": "2025-08-06"
+            },
+            {
+              "sailing_id": "sp",
+              "guest_id": "g4",
+              "eligible": true,
+              "eligible_from": "2025-08-05",
+              "eligible_to_exclusive": "2025-08-06"
+            }
+          ]
+        },
+        {
+          "input": "ref('stg_itinerary_days')",
+          "rows": [
+            {
+              "sailing_id": "sp",
+              "day_type": "sea",
+              "eligible_cruise_day": true,
+              "operational_date": "2025-08-03",
+              "local_utc_offset_minutes": 0
+            },
+            {
+              "sailing_id": "sp",
+              "day_type": "sea",
+              "eligible_cruise_day": true,
+              "operational_date": "2025-08-04",
+              "local_utc_offset_minutes": 0
+            }
+          ]
+        },
+        {
+          "input": "ref('int_recognized_financial')",
+          "rows": [
+            {
+              "event_id": "line1",
+              "guest_id": "g1",
+              "sailing_id": "sb",
+              "venue_id": "bar",
+              "event_type": "sale",
+              "sale_line_id": "line1",
+              "receipt_id": "r1",
+              "service_date": "2025-08-04",
+              "service_at": "2025-08-04T14:00:00Z",
+              "purchase_at": "2025-08-04T14:00:00Z",
+              "quantity": 2,
+              "gross_sales": "10.00",
+              "discount_amount": "0.00",
+              "net_revenue": "10.00"
+            },
+            {
+              "event_id": "line2",
+              "guest_id": "g1",
+              "sailing_id": "sb",
+              "venue_id": "bar",
+              "event_type": "sale",
+              "sale_line_id": "line2",
+              "receipt_id": "r1",
+              "service_date": "2025-08-04",
+              "service_at": "2025-08-04T15:00:00Z",
+              "purchase_at": "2025-08-04T15:00:00Z",
+              "quantity": 1,
+              "gross_sales": "4.00",
+              "discount_amount": "0.00",
+              "net_revenue": "4.00"
+            },
+            {
+              "event_id": "boundary18",
+              "guest_id": "g1",
+              "sailing_id": "sb",
+              "venue_id": "bar",
+              "event_type": "sale",
+              "sale_line_id": "boundary18",
+              "receipt_id": "boundary18",
+              "service_date": "2025-08-04",
+              "service_at": "2025-08-04T16:00:00Z",
+              "purchase_at": "2025-08-04T16:00:00Z",
+              "quantity": 1,
+              "gross_sales": "5.00",
+              "discount_amount": "0.00",
+              "net_revenue": "5.00"
+            },
+            {
+              "event_id": "boundary20",
+              "guest_id": "g1",
+              "sailing_id": "sb",
+              "venue_id": "bar",
+              "event_type": "sale",
+              "sale_line_id": "boundary20",
+              "receipt_id": "boundary20",
+              "service_date": "2025-08-04",
+              "service_at": "2025-08-04T18:00:00Z",
+              "purchase_at": "2025-08-04T18:00:00Z",
+              "quantity": 1,
+              "gross_sales": "100.00",
+              "discount_amount": "0.00",
+              "net_revenue": "100.00"
+            },
+            {
+              "event_id": "noon",
+              "guest_id": "g1",
+              "sailing_id": "sb",
+              "venue_id": "bar",
+              "event_type": "sale",
+              "sale_line_id": "noon",
+              "receipt_id": "noon",
+              "service_date": "2025-08-04",
+              "service_at": "2025-08-04T10:00:00Z",
+              "purchase_at": "2025-08-04T10:00:00Z",
+              "quantity": 1,
+              "gross_sales": "2.00",
+              "discount_amount": "0.00",
+              "net_revenue": "2.00"
+            },
+            {
+              "event_id": "noon_end",
+              "guest_id": "g1",
+              "sailing_id": "sb",
+              "venue_id": "bar",
+              "event_type": "sale",
+              "sale_line_id": "noon_end",
+              "receipt_id": "noon_end",
+              "service_date": "2025-08-04",
+              "service_at": "2025-08-04T12:00:00Z",
+              "purchase_at": "2025-08-04T12:00:00Z",
+              "quantity": 1,
+              "gross_sales": "200.00",
+              "discount_amount": "0.00",
+              "net_revenue": "200.00"
+            },
+            {
+              "event_id": "free",
+              "guest_id": "g1",
+              "sailing_id": "sb",
+              "venue_id": "bar",
+              "event_type": "sale",
+              "sale_line_id": "free",
+              "receipt_id": "free",
+              "service_date": "2025-08-04",
+              "service_at": "2025-08-04T15:00:00Z",
+              "purchase_at": "2025-08-04T15:00:00Z",
+              "quantity": 1,
+              "gross_sales": "10.00",
+              "discount_amount": "10.00",
+              "net_revenue": "0.00"
+            },
+            {
+              "event_id": "refund",
+              "guest_id": "g1",
+              "sailing_id": "sb",
+              "venue_id": "bar",
+              "event_type": "refund",
+              "sale_line_id": null,
+              "receipt_id": "refund",
+              "service_date": "2025-08-04",
+              "service_at": "2025-08-04T14:00:00Z",
+              "purchase_at": "2025-08-04T14:00:00Z",
+              "quantity": null,
+              "gross_sales": "0.00",
+              "discount_amount": "0.00",
+              "net_revenue": "-2.00"
+            },
+            {
+              "event_id": "spa_book",
+              "guest_id": "g3",
+              "sailing_id": "sp",
+              "venue_id": "spa",
+              "event_type": "sale",
+              "sale_line_id": "spa_book",
+              "receipt_id": "spa_book",
+              "service_date": "2025-08-05",
+              "service_at": "2025-08-05T09:00:00Z",
+              "purchase_at": "2025-08-05T09:00:00Z",
+              "quantity": 1,
+              "gross_sales": "50.00",
+              "discount_amount": "10.00",
+              "net_revenue": "40.00"
+            },
+            {
+              "event_id": "sea3",
+              "guest_id": "g3",
+              "sailing_id": "sp",
+              "venue_id": "spa",
+              "event_type": "sale",
+              "sale_line_id": "sea3",
+              "receipt_id": "sea3",
+              "service_date": "2025-08-03",
+              "service_at": "2025-08-03T09:00:00Z",
+              "purchase_at": "2025-08-03T09:00:00Z",
+              "quantity": 1,
+              "gross_sales": "12.00",
+              "discount_amount": "0.00",
+              "net_revenue": "12.00"
+            },
+            {
+              "event_id": "sea4",
+              "guest_id": "g3",
+              "sailing_id": "sp",
+              "venue_id": "spa",
+              "event_type": "sale",
+              "sale_line_id": "sea4",
+              "receipt_id": "sea4",
+              "service_date": "2025-08-04",
+              "service_at": "2025-08-04T10:00:00Z",
+              "purchase_at": "2025-08-04T10:00:00Z",
+              "quantity": 1,
+              "gross_sales": "99.00",
+              "discount_amount": "0.00",
+              "net_revenue": "99.00"
+            }
+          ]
+        },
+        {
+          "input": "ref('int_venue_operations')",
+          "rows": [
+            {
+              "operation_event_id": "op",
+              "sailing_id": "sp",
+              "venue_id": "spa",
+              "start_at": "2025-08-05T09:00:00Z",
+              "end_at": "2025-08-05T17:00:00Z",
+              "available_capacity": 20,
+              "planned_capacity": 20,
+              "reservations_requested": 10,
+              "reservations_fulfilled": 10,
+              "lost_reservations": 0
+            }
+          ]
+        },
+        {
+          "input": "ref('stg_promotion_redemptions')",
+          "rows": [
+            {
+              "instance_id": "p",
+              "sailing_id": "sp",
+              "guest_id": "g3",
+              "sale_line_id": "spa_book",
+              "redeemed_at": "2025-08-05T09:00:00Z"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "rows": [
+          {
+            "instance_id": "b",
+            "evaluation_unit_id": "u",
+            "component_id": "window",
+            "eligible_guests": 2,
+            "covered_guests": 2,
+            "measurement_complete": true,
+            "paid_purchases": 2,
+            "paid_receipts": 1,
+            "paid_units": 3,
+            "paid_bookings": 2,
+            "net_revenue": "12.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-04",
+            "last_measure_date": "2025-08-04",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": null
+          },
+          {
+            "instance_id": "b",
+            "evaluation_unit_id": "u",
+            "component_id": "adjacent",
+            "eligible_guests": 2,
+            "covered_guests": 2,
+            "measurement_complete": true,
+            "paid_purchases": 1,
+            "paid_receipts": 1,
+            "paid_units": 1,
+            "paid_bookings": 1,
+            "net_revenue": "5.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-04",
+            "last_measure_date": "2025-08-04",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": null
+          },
+          {
+            "instance_id": "b",
+            "evaluation_unit_id": "u",
+            "component_id": "placebo",
+            "eligible_guests": 2,
+            "covered_guests": 2,
+            "measurement_complete": true,
+            "paid_purchases": 1,
+            "paid_receipts": 1,
+            "paid_units": 1,
+            "paid_bookings": 1,
+            "net_revenue": "2.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-04",
+            "last_measure_date": "2025-08-04",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": null
+          },
+          {
+            "instance_id": "p",
+            "evaluation_unit_id": "g3",
+            "component_id": "window",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 1,
+            "paid_receipts": 1,
+            "paid_units": 1,
+            "paid_bookings": 1,
+            "net_revenue": "40.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-05",
+            "last_measure_date": "2025-08-05",
+            "discounted_sales": 1,
+            "off_rate_sales": 0,
+            "capacity_adequate": true
+          },
+          {
+            "instance_id": "p",
+            "evaluation_unit_id": "g4",
+            "component_id": "window",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 0,
+            "paid_receipts": 0,
+            "paid_units": 0,
+            "paid_bookings": 0,
+            "net_revenue": "0.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-05",
+            "last_measure_date": "2025-08-05",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": true
+          },
+          {
+            "instance_id": "p",
+            "evaluation_unit_id": "g3",
+            "component_id": "placebo",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 1,
+            "paid_receipts": 1,
+            "paid_units": 1,
+            "paid_bookings": 1,
+            "net_revenue": "12.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-03",
+            "last_measure_date": "2025-08-03",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": true
+          },
+          {
+            "instance_id": "p",
+            "evaluation_unit_id": "g4",
+            "component_id": "placebo",
+            "eligible_guests": 1,
+            "covered_guests": 0,
+            "measurement_complete": false,
+            "paid_purchases": null,
+            "paid_receipts": null,
+            "paid_units": null,
+            "paid_bookings": null,
+            "net_revenue": null,
+            "design_window_valid": true,
+            "first_measure_date": null,
+            "last_measure_date": null,
+            "discounted_sales": null,
+            "off_rate_sales": null,
+            "capacity_adequate": true
+          },
+          {
+            "instance_id": "block",
+            "evaluation_unit_id": "g3",
+            "component_id": "window",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 1,
+            "paid_receipts": 1,
+            "paid_units": 1,
+            "paid_bookings": 1,
+            "net_revenue": "99.00",
+            "design_window_valid": false,
+            "first_measure_date": "2025-08-04",
+            "last_measure_date": "2025-08-04",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": null
+          },
+          {
+            "instance_id": "block",
+            "evaluation_unit_id": "g3",
+            "component_id": "placebo",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 1,
+            "paid_receipts": 1,
+            "paid_units": 1,
+            "paid_bookings": 1,
+            "net_revenue": "12.00",
+            "design_window_valid": false,
+            "first_measure_date": "2025-08-03",
+            "last_measure_date": "2025-08-03",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": null
+          }
+        ]
+      }
+    }
+  ]
+}

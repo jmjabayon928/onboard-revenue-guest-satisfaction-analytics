@@ -15,6 +15,12 @@ from expected e left join actual a using (instance_id, evaluation_unit_id, compo
 where a.instance_id is null or a.eligible_guests<>e.eligible_guests
     or (a.measurement_complete and a.net_revenue<>e.observed_net_revenue)
 union all
+select e.instance_id, e.evaluation_unit_id, 'placebo'
+from expected e
+left join actual a on a.instance_id=e.instance_id and a.evaluation_unit_id=e.evaluation_unit_id
+    and a.component_type='placebo'
+where e.component_id='window' and (a.instance_id is null or a.eligible_guests<>e.eligible_guests)
+union all
 select instance_id, evaluation_unit_id, component_id from actual
 where covered_guests>eligible_guests
     or (not measurement_complete and (net_revenue is not null or paid_receipts is not null
