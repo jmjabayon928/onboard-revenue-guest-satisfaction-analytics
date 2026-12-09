@@ -1,0 +1,1 @@
+Run one query at a time in Desktop DAX Query View. These are authored source queries, not executed native output. Generate context-specific files using scripts/phase5_oracle.py and scripts/phase5_analytical_cases.py. See docs/powerbi_verification.md.

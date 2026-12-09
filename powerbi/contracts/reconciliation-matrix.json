@@ -1,0 +1,402 @@
+{
+  "schema_version": 1,
+  "metrics": {
+    "gross_sales": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "discount_amount": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "sales_after_discounts": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "refund_amount": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "net_adjustment": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "net_revenue": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "tax_collected": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "cogs": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "other_variable_cost": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "gross_profit": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "contribution_margin": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "contribution_margin_pct": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "completed_receipts": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "atv": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "spend_per_spender": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "purchasing_guest_sailings": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "pcd": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "apcd": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "occupancy_pct": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "revenue_per_pcd": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "revenue_per_apcd": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "eligible_guest_sailings": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "penetration": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "precruise_purchase_rate": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "budget_amount": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "budget_variance_usd": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "revenue_vs_budget_pct": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "campaign_eligible": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "campaign_reach": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "campaign_engaged": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "campaign_redeemed": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "campaign_converted": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "exposure_rate": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "engagement_rate": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "redemption_rate": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "conversion_rate": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "survey_responses": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "nps": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "csat_avg": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "csat_top2_pct": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "survey_response_rate": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "venue_csat_avg": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "venue_rating_count": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "reservations_requested": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "reservations_fulfilled": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "lost_reservations": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "reservation_fulfillment_rate": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "available_capacity": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "planned_capacity": {
+      "comparison_kind": "count",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "capacity_availability_rate": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "average_wait_minutes": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "posting_net_amount": {
+      "comparison_kind": "money",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "revenue_yoy_pct": {
+      "comparison_kind": "number",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
+    },
+    "incremental_conversion": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "governed_blank_no_certified_counterfactual"
+    },
+    "incremental_conversion_count": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "governed_blank_no_certified_counterfactual"
+    },
+    "cross_sell_rate": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "authored_native_pending"
+    },
+    "promotion_window_uplift_pct": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "authored_native_pending"
+    },
+    "cannibalisation": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "authored_selector_confirmation_required"
+    },
+    "incremental_net_revenue": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "authored_native_pending"
+    },
+    "incremental_contribution_margin": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "authored_native_pending"
+    },
+    "campaign_roi": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "authored_native_pending"
+    },
+    "forecast_revenue": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "authored_native_pending"
+    },
+    "forecast_lower": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "authored_native_pending"
+    },
+    "forecast_upper": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "authored_native_pending"
+    },
+    "analytical_point_estimate": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "blocked_final_export_specific_selector_contract"
+    },
+    "analytical_lower": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "blocked_final_export_specific_selector_contract"
+    },
+    "analytical_upper": {
+      "comparison_kind": "number",
+      "oracle": "accepted_json",
+      "source_status": "blocked_final_export_specific_selector_contract"
+    },
+    "analytical_status": {
+      "comparison_kind": "text",
+      "oracle": "accepted_json",
+      "source_status": "blocked_final_export_specific_selector_contract"
+    }
+  },
+  "tolerance": {
+    "count": "exact_integer",
+    "money": "exact_cent",
+    "number": {
+      "relative": "0.0001",
+      "absolute": "0.00000001"
+    },
+    "blank": "explicit"
+  },
+  "context_inventory": [
+    "fleet",
+    "both ships individually",
+    "both ships selected",
+    "single sailing",
+    "multiple sailings",
+    "cross-month sailing and both calendar parts",
+    "calendar month",
+    "quarter",
+    "year",
+    "missing prior year",
+    "future/no coverage",
+    "revenue center",
+    "venue",
+    "product",
+    "loyalty",
+    "cabin",
+    "party",
+    "booking channel",
+    "hour",
+    "transaction channel",
+    "transaction tier",
+    "issue",
+    "campaign",
+    "promotion",
+    "purchase date",
+    "posting date",
+    "received date",
+    "rated-service date",
+    "embark date",
+    "debark only",
+    "sea days",
+    "control",
+    "treatment",
+    "mixed arms",
+    "approved",
+    "revised",
+    "missing and multi budget family",
+    "unsupported budget venue and segment",
+    "unsupported campaign service date",
+    "unsupported yield hour and segment",
+    "actual positive eligible zero product activity",
+    "actual positive eligible zero survey",
+    "empty cohort"
+  ],
+  "native_status": "not_run",
+  "runtime_case_generator": "scripts/phase5_oracle.py",
+  "analytical_case_generator": "scripts/phase5_analytical_cases.py"
+}

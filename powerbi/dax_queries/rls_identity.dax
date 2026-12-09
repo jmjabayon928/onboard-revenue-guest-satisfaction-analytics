@@ -1,0 +1,1 @@
+EVALUATE ROW("identity", USERPRINCIPALNAME(), "ship_count", COALESCE(COUNTROWS('dim_ship'),0), "net_revenue", '_Measures'[net_revenue])
