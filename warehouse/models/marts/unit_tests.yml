@@ -1,0 +1,370 @@
+{
+  "version": 2,
+  "unit_tests": [
+    {
+      "name": "guest_day_cross_month_no_debark",
+      "model": "fct_guest_cruise_day",
+      "overrides": {
+        "vars": {
+          "cutoff": "2025-07-05"
+        }
+      },
+      "given": [
+        {
+          "input": "ref('int_guest_sailing')",
+          "rows": [
+            {
+              "guest_key": "g1",
+              "sailing_key": "s1",
+              "sailing_id": "s1",
+              "ship_key": "h1",
+              "embark_guest_version_key": "v1",
+              "cabin_category_key": "c1",
+              "party_type_key": "p1",
+              "channel_key": "ch1",
+              "embark_loyalty_tier_key": "l1",
+              "eligible": true,
+              "eligible_from": "2025-06-30",
+              "eligible_to_exclusive": "2025-07-02"
+            },
+            {
+              "guest_key": "g2",
+              "sailing_key": "s1",
+              "sailing_id": "s1",
+              "ship_key": "h1",
+              "embark_guest_version_key": "v2",
+              "cabin_category_key": "c1",
+              "party_type_key": "p1",
+              "channel_key": "ch1",
+              "embark_loyalty_tier_key": "l1",
+              "eligible": false,
+              "eligible_from": null,
+              "eligible_to_exclusive": null
+            }
+          ]
+        },
+        {
+          "input": "ref('stg_itinerary_days')",
+          "rows": [
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-06-30",
+              "eligible_cruise_day": true,
+              "day_type": "embark"
+            },
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-07-01",
+              "eligible_cruise_day": true,
+              "day_type": "sea"
+            },
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-07-02",
+              "eligible_cruise_day": false,
+              "day_type": "debark"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "rows": [
+          {
+            "guest_key": "g1",
+            "sailing_key": "s1",
+            "date_key": "2025-06-30",
+            "eligible_pcd": true
+          },
+          {
+            "guest_key": "g1",
+            "sailing_key": "s1",
+            "date_key": "2025-07-01",
+            "eligible_pcd": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "budget_largest_remainder_cross_month_and_versions",
+      "model": "fct_budget_allocated",
+      "given": [
+        {
+          "input": "ref('stg_sailings')",
+          "rows": [
+            {
+              "sailing_id": "s1",
+              "ship_id": "h1",
+              "planned_guest_count": 3
+            }
+          ]
+        },
+        {
+          "input": "ref('stg_itinerary_days')",
+          "rows": [
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-06-30",
+              "eligible_cruise_day": true,
+              "day_type": "embark"
+            },
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-07-01",
+              "eligible_cruise_day": true,
+              "day_type": "sea"
+            },
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-07-02",
+              "eligible_cruise_day": true,
+              "day_type": "port"
+            },
+            {
+              "sailing_id": "s1",
+              "operational_date": "2025-07-03",
+              "eligible_cruise_day": false,
+              "day_type": "debark"
+            }
+          ]
+        },
+        {
+          "input": "ref('int_budget_monthly_source')",
+          "rows": [
+            {
+              "month": "2025-06-01",
+              "ship_key": "ef67ff0160c2465bb1d5f61ee44d529f",
+              "revenue_center_key": "rc",
+              "budget_version_key": "approved",
+              "approved_amount": 1.01
+            },
+            {
+              "month": "2025-07-01",
+              "ship_key": "ef67ff0160c2465bb1d5f61ee44d529f",
+              "revenue_center_key": "rc",
+              "budget_version_key": "approved",
+              "approved_amount": 1.01
+            },
+            {
+              "month": "2025-07-01",
+              "ship_key": "ef67ff0160c2465bb1d5f61ee44d529f",
+              "revenue_center_key": "rc",
+              "budget_version_key": "revised",
+              "approved_amount": 1.03
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "rows": [
+          {
+            "date_key": "2025-06-30",
+            "budget_version_key": "approved",
+            "allocated_amount": 1.01,
+            "planned_pcd": 3
+          },
+          {
+            "date_key": "2025-07-01",
+            "budget_version_key": "approved",
+            "allocated_amount": 0.51,
+            "planned_pcd": 3
+          },
+          {
+            "date_key": "2025-07-02",
+            "budget_version_key": "approved",
+            "allocated_amount": 0.5,
+            "planned_pcd": 3
+          },
+          {
+            "date_key": "2025-07-01",
+            "budget_version_key": "revised",
+            "allocated_amount": 0.52,
+            "planned_pcd": 3
+          },
+          {
+            "date_key": "2025-07-02",
+            "budget_version_key": "revised",
+            "allocated_amount": 0.51,
+            "planned_pcd": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "promotion_execution_cost_allocated_once",
+      "model": "fct_promotion_evaluation",
+      "overrides": {
+        "vars": {
+          "cutoff": "2025-07-10"
+        }
+      },
+      "given": [
+        {
+          "input": "ref('int_promotion_comparison')",
+          "rows": [
+            {
+              "instance_id": "i1",
+              "component_id": "window",
+              "evaluation_unit_id": "g1",
+              "component_type": "window",
+              "complete_scope_supported": true,
+              "observed_net_revenue": 10,
+              "counterfactual_net_revenue": 8,
+              "observed_margin": 6,
+              "counterfactual_margin": 4
+            },
+            {
+              "instance_id": "i1",
+              "component_id": "adjacent",
+              "evaluation_unit_id": "g1",
+              "component_type": "adjacent",
+              "complete_scope_supported": true,
+              "observed_net_revenue": 10,
+              "counterfactual_net_revenue": 8,
+              "observed_margin": 6,
+              "counterfactual_margin": 4
+            },
+            {
+              "instance_id": "i1",
+              "component_id": "affected_venue",
+              "evaluation_unit_id": "g1",
+              "component_type": "affected_venue",
+              "complete_scope_supported": true,
+              "observed_net_revenue": 10,
+              "counterfactual_net_revenue": 8,
+              "observed_margin": 6,
+              "counterfactual_margin": 4
+            },
+            {
+              "instance_id": "i1",
+              "component_id": "window",
+              "evaluation_unit_id": "g2",
+              "component_type": "window",
+              "complete_scope_supported": true,
+              "observed_net_revenue": 10,
+              "counterfactual_net_revenue": 8,
+              "observed_margin": 6,
+              "counterfactual_margin": 4
+            },
+            {
+              "instance_id": "i1",
+              "component_id": "adjacent",
+              "evaluation_unit_id": "g2",
+              "component_type": "adjacent",
+              "complete_scope_supported": true,
+              "observed_net_revenue": 10,
+              "counterfactual_net_revenue": 8,
+              "observed_margin": 6,
+              "counterfactual_margin": 4
+            },
+            {
+              "instance_id": "i1",
+              "component_id": "affected_venue",
+              "evaluation_unit_id": "g2",
+              "component_type": "affected_venue",
+              "complete_scope_supported": true,
+              "observed_net_revenue": 10,
+              "counterfactual_net_revenue": 8,
+              "observed_margin": 6,
+              "counterfactual_margin": 4
+            },
+            {
+              "instance_id": "i2",
+              "component_id": "window",
+              "evaluation_unit_id": "g3",
+              "component_type": "window",
+              "complete_scope_supported": false,
+              "observed_net_revenue": 10,
+              "observed_margin": 6,
+              "counterfactual_net_revenue": null,
+              "counterfactual_margin": null
+            }
+          ]
+        },
+        {
+          "input": "ref('stg_campaign_costs')",
+          "rows": [
+            {
+              "instance_id": "i1",
+              "posting_date": "2025-07-01",
+              "cost_amount": 1.01
+            },
+            {
+              "instance_id": "i2",
+              "posting_date": "2025-07-01",
+              "cost_amount": 5
+            },
+            {
+              "instance_id": "i1",
+              "posting_date": "2025-07-11",
+              "cost_amount": 100
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "rows": [
+          {
+            "instance_id": "i1",
+            "component_id": "window",
+            "evaluation_unit_id": "g1",
+            "execution_cost": 0.51,
+            "observed_net_revenue": 10,
+            "counterfactual_net_revenue": 8,
+            "observed_margin": 6,
+            "counterfactual_margin": 4
+          },
+          {
+            "instance_id": "i1",
+            "component_id": "adjacent",
+            "evaluation_unit_id": "g1",
+            "execution_cost": 0,
+            "observed_net_revenue": 10,
+            "counterfactual_net_revenue": 8,
+            "observed_margin": 6,
+            "counterfactual_margin": 4
+          },
+          {
+            "instance_id": "i1",
+            "component_id": "affected_venue",
+            "evaluation_unit_id": "g1",
+            "execution_cost": 0,
+            "observed_net_revenue": 10,
+            "counterfactual_net_revenue": 8,
+            "observed_margin": 6,
+            "counterfactual_margin": 4
+          },
+          {
+            "instance_id": "i1",
+            "component_id": "window",
+            "evaluation_unit_id": "g2",
+            "execution_cost": 0.5,
+            "observed_net_revenue": 10,
+            "counterfactual_net_revenue": 8,
+            "observed_margin": 6,
+            "counterfactual_margin": 4
+          },
+          {
+            "instance_id": "i1",
+            "component_id": "adjacent",
+            "evaluation_unit_id": "g2",
+            "execution_cost": 0,
+            "observed_net_revenue": 10,
+            "counterfactual_net_revenue": 8,
+            "observed_margin": 6,
+            "counterfactual_margin": 4
+          },
+          {
+            "instance_id": "i1",
+            "component_id": "affected_venue",
+            "evaluation_unit_id": "g2",
+            "execution_cost": 0,
+            "observed_net_revenue": 10,
+            "counterfactual_net_revenue": 8,
+            "observed_margin": 6,
+            "counterfactual_margin": 4
+          }
+        ]
+      }
+    }
+  ]
+}

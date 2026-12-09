@@ -1,0 +1,144 @@
+{
+  "version": 2,
+  "exposures": [
+    {
+      "name": "executive_revenue_overview_and_outlook",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Fleet revenue, contribution, eligible yield, budgets, occupancy and NPS.",
+      "depends_on": [
+        "ref('fct_transaction_line')",
+        "ref('fct_sailing_day')",
+        "ref('fct_budget_allocated')",
+        "ref('fct_survey_response')",
+        "ref('mart_bi_pcd_aggregate')"
+      ],
+      "owner": {
+        "name": "Revenue Analytics"
+      }
+    },
+    {
+      "name": "revenue_drivers_and_venue_performance",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Day type, local-hour mix, product/venue contribution and operational context.",
+      "depends_on": [
+        "ref('fct_transaction_line')",
+        "ref('fct_guest_sailing')",
+        "ref('mart_bi_pcd_aggregate')",
+        "ref('mart_venue_operations')",
+        "ref('mart_product_labels')",
+        "ref('mart_venue_labels')"
+      ],
+      "owner": {
+        "name": "Revenue Analytics"
+      }
+    },
+    {
+      "name": "marketing_and_campaign_intelligence",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Assigned eligible funnel with distinct flags and separate arm conversion.",
+      "depends_on": [
+        "ref('fct_campaign_exposure')",
+        "ref('mart_promotion_labels')"
+      ],
+      "owner": {
+        "name": "Marketing Analytics"
+      }
+    },
+    {
+      "name": "promotion_effectiveness_and_profitability",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Complete evaluation scope, observed comparison and explicit support status.",
+      "depends_on": [
+        "ref('fct_promotion_evaluation')",
+        "ref('mart_promotion_comparison_status')",
+        "ref('mart_promotion_assignment_observations')"
+      ],
+      "owner": {
+        "name": "Marketing Analytics"
+      }
+    },
+    {
+      "name": "guest_experience_and_satisfaction",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Canonical scores, issue severity and eligible response denominators.",
+      "depends_on": [
+        "ref('fct_survey_response')",
+        "ref('fct_venue_rating')",
+        "ref('fct_guest_sailing')",
+        "ref('mart_venue_operations')"
+      ],
+      "owner": {
+        "name": "Guest Experience"
+      }
+    },
+    {
+      "name": "guest_segments",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Embarkation cohort segmentation, zero-spend population, spend and eligible day yield.",
+      "depends_on": [
+        "ref('fct_guest_sailing')",
+        "ref('fct_transaction_line')",
+        "ref('mart_bi_pcd_aggregate')"
+      ],
+      "owner": {
+        "name": "Guest Analytics"
+      }
+    },
+    {
+      "name": "sailing_drillthrough",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Selected sailing, financial service dates, venue operations and guest feedback.",
+      "depends_on": [
+        "ref('fct_sailing_day')",
+        "ref('fct_transaction_line')",
+        "ref('fct_survey_response')",
+        "ref('fct_venue_rating')"
+      ],
+      "owner": {
+        "name": "Operations Analytics"
+      }
+    },
+    {
+      "name": "data_quality_and_definitions",
+      "type": "dashboard",
+      "maturity": "medium",
+      "description": "Warehouse rule evidence, exact-cent reconciliation and separate staging quality evidence.",
+      "depends_on": [
+        "ref('mart_warehouse_quality')",
+        "ref('mart_financial_posting_daily')",
+        "ref('mart_budget_reconciliation')"
+      ],
+      "owner": {
+        "name": "Data Quality"
+      }
+    },
+    {
+      "name": "statistical_analysis",
+      "type": "notebook",
+      "maturity": "medium",
+      "description": "Observed-data analysis and assignment-unit inference; no answer-key input.",
+      "depends_on": [
+        "ref('fct_transaction_line')",
+        "ref('fct_guest_cruise_day')",
+        "ref('fct_guest_sailing')",
+        "ref('fct_survey_response')",
+        "ref('fct_venue_rating')",
+        "ref('fct_campaign_exposure')",
+        "ref('mart_promotion_assignment_observations')",
+        "ref('mart_promotion_comparison_status')",
+        "ref('mart_venue_operations')",
+        "ref('fct_budget_allocated')"
+      ],
+      "owner": {
+        "name": "Analytics"
+      }
+    }
+  ]
+}
