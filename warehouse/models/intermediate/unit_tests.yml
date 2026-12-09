@@ -12,97 +12,97 @@
               "event_id": "sale1",
               "event_type": "sale",
               "recognition_state": "delivered",
-              "gross_sales": 60,
-              "discount_amount": 3,
-              "refund_amount": 0,
-              "net_adjustment": 0,
-              "tax_collected": 5.7,
-              "cost_basis": 20,
-              "other_variable_cost": 1.5
+              "gross_sales": "60.00",
+              "discount_amount": "3.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00",
+              "tax_collected": "5.70",
+              "cost_basis": "20.00",
+              "other_variable_cost": "1.50"
             },
             {
               "event_id": "refund1",
               "event_type": "refund",
               "recognition_state": "delivered",
-              "gross_sales": 0,
-              "discount_amount": 0,
-              "refund_amount": 13.37,
-              "net_adjustment": 0,
-              "tax_collected": -1.25,
-              "cost_basis": -4.5,
-              "other_variable_cost": -0.25
+              "gross_sales": "0.00",
+              "discount_amount": "0.00",
+              "refund_amount": "13.37",
+              "net_adjustment": "0.00",
+              "tax_collected": "-1.25",
+              "cost_basis": "-4.50",
+              "other_variable_cost": "-0.25"
             },
             {
               "event_id": "adjust1",
               "event_type": "adjustment",
               "recognition_state": "delivered",
-              "gross_sales": 0,
-              "discount_amount": 0,
-              "refund_amount": 0,
-              "net_adjustment": 2.03,
-              "tax_collected": 0,
-              "cost_basis": 0,
-              "other_variable_cost": 0
+              "gross_sales": "0.00",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "2.03",
+              "tax_collected": "0.00",
+              "cost_basis": "0.00",
+              "other_variable_cost": "0.00"
             },
             {
               "event_id": "adjust2",
               "event_type": "adjustment",
               "recognition_state": "delivered",
-              "gross_sales": 0,
-              "discount_amount": 0,
-              "refund_amount": 0,
-              "net_adjustment": -1.07,
-              "tax_collected": 0,
-              "cost_basis": 0,
-              "other_variable_cost": 0
+              "gross_sales": "0.00",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "-1.07",
+              "tax_collected": "0.00",
+              "cost_basis": "0.00",
+              "other_variable_cost": "0.00"
             },
             {
               "event_id": "prepaid",
               "event_type": "sale",
               "recognition_state": "prepaid",
-              "gross_sales": 90,
-              "discount_amount": 0,
-              "refund_amount": 0,
-              "net_adjustment": 0,
-              "tax_collected": 4.5,
-              "cost_basis": 10,
-              "other_variable_cost": 0
+              "gross_sales": "90.00",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00",
+              "tax_collected": "4.50",
+              "cost_basis": "10.00",
+              "other_variable_cost": "0.00"
             },
             {
               "event_id": "voidsale",
               "event_type": "sale",
               "recognition_state": "voided",
-              "gross_sales": 10,
-              "discount_amount": 0,
-              "refund_amount": 0,
-              "net_adjustment": 0,
-              "tax_collected": 0,
-              "cost_basis": 4,
-              "other_variable_cost": 0
+              "gross_sales": "10.00",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00",
+              "tax_collected": "0.00",
+              "cost_basis": "4.00",
+              "other_variable_cost": "0.00"
             },
             {
               "event_id": "void1",
               "event_type": "void",
               "recognition_state": "voided",
-              "gross_sales": -10,
-              "discount_amount": 0,
-              "refund_amount": 0,
-              "net_adjustment": 0,
-              "tax_collected": 0,
-              "cost_basis": -4,
-              "other_variable_cost": 0
+              "gross_sales": "-10.00",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00",
+              "tax_collected": "0.00",
+              "cost_basis": "-4.00",
+              "other_variable_cost": "0.00"
             },
             {
               "event_id": "cancelled",
               "event_type": "sale",
               "recognition_state": "cancelled",
-              "gross_sales": 25,
-              "discount_amount": 0,
-              "refund_amount": 0,
-              "net_adjustment": 0,
-              "tax_collected": 0,
-              "cost_basis": 0,
-              "other_variable_cost": 0
+              "gross_sales": "25.00",
+              "discount_amount": "0.00",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00",
+              "tax_collected": "0.00",
+              "cost_basis": "0.00",
+              "other_variable_cost": "0.00"
             }
           ]
         }
@@ -111,31 +111,31 @@
         "rows": [
           {
             "event_id": "sale1",
-            "net_revenue": 57,
-            "tax_collected": 5.7,
-            "recognized_cogs": 20,
-            "other_variable_cost": 1.5
+            "net_revenue": "57.00",
+            "tax_collected": "5.70",
+            "recognized_cogs": "20.00",
+            "other_variable_cost": "1.50"
           },
           {
             "event_id": "refund1",
-            "net_revenue": -13.37,
-            "tax_collected": -1.25,
-            "recognized_cogs": -4.5,
-            "other_variable_cost": -0.25
+            "net_revenue": "-13.37",
+            "tax_collected": "-1.25",
+            "recognized_cogs": "-4.50",
+            "other_variable_cost": "-0.25"
           },
           {
             "event_id": "adjust1",
-            "net_revenue": 2.03,
-            "tax_collected": 0,
-            "recognized_cogs": 0,
-            "other_variable_cost": 0
+            "net_revenue": "2.03",
+            "tax_collected": "0.00",
+            "recognized_cogs": "0.00",
+            "other_variable_cost": "0.00"
           },
           {
             "event_id": "adjust2",
-            "net_revenue": -1.07,
-            "tax_collected": 0,
-            "recognized_cogs": 0,
-            "other_variable_cost": 0
+            "net_revenue": "-1.07",
+            "tax_collected": "0.00",
+            "recognized_cogs": "0.00",
+            "other_variable_cost": "0.00"
           }
         ]
       }
@@ -160,22 +160,22 @@
               "service_status": "delivered",
               "service_status_at": "2025-07-02 16:00:00+00",
               "service_date": "2025-07-02",
-              "sale_gross": 60,
-              "discount_amount": 3,
-              "tax_amount": 5.7,
-              "sale_cogs": 20,
-              "other_variable_cost": 1.5
+              "sale_gross": "60.00",
+              "discount_amount": "3.00",
+              "tax_amount": "5.70",
+              "sale_cogs": "20.00",
+              "other_variable_cost": "1.50"
             },
             {
               "event_id": "r",
               "original_sale_line_id": "l1",
               "event_type": "refund",
               "status": "completed",
-              "refund_amount": 13.37,
-              "tax_amount": -1.25,
-              "cogs_delta": -4.5,
-              "other_variable_cost": -0.25,
-              "net_adjustment": 0
+              "refund_amount": "13.37",
+              "tax_amount": "-1.25",
+              "cogs_delta": "-4.50",
+              "other_variable_cost": "-0.25",
+              "net_adjustment": "0.00"
             },
             {
               "event_id": "b",
@@ -185,22 +185,22 @@
               "service_status": "delivered",
               "service_status_at": "2025-07-02 16:00:00+00",
               "service_date": "2025-07-02",
-              "sale_gross": 10,
-              "discount_amount": 0,
-              "tax_amount": 0,
-              "sale_cogs": 4,
-              "other_variable_cost": 0
+              "sale_gross": "10.00",
+              "discount_amount": "0.00",
+              "tax_amount": "0.00",
+              "sale_cogs": "4.00",
+              "other_variable_cost": "0.00"
             },
             {
               "event_id": "v",
               "original_sale_line_id": "l2",
               "event_type": "void",
               "status": "completed",
-              "refund_amount": 0,
-              "tax_amount": 0,
-              "cogs_delta": 0,
-              "other_variable_cost": 0,
-              "net_adjustment": 0
+              "refund_amount": "0.00",
+              "tax_amount": "0.00",
+              "cogs_delta": "0.00",
+              "other_variable_cost": "0.00",
+              "net_adjustment": "0.00"
             },
             {
               "event_id": "c",
@@ -210,11 +210,11 @@
               "service_status": "delivered",
               "service_status_at": "2025-07-11 16:00:00+00",
               "service_date": "2025-07-11",
-              "sale_gross": 10,
-              "discount_amount": 0,
-              "tax_amount": 0,
-              "sale_cogs": 4,
-              "other_variable_cost": 0
+              "sale_gross": "10.00",
+              "discount_amount": "0.00",
+              "tax_amount": "0.00",
+              "sale_cogs": "4.00",
+              "other_variable_cost": "0.00"
             }
           ]
         }
@@ -225,25 +225,25 @@
             "event_id": "a",
             "recognition_state": "delivered",
             "void_count": 0,
-            "refunded": 13.37,
-            "refunded_tax": 1.25,
-            "reversed_cogs": 4.5
+            "refunded": "13.37",
+            "refunded_tax": "1.25",
+            "reversed_cogs": "4.50"
           },
           {
             "event_id": "b",
             "recognition_state": "voided",
             "void_count": 1,
-            "refunded": 0,
-            "refunded_tax": 0,
-            "reversed_cogs": 0
+            "refunded": "0.00",
+            "refunded_tax": "0.00",
+            "reversed_cogs": "0.00"
           },
           {
             "event_id": "c",
             "recognition_state": "prepaid",
             "void_count": 0,
-            "refunded": 0,
-            "refunded_tax": 0,
-            "reversed_cogs": 0
+            "refunded": "0.00",
+            "refunded_tax": "0.00",
+            "reversed_cogs": "0.00"
           }
         ]
       }
@@ -404,9 +404,9 @@
               "event_type": "sale",
               "event_at": "2025-07-01 10:00:00+00",
               "posting_date": "2025-07-01",
-              "quantity": 1.005,
-              "unit_price": 10,
-              "unit_cost": 4
+              "quantity": "1.005",
+              "unit_price": "10.00",
+              "unit_cost": "4.00"
             },
             {
               "event_id": "latevoid",
@@ -433,13 +433,13 @@
         "rows": [
           {
             "event_id": "sale1",
-            "sale_gross": 10.05,
-            "sale_cogs": 4.02
+            "sale_gross": "10.05",
+            "sale_cogs": "4.02"
           },
           {
             "event_id": "partial",
-            "sale_gross": 0,
-            "sale_cogs": 0
+            "sale_gross": "0.00",
+            "sale_cogs": "0.00"
           }
         ]
       }
@@ -467,17 +467,17 @@
               "service_date": "2025-07-02",
               "service_status": "delivered",
               "service_status_at": "2025-07-02 16:00:00+00",
-              "quantity": 1,
-              "unit_price": 10,
-              "unit_cost": 4,
-              "sale_gross": 10,
-              "sale_cogs": 4,
-              "discount_amount": 1,
-              "tax_amount": 0.9,
-              "other_variable_cost": 0.25,
-              "refund_amount": 0,
-              "net_adjustment": 0,
-              "cogs_delta": 0,
+              "quantity": "1",
+              "unit_price": "10.00",
+              "unit_cost": "4.00",
+              "sale_gross": "10.00",
+              "sale_cogs": "4.00",
+              "discount_amount": "1.00",
+              "tax_amount": "0.90",
+              "other_variable_cost": "0.25",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00",
+              "cogs_delta": "0.00",
               "money_unit": "dollars"
             },
             {
@@ -492,12 +492,12 @@
               "event_type": "refund",
               "event_at": "2025-07-03 10:00:00+00",
               "service_date": "2025-07-02",
-              "discount_amount": 0,
-              "tax_amount": 0,
-              "other_variable_cost": 0,
-              "refund_amount": 9.01,
-              "net_adjustment": 0,
-              "cogs_delta": 0,
+              "discount_amount": "0.00",
+              "tax_amount": "0.00",
+              "other_variable_cost": "0.00",
+              "refund_amount": "9.01",
+              "net_adjustment": "0.00",
+              "cogs_delta": "0.00",
               "reason_code": "price_concession",
               "money_unit": "dollars"
             },
@@ -513,12 +513,12 @@
               "event_type": "refund",
               "event_at": "2025-07-03 10:00:00+00",
               "service_date": "2025-07-02",
-              "discount_amount": 0,
-              "tax_amount": 0,
-              "other_variable_cost": 0,
-              "refund_amount": 0.5,
-              "net_adjustment": 0,
-              "cogs_delta": 0,
+              "discount_amount": "0.00",
+              "tax_amount": "0.00",
+              "other_variable_cost": "0.00",
+              "refund_amount": "0.50",
+              "net_adjustment": "0.00",
+              "cogs_delta": "0.00",
               "reason_code": "price_concession",
               "money_unit": "dollars"
             }
@@ -543,27 +543,27 @@
               "service_date": "2025-07-02",
               "service_status": "delivered",
               "service_status_at": "2025-07-02 16:00:00+00",
-              "quantity": 1,
-              "unit_price": 10,
-              "unit_cost": 4,
-              "sale_gross": 10,
-              "sale_cogs": 4,
-              "discount_amount": 1,
-              "tax_amount": 0.9,
-              "other_variable_cost": 0.25,
-              "refund_amount": 0,
-              "net_adjustment": 0,
-              "cogs_delta": 0,
+              "quantity": "1",
+              "unit_price": "10.00",
+              "unit_cost": "4.00",
+              "sale_gross": "10.00",
+              "sale_cogs": "4.00",
+              "discount_amount": "1.00",
+              "tax_amount": "0.90",
+              "other_variable_cost": "0.25",
+              "refund_amount": "0.00",
+              "net_adjustment": "0.00",
+              "cogs_delta": "0.00",
               "void_count": 0,
               "monetary_count": 1,
-              "refunded": 9.01,
-              "refunded_tax": 0,
-              "reversed_cogs": 0,
-              "reversed_variable": 0,
-              "negative_adjustments": 0,
-              "negative_tax_adjustments": 0,
-              "negative_cogs_adjustments": 0,
-              "negative_variable_adjustments": 0,
+              "refunded": "9.01",
+              "refunded_tax": "0.00",
+              "reversed_cogs": "0.00",
+              "reversed_variable": "0.00",
+              "negative_adjustments": "0.00",
+              "negative_tax_adjustments": "0.00",
+              "negative_cogs_adjustments": "0.00",
+              "negative_variable_adjustments": "0.00",
               "recognition_state": "delivered",
               "money_unit": "dollars"
             }
