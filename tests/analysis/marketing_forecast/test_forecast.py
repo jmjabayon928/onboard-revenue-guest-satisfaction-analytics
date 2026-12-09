@@ -93,3 +93,26 @@ def test_exact_revenue_preserved_with_object_dtype():
     history, backtest, _, _ = forecast_ship(days.astype(object), events.astype(object))
     assert history.net_revenue.iloc[0] == Decimal("100.01")
     assert isinstance(backtest.actual_revenue.iloc[0], Decimal)
+
+
+def test_recognition_change_vintage_late_void_and_refund():
+    from decimal import Decimal
+
+    index = pd.period_range("2025-01", periods=3, freq="M")
+    changes = pd.DataFrame({
+        "month": [index[0], index[0], index[0], index[0]],
+        "available_month": [index[0], index[1], index[1], index[2]],
+        "net_revenue": list(map(Decimal, ["10.01", "-10.01", "20.05", "-3.02"])),
+    })
+    assert vintage(changes, index, index[0], exact=True).iloc[0] == Decimal("10.01")
+    assert vintage(changes, index, index[1], exact=True).iloc[0] == Decimal("20.05")
+    assert vintage(changes, index, index[2], exact=True).iloc[0] == Decimal("17.03")
+
+
+def test_later_void_does_not_change_prior_origin_prediction():
+    days, events = fixture()
+    _, before, _, _ = forecast_ship(days, events)
+    change = pd.DataFrame({"month": [days.month.iloc[12]],
+                           "available_month": [days.month.iloc[-1]], "net_revenue": [-100]})
+    _, after, _, _ = forecast_ship(days, pd.concat([events, change]))
+    assert before.forecast_revenue.tolist() == after.forecast_revenue.tolist()

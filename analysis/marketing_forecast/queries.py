@@ -38,12 +38,8 @@ where m.month >= b.lo and m.month + interval '1 month' - interval '1 day' <= b.h
 order by ship_key, month
 """
 EVENTS = """
-select ship_key, date_trunc('month', service_date_key::date)::date month,
-       date_trunc('month', greatest(
-           posting_date_key::date, (event_at at time zone 'UTC')::date
-       ))::date available_month, sum(net_revenue)::numeric(18,2) net_revenue
-from marts.fct_transaction_line
-group by 1, 2, 3
+select ship_key, month, available_month, net_revenue
+from marts.mart_financial_recognition_vintage
 order by ship_key, month, available_month
 """
 
@@ -140,10 +136,20 @@ where r.revenue_center='Spa' and d.day_type='port'
 group by o.ship_key
 """
 VINTAGE_RISK = """
-select ship_key, difference_reason, count(*) as posting_service_day_rows,
-       sum(posting_net_amount)::numeric(18,2) as posting_net_amount,
-       sum(service_net_revenue)::numeric(18,2) as service_net_revenue
-from marts.mart_financial_posting_daily
-where difference_reason in ('voided','outcome_not_known','future_service','never_delivered')
-group by 1,2
+with actual as (
+    select ship_key, date_trunc('month', service_date_key::date)::date month,
+           sum(net_revenue) as final_revenue
+    from marts.fct_transaction_line group by 1,2
+), vintage as (
+    select ship_key, month, sum(net_revenue) as reconstructed_revenue
+    from marts.mart_financial_recognition_vintage group by 1,2
+)
+select coalesce(a.ship_key,v.ship_key) as ship_key, coalesce(a.month,v.month) as month,
+       coalesce(a.final_revenue,0)::numeric(18,2) as final_revenue,
+       coalesce(v.reconstructed_revenue,0)::numeric(18,2) as reconstructed_revenue,
+       (coalesce(v.reconstructed_revenue,0)-coalesce(a.final_revenue,0))::numeric(18,2)
+           as difference
+from actual a full join vintage v using (ship_key,month)
 """
+MEASUREMENT = "select * from marts.mart_promotion_measurement"
+

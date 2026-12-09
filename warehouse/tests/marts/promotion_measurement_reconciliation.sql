@@ -2,8 +2,11 @@ with expected as (
     select o.instance_id, o.evaluation_unit_id, o.component_id, o.eligible_guests,
         o.observed_net_revenue
     from {{ ref('mart_promotion_assignment_observations') }} o
-    join {{ ref('dim_promotion') }} p using (promotion_key)
-    where p.promotion_id in ('happy_hour','spa_port_day')
+    join {{ ref('int_promotion_instances') }} i using (instance_id)
+    join {{ ref('stg_venues') }} v on v.venue_id=i.venue_id and v.ship_id=i.ship_id
+        and i.operational_date>=v.effective_from
+        and (v.effective_to_exclusive is null or i.operational_date<v.effective_to_exclusive)
+    where i.promotion_id='happy_hour' or v.revenue_center='Spa'
 ), actual as (
     select * from {{ ref('mart_promotion_measurement') }}
 )
