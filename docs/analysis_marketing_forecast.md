@@ -36,28 +36,40 @@ shared controls by treated/control counts. Only controls in contributing treated
 point estimates retain warehouse cent rounding. Fleet and ship scope are
 computed separately; fleet rows must never be summed with ship rows. Other cross-sailing dependence, overlapping campaigns and interference remain limitations.
 Eligible-size SMD is a limited balance diagnostic, not full confounding
-assessment. Prior eligible-day all-venue spend is a negative-control outcome
-only when the day ended before assignment and coverage is complete; exact
-venue-time placebo and preregistered E4 receipt/E5 booking minimum checks remain
-blocked by the published assignment view's field coverage. Overlap counts
-assigned opportunities with concurrent other treatment windows; they flag
-interference but do not identify interaction effects. Independent observed
-bar, spa, retail and capacity context is not an assignment-based estimate.
-Nonrandomized comparisons remain unsupported. Failed or unavailable placebo
-requires a qualified interpretation; evaluation exports flag any detected nonzero
-placebo for the promotion/campaign and keep the exact-window causal gate pending.
-No controlled effect-recovery gate is claimed.
+assessment. The bounded measurement mart adds E4 paid sale lines, distinct
+receipts and units in the two prescribed half-open local windows, and the
+untreated same-venue noon placebo; E5 adds positive paid delivered booking
+sale lines, eligible denominator, capacity and discount evidence, and the
+most recent prior eligible untreated sea-day same-venue Spa placebo per
+assigned guest. Unknown service time invalidates hourly attribution, and a
+missing untreated sea-day invalidates that member's placebo coverage.
+For E4, both arms must have 200 observed receipts in each window and the
+matched control baseline scaled to treated units must also have 200.
+E5 standardizes control outcomes to treated eligible guest counts within
+stratum. Capacity evidence requires full window coverage and positive
+available capacity with no unfulfilled requests. Discount verification
+requires the declared 20% rate and observed discounted paid sales at that
+rate; undiscounted eligible purchases remain in ITT. The linearized
+whole-cluster bootstrap is approximate; the two-window net-revenue
+contrast rounds control means to cents per treated unit before summing.
+It excludes affected-venue displacement (retained separately in the
+existing full-scope evaluation). No execution cost is deducted again.
+A nonzero placebo flags causal interpretation; missing support remains blank.
+Controlled effect-recovery gates require native execution.
 
 ## Forecast
 
-Ship-month service-date net revenue is independently aggregated from recognized
-events. Training vintages use the later of posting and event date; actual
-release-restated outcomes are scoring targets only. The currently published
-fact is not a complete historical snapshot archive: later source corrections
-or void removal can still cause retrospective revisions. The vintage-risk output identifies release posting differences. A governed
-historical recognition snapshot or sufficient outcome/void event authority is
-required before accepting the strict point-in-time gate; current backtest
-results are explicitly retrospective. PCD/APCD are
+Ship-month service-date net revenue is reconstructed from compact monthly
+recognition changes. A completed delivered original activates at the latest
+of event, posting, service date and recorded outcome date. Linked refunds and
+adjustments activate no earlier than the original and their own event/posting
+date. A completed void cancels a prior activation on its availability date;
+a void known before recognition contributes no recognized amount. Independent
+standalone delivered adjustments retain the existing posting authority.
+The final available vintage must reconcile exactly by ship and service month
+to the accepted transaction fact; the notebook fails on a nonzero difference.
+This is a recorded-event reconstruction, not an archived historical snapshot.
+Unrecorded historical source revisions cannot be reconstructed. PCD/APCD are
 independently aggregated, with first/last incomplete fleet months excluded.
 No zero-PCD or missing month is imputed. Short datasets export three blank
 monthly estimates when an origin is available, or a no-complete-month status
@@ -77,7 +89,7 @@ filter scope is supported for the outlook.
 Common writer provides run/build provenance and local output path.
 Promotion: promotion_campaign_funnel, promotion_evaluation (window,
 adjacent, affected venue, full scope and ROI), promotion_diagnostics,
-promotion_instance_support, promotion_placebo, promotion_overlap,
+promotion_instance_support, promotion_measurement, promotion_placebo, promotion_overlap,
 promotion_commercial_context, promotion_spa_capacity. Forecast: forecast_history,
 forecast_backtesting, forecast_errors, forecast_next_quarter, forecast_vintage_risk. Monthly exports also
 carry an ISO month-start field; future dates may not exist in the historic date
@@ -98,3 +110,12 @@ Use the existing pinned environment, no regeneration or warehouse rebuild.
 Open notebooks 02 and 04, restart their kernels and run all cells individually.
 Inspect support statuses, reconciliation and forecast diagnostics before
 interpreting findings. A small warehouse cannot certify 24-month forecasting.
+
+## Bounded supporting-mart certification
+
+The two marts are explicitly allowlisted for the read-only BI role; there are
+no additional fact tables or grants on private schemas. Both notebooks require
+an accepted build containing these marts. Run the focused dbt unit and data
+tests on the authorized disposable target using the existing local build
+procedure, then obtain a new accepted warehouse receipt. No existing build
+receipt establishes that these two new objects have been certified.
