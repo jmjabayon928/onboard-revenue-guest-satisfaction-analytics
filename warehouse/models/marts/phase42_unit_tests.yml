@@ -570,6 +570,16 @@
               "arm": "control",
               "assignment_method": "randomized",
               "assigned_at": "2025-08-03T12:00:00Z"
+            },
+            {
+              "instance_id": "p",
+              "sailing_id": "sp",
+              "guest_id": "g7",
+              "guest_key": "g7",
+              "assignment_unit_id": "g7",
+              "arm": "control",
+              "assignment_method": "randomized",
+              "assigned_at": "2025-08-05T08:00:00Z"
             }
           ]
         },
@@ -704,6 +714,13 @@
             {
               "sailing_id": "sp",
               "guest_id": "g6",
+              "eligible": true,
+              "eligible_from": "2025-08-02",
+              "eligible_to_exclusive": "2025-08-06"
+            },
+            {
+              "sailing_id": "sp",
+              "guest_id": "g7",
               "eligible": true,
               "eligible_from": "2025-08-02",
               "eligible_to_exclusive": "2025-08-06"
@@ -923,6 +940,38 @@
               "gross_sales": "10.00",
               "discount_amount": "0.00",
               "net_revenue": "10.00"
+            },
+            {
+              "event_id": "fraction1",
+              "guest_id": "g7",
+              "sailing_id": "sp",
+              "venue_id": "spa",
+              "event_type": "sale",
+              "sale_line_id": "fraction1",
+              "receipt_id": "fraction1",
+              "service_date": "2025-08-05",
+              "service_at": "2025-08-05T09:00:00Z",
+              "purchase_at": "2025-08-05T09:00:00Z",
+              "quantity": "0.123456789012345678",
+              "gross_sales": "5.00",
+              "discount_amount": "0.00",
+              "net_revenue": "5.00"
+            },
+            {
+              "event_id": "fraction2",
+              "guest_id": "g7",
+              "sailing_id": "sp",
+              "venue_id": "spa",
+              "event_type": "sale",
+              "sale_line_id": "fraction2",
+              "receipt_id": "fraction2",
+              "service_date": "2025-08-05",
+              "service_at": "2025-08-05T09:00:00Z",
+              "purchase_at": "2025-08-05T09:00:00Z",
+              "quantity": "1.000000000000000001",
+              "gross_sales": "7.00",
+              "discount_amount": "0.00",
+              "net_revenue": "7.00"
             }
           ]
         },
@@ -1417,6 +1466,48 @@
             "discounted_sales": null,
             "off_rate_sales": null,
             "capacity_adequate": null,
+            "placebo_preassignment_complete": true,
+            "placebo_untreated_complete": true
+          },
+          {
+            "instance_id": "p",
+            "evaluation_unit_id": "g7",
+            "component_id": "window",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 2,
+            "paid_receipts": 2,
+            "paid_units": "1.123456789012345679",
+            "paid_bookings": 2,
+            "net_revenue": "12.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-05",
+            "last_measure_date": "2025-08-05",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": true,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
+          },
+          {
+            "instance_id": "p",
+            "evaluation_unit_id": "g7",
+            "component_id": "placebo",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 0,
+            "paid_receipts": 0,
+            "paid_units": 0,
+            "paid_bookings": 0,
+            "net_revenue": "0.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-03",
+            "last_measure_date": "2025-08-03",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": true,
             "placebo_preassignment_complete": true,
             "placebo_untreated_complete": true
           }

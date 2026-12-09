@@ -26,6 +26,86 @@ uses `make load ENVIRONMENT=ci-small DATASET=...`, `make build`, `make verify`.
 warehouse rather than rebuilding it. The Phase 1 native verification script
 remains available for its independent setup and permission gates.
 
+## PostgreSQL shared memory — existing-volume container recreation
+
+The PostgreSQL service sets `shm_size: "1gb"` (1,073,741,824 bytes) to
+provide additional POSIX shared memory for parallel warehouse queries. This
+does not reserve sufficient host memory by itself: confirm Docker Desktop
+resource availability and stop other warehouse sessions before recreation.
+The named `postgres-data` database volume is unchanged.
+
+For an already-loaded, owned Stage A target, the owner runs the following
+from the integrated checkout containing this Compose correction. Set
+`$Environment` to the exact existing target used in Stage A; never select
+another target or bypass ownership checks. Retain the original local secret
+file and existing backup/evidence. This procedure uses existing credentials
+and identity checks, recreates only the PostgreSQL container, and verifies
+the same named volume before and after. It does not execute bootstrap,
+load, build, or role/grant changes.
+
+```powershell
+$Environment = 'release-full' # Set to the actual Stage A target (ci-small or release-full).
+@'
+import json
+import sys
+
+from scripts.database import assert_identity, connect
+from scripts.environments import (
+    compose, credentials, docker_output, inspect_resources, target_for,
+)
+
+target = target_for(sys.argv[1])
+if not inspect_resources(target):
+    raise RuntimeError("Existing owned Compose resources are required")
+passwords = credentials(target)
+container = f"{target.project}-postgres-1"
+volume = f"{target.project}_postgres-data"
+
+
+def inspect_container():
+    result = json.loads(docker_output("container", "inspect", container))[0]
+    mounts = [m for m in result["Mounts"]
+              if m["Destination"] == "/var/lib/postgresql/data"]
+    if len(mounts) != 1 or mounts[0]["Type"] != "volume" or mounts[0]["Name"] != volume:
+        raise RuntimeError("Existing named database volume mount is required")
+    return result
+
+
+def inspect_volume():
+    result = json.loads(docker_output("volume", "inspect", volume))[0]
+    return (result["Name"], result["CreatedAt"], result["Mountpoint"])
+
+
+before = inspect_container()
+before_volume = inspect_volume()
+with connect(target, passwords, "admin") as conn:
+    assert_identity(conn, target)
+
+compose(target, passwords, "up", "-d", "--no-deps", "--force-recreate",
+        "--wait", "postgres")
+
+if not inspect_resources(target):
+    raise RuntimeError("Owned resources missing after recreation")
+after = inspect_container()
+if before["Id"] == after["Id"] or inspect_volume() != before_volume:
+    raise RuntimeError("Container recreation or volume continuity not verified")
+if after["HostConfig"]["ShmSize"] != 1073741824:
+    raise RuntimeError("Expected PostgreSQL shared-memory size was not applied")
+with connect(target, passwords, "admin") as conn:
+    assert_identity(conn, target)
+print(docker_output("exec", container, "df", "-h", "/dev/shm"))
+print("PASS: recreated PostgreSQL container, retained named volume and database identity")
+'@ | uv run --frozen python - $Environment
+if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL container recreation verification failed' }
+```
+
+Do not run Compose down (especially down with volumes), volume removal,
+fresh setup, teardown, or data generation. If any check fails, stop and
+retain the volume and evidence. A regular container restart does not apply
+the changed shared-memory configuration. Resume only the coordinated
+native verification after successful recreation and owner confirmation of
+Docker resource availability.
+
 ## Manifest preflight and raw storage
 
 The loader verifies exact entity inventory, schema versions, CSV headers,
