@@ -9,7 +9,7 @@ import pytest
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
 sys.path.insert(0,str(ROOT/'scripts'))
-from analysis.conversion_extension.estimator import fit, VERSION  # noqa: E402
+from analysis.conversion_extension.estimator import fit, VERSION, UNCERTAINTY  # noqa: E402
 from phase5_conversion import exact_population, publish, reconcile_rows, reconcile_strata  # noqa: E402
 from phase5_validate_conversion import validate  # noqa: E402
 
@@ -161,7 +161,7 @@ def artifact(tmp_path):
     records=[{**r,'ship_key':'ship-a','scope_level':'ship','promotion_key':'p','campaign_key':'c',
               'offer_name':'synthetic','estimator_version':VERSION,
               'accepted_unsupported_treatment_instances':0,'accepted_balance_smd':0.0} for r in [a,*d]]
-    ident={'estimator_version':VERSION,'fixture':'synthetic'}
+    ident={'estimator_version':VERSION,'uncertainty':UNCERTAINTY,'fixture':'synthetic'}
     root=tmp_path/'supplementary'
     publish(root,records,ident)
     return root,ident,records
@@ -190,3 +190,107 @@ def test_supplementary_invalid(artifact,change):
         entry['csv_sha256']=hashlib.sha256(c.read_bytes()).hexdigest()
     p.write_text(json.dumps(m))
     with pytest.raises(ValueError):validate(root,ident)
+
+
+def test_conversion_influence_scores_hand_calculation():
+    from analysis.conversion_extension.estimator import Arm, opportunity_score
+    # Matched blocks: A NT=4, YT=3, NC=2, YC=1; B NT=2, YT=0, NC=4, YC=1.
+    # Aggregate count = 1 - .5 = .5; probability = 1/12. Shared controls
+    # in A each carry -4/2, not an independent draw for each treatment.
+    t, c = Arm(n=4, y=3), Arm(n=2, y=1)
+    center = 1/12
+    assert opportunity_score(True, 'treatment', t, c, center) == pytest.approx(5/12)
+    assert opportunity_score(False, 'treatment', t, c, center) == pytest.approx(-7/12)
+    assert opportunity_score(True, 'control', t, c, center) == -1
+    assert opportunity_score(False, 'control', t, c, center) == 1
+    t, c = Arm(n=2, y=0), Arm(n=4, y=1)
+    assert opportunity_score(False, 'treatment', t, c, center) == pytest.approx(-1/3)
+    assert opportunity_score(True, 'control', t, c, center) == -.375
+    assert opportunity_score(False, 'control', t, c, center) == .125
+
+
+def test_direct_cluster_scores_and_bootstrap_reference(monkeypatch):
+    import numpy as np
+    from analysis.conversion_extension import estimator
+    original = estimator.bootstrap_draws
+    captures = []
+
+    def capture(clusters, **kwargs):
+        captures.append((clusters, kwargs))
+        return original(clusters, **kwargs)
+
+    monkeypatch.setattr(estimator, 'bootstrap_draws', capture)
+    a = rows('treatment',[True,False],unit='guest',instance='i')
+    b = rows('control',[False,True],unit='guest',instance='i')
+    first = a+b
+    # The same stable guest crosses ships. Score sums must be formed before
+    # bootstrapping. Center is zero: each sailing sums to zero.
+    second = [{**r,'instance_id':'j','sailing_key':'s2','ship_key':'ship-b'} for r in first]
+    agg,_ = evaluate(first+second)
+    clusters, kwargs = captures[-1]
+    np.testing.assert_allclose(clusters[0], [0,0], atol=1e-15)
+    # Sorted stable keys: control-0, control-1, treatment-0, treatment-1.
+    np.testing.assert_allclose(clusters[1], [1,-1,1,-1])
+    assert kwargs == {'replicates':2000,'seed':7301,'minimum':2}
+    # Independently replicate the empirical law for these small arrays, with
+    # the same RNG stream order (the accepted helper chunks by 100 draws).
+    rng = np.random.default_rng(7301)
+    expected = np.zeros(2000)
+    for values in ([0.,0.],[1.,-1.,1.,-1.]):
+        for offset in range(0,2000,100):
+            expected[offset:offset+100] += rng.choice(values,(100,len(values)),replace=True).sum(axis=1)
+    lower,upper = np.quantile(expected,[.025,.975])
+    assert agg['count_lower'] == lower and agg['count_upper'] == upper
+    assert agg['pp_lower'] == 100*lower/4 and agg['pp_upper'] == 100*upper/4
+    assert evaluate(first+second)[0] == agg
+    assert evaluate(list(reversed(first+second)))[0] == agg
+
+
+def test_sailing_cluster_and_shared_controls(monkeypatch):
+    import numpy as np
+    from analysis.conversion_extension import estimator
+    captured = []
+    real = estimator.bootstrap_draws
+
+    def capture(clusters, **kwargs):
+        captured.append(clusters)
+        return real(clusters, **kwargs)
+
+    monkeypatch.setattr(estimator,'bootstrap_draws',capture)
+    t=rows('treatment',[True,True,False,False])
+    c=rows('control',[True,False])
+    # Two treatment opportunities share each sailing. Both controls are
+    # weighted by NT/NC=2. Independent cluster scores are -1,+1,+1,-1.
+    for i,row in enumerate(t):
+        row['sailing_key']=f't{i//2}'
+    for i,row in enumerate(c):
+        row['sailing_key']=f'c{i}'
+    a,_=evaluate(t+c)
+    np.testing.assert_allclose(captured[0][0],[-1,1,1,-1])
+    assert len(captured[0][1])==0 and Decimal(a['incremental_conversion'])==0
+
+
+def test_degenerate_and_insufficient_bootstrap():
+    from analysis.conversion_extension.estimator import bootstrap_interval
+    assert bootstrap_interval({'s':1.0},{},effect=Decimal(0),n=1,minimum=2) is None
+    a,_=evaluate(rows('treatment',[False,False])+rows('control',[False,False]))
+    assert a['count_lower']==a['count_upper']==0
+    assert 'degenerate_bootstrap_not_proof_of_precision' in a['diagnostic_status']
+    a,_=fit(lambda:iter(base()),accepted_scope=SCOPE)
+    assert a['supported_treatment']==3 and a['unsupported_treatment']==0
+    assert 'matched_population_inference_unsupported' in a['diagnostic_status']
+    assert a['incremental_conversion_count'] is None and a['pp_lower'] is None
+
+
+def test_wrong_method_and_interval_scale_rejected(artifact):
+    root,ident,records=artifact
+    with pytest.raises(ValueError,match='identity'):
+        validate(root,{**ident,'uncertainty':{}})
+    bad=[dict(row) for row in records]
+    bad[0]['pp_lower']+=1
+    with pytest.raises(ValueError,match='inconsistent count'):
+        publish(root.parent/'wrong',bad,ident)
+    bad=[dict(row) for row in records]
+    bad[0]['status']='matched_stratum_diagnostic'
+    with pytest.raises(ValueError,match='status/grain'):
+        publish(root.parent/'wrong-status',bad,ident)

@@ -40,3 +40,43 @@ Independent-seed verification; controlled-recovery of required E1–E11 generato
 ## Supplementary verification
 
 Use the continuation commands and dependency table in `docs/reconciliation.md`. `rls_table_counts.dax` includes explicit `<ALL_ROWS>` totals for all 84 tables, including `_ImportMetadata` and `_Measures`; authorized identities each see one technical row per table, unknown zero. A missing total/group is not evidence of zero. `phase5_readout_cases.py` generates role-specific measure expectations from certified source rows for all 445 readouts; preserve separate native result exports per role. RLS comparator counts alone are not proof of effective identity; record `USERPRINCIPALNAME`, role-effective visual and raw-row verification. After M01/M02 approval add the new supplementary table to the complete RLS inventory and reverify raw ship/fleet and stratum scope; 84 refers to the original Agent 5.1 candidate only. Show that forecast bands remain ship/month-only even when a disconnected export filter selects one row. On promotion pages cannibalisation structurally inapplicable is BLANK, not measured zero. Statistical release register unchanged.
+
+## U05 — Owner-local bounded native query batches
+
+The supplied `scripts/phase5_native_batches.py` is a **batch preparation and CSV verification utility**, not a Desktop automation client. It uses Python standard-library modules and existing project modules only. Desktop Query View native execution, export compatibility and role-effective simulation are not demonstrated in the agent environment. The script preserves every existing generated case and its original ROW expression, repacks into at most 30 per UNION, checks exact case inventories and query hashes, and attaches effective identity, visible ship keys and independent sailing-day fact ship keys plus accepted import identity columns to every native result row. Missing, extra, duplicate, wrong-role, wrong-fact-scope, altered-query or wrong-import evidence fails. The unknown role must return empty ship/fact scope and no import metadata. A query executed unrestricted cannot qualify as simulated RLS merely by its filename.
+
+### Owner procedure after approved integrated model refresh
+
+1. In the clean integrated checkout, record approved HEAD/tree, actual PBIP path, Desktop build, refresh time, accepted warehouse guard and import hashes. Close any other Desktop models. Open that exact `powerbi/OnboardRevenue.pbip`, not a different PBIX. The CLI checks the clean Git identity and exact file path; the owner must explicitly attest the model actually opened and refreshed. Import metadata checks bind the result to accepted data, **not** a cryptographic attestation of the in-memory TMDL revision. Record screenshots or a transcript of the opened model/path and refresh, and retain them with evidence. Do not save test-only changes to source.
+2. Generate readouts with `phase5_readout_cases.py` as in reconciliation.md. Create one new batch directory per role using PowerShell below. Use actual approved integrated commit and tree, not values discovered from an arbitrary checkout. Generated query folders and all evidence remain outside Git.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+# $approvedCommit, $approvedTree, $import and $evidence are the approved inputs.
+foreach ($role in @('director','dawn','horizon','unknown')) {
+    uv run python scripts/phase5_native_batches.py prepare `
+        "$evidence\readouts\$role" $import "$evidence\batches\$role" `
+        --role $role --commit $approvedCommit --tree $approvedTree
+    if ($LASTEXITCODE -ne 0) { throw "Batch preparation failed: $role" }
+    New-Item -ItemType Directory -Path "$evidence\batch-actual\$role" -ErrorAction Stop | Out-Null
+}
+```
+
+3. For each role use **Modeling > View as > Ship Manager + Other user** and the corresponding exact synthetic identity. Verify `rls_identity.dax` and direct `dim_ship`/`fct_sailing_day` ship-key readouts under that identity before executing any batch. Check a manager cannot see the other ship and unknown sees zero business rows. Do not merely set a report slicer or inject an identity string into a query. If the Desktop build's Query View does not honor simulation, STOP counting these as RLS results. Query View execution as the unrestricted owner is separate functional evidence only.
+4. Under verified role-effective Query View, paste/open each `batch_####.dax` and execute once. Export its full unedited native result as `batch_####.csv` in the matching `batch-actual/<role>` directory. Preserve the exact column headers, blank flags, invariant values, row counts and identity columns. No manually populated results. The accepted archive generates 3,163 cases per role: 106 batches per role, 424 total (rather than 12,652 individual queries). This is an observed **source-generation** count, not native execution. If a batch exceeds Desktop limits, rerun a fresh smaller complete batch plan only after reviewed script change; never drop rows.
+5. Verify each role's exports in the same clean checkout:
+
+```powershell
+foreach ($role in @('director','dawn','horizon','unknown')) {
+    uv run python scripts/phase5_native_batches.py verify `
+        "$evidence\batches\$role" "$evidence\batch-actual\$role" `
+        "$evidence\readouts-$role-results.json"
+    if ($LASTEXITCODE -ne 0) { throw "Native comparison failed: $role" }
+}
+```
+
+6. Retain all four role identity preflights and 84-table count exports (`rls_table_counts.dax`) plus direct raw checks, `phase5_rls_compare.py` results, and UI-only totals/drillthrough/tooltips. The 424 batches cover the 445 readout-family inventory only; separately execute all original warehouse, registry analytical, negative guard, raw-export and post-approval conversion cases. The same batching utility supports generated folders containing ROW/UNION queries with an exact `expected.csv` (for warehouse/analytical/guard folders use only the director expectations; do not relabel them manager expectations). Post-integration M01/M02 role folders `ship_1`/`ship_2` must be mapped using actual ship keys, not assumed Dawn/Horizon ordering, before use. Keep all other mandatory gates.
+
+### If Query View bypasses View as
+
+There is no demonstrated role-effective automated Desktop engine connection in this environment. Do not install DAX Studio, ADOMD libraries, third-party automation, use XMLA Service, or infer roles from command labels. Use actual role-simulated Desktop report visuals for identity, raw table access, counts and positive/negative UI checks. The original inventory entails 84 table totals per identity (336 across four identities), plus ship/fleet groups, raw access and drillthrough checks. Exact readout verification would additionally require 3,163 measure/filter contexts per identity (12,652 total), each including arbitrary TREATAS/hidden-key/ambiguous selections that cannot all be represented faithfully by ordinary report slicers. A disposable owner-local verification model with explicit test-only expressions or a supported role-effective local engine connection would require separate Guiding Agent approval and validation; no such model or dependency is supplied. Do not substitute visually similar results or reduce case coverage. If no faithful role-effective route is available, certify unrestricted functional results only and leave native RLS and role-specific measure certification BLOCKED. No Service certification.

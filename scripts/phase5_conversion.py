@@ -14,7 +14,7 @@ from phase5_validate_import import SCHEMA, digest, parse, require
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from analysis.conversion_extension.estimator import VERSION, fit  # noqa: E402
+from analysis.conversion_extension.estimator import UNCERTAINTY, VERSION, fit  # noqa: E402
 
 SQL = ROOT / 'analysis/conversion_extension/opportunities.sql'
 NAME = 'promotion_incremental_conversion'
@@ -138,6 +138,7 @@ def identity(context, original):
     return {**original, 'supplementary_git_commit': context.notebook_git_commit,
             'supplementary_git_tree': context.notebook_git_tree,
             'estimator_version': VERSION, 'schema_version': 1,
+            'uncertainty': UNCERTAINTY,
             'package_sha256': parse(SCHEMA.read_bytes())['package_sha256'],
             'opportunities_sql_sha256': digest(SQL.read_bytes())}
 

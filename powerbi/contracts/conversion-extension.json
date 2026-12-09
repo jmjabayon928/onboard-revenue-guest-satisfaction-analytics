@@ -3,7 +3,7 @@
   "status": "proposed_pending_guiding_acceptance",
   "name": "promotion_incremental_conversion",
   "grain": "aggregate fleet or ship per promotion/campaign; ship stratum diagnostics",
-  "estimator_version": "matched-opportunity-itt-v1",
+  "estimator_version": "matched-opportunity-itt-bootstrap-v2",
   "columns": {
     "row_kind": "string",
     "stratum_id": "string",
@@ -45,6 +45,21 @@
     "accepted_unsupported_treatment_instances": "integer",
     "accepted_balance_smd": "number"
   },
-  "identity": "original frozen export identity plus supplementary_git_commit/tree, package_sha256, estimator_version, schema_version and SQL hash",
-  "import_manifest_extension": "separate supplementary_manifest.json, supplementary_exports map; preserve original schema_version=1 and 43 exports unchanged. Integration requires acceptance of exact receipt and content hashes."
+  "identity": "original frozen export identity plus supplementary_git_commit/tree, package_sha256, estimator_version, schema_version and SQL hash, uncertainty methodology",
+  "import_manifest_extension": "separate supplementary_manifest.json, supplementary_exports map; preserve original schema_version=1 and 43 exports unchanged. Integration requires acceptance of exact receipt and content hashes.",
+  "uncertainty": {
+    "method": "linearized_cluster_score_bootstrap",
+    "replicates": 2000,
+    "seed": 7301,
+    "clustering": "sailing_plus_stable_guest_for_guest_assignment",
+    "interval": "approximate_centered_empirical_2.5_97.5_percentiles",
+    "count_scale": "observed_matched_treatment_population"
+  },
+  "population_semantics": {
+    "eligible": "raw published opportunities; conversion flag descriptive even if attribution incomplete",
+    "supported": "matched eligible opportunities, not necessarily inferentially supported",
+    "unsupported": "raw minus matched; reasons separately counted",
+    "aggregate_status": "unsupported inference suppresses points and bounds even when matched population exists",
+    "degenerate_interval": "flag in diagnostic_status; not proof of precision"
+  }
 }

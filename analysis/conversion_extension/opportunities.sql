@@ -7,8 +7,17 @@ WITH population AS MATERIALIZED (
     SELECT instance_id, assignment_unit_id, count(*) AS members,
         count(DISTINCT (arm, assignment_method, assignment_unit, sailing_key,
             ship_key, promotion_key, campaign_key, window_start_at, window_end_at,
-            assigned_at)) AS unit_variants
+            assigned_at)) AS unit_variants,
+        bool_and(eligibility_at IS NOT NULL AND assigned_at IS NOT NULL
+            AND eligibility_at <= assigned_at AND window_start_at IS NOT NULL
+            AND assigned_at < window_start_at) AS unit_timing_complete
     FROM population GROUP BY 1,2
+), instances AS (
+    SELECT instance_id,
+        count(DISTINCT (assignment_unit, sailing_key, ship_key, promotion_key,
+            campaign_key, window_start_at, window_end_at)) AS instance_variants,
+        count(DISTINCT arm) AS arms
+    FROM population GROUP BY 1
 ), window_evidence AS (
     SELECT o.instance_id, o.evaluation_unit_id, count(*) AS window_rows,
         min(o.arm) AS arm, min(o.assignment_method) AS method,
@@ -44,9 +53,13 @@ SELECT e.instance_id, e.guest_key, e.sailing_key, e.ship_key, e.arm,
         OR e.assignment_unit_id IS NULL OR e.arm IS NULL OR e.arm NOT IN ('control','treatment')
         OR e.converted IS NULL OR g.eligible IS DISTINCT FROM TRUE
         OR s.ship_key IS DISTINCT FROM e.ship_key OR u.unit_variants IS DISTINCT FROM 1
+        OR i.instance_variants IS DISTINCT FROM 1
         OR (e.assignment_unit = 'guest' AND u.members <> 1)
+        OR (e.assignment_unit IN ('sailing','venue_time')
+            AND i.arms IS DISTINCT FROM 1)
         THEN 'invalid_identity_or_assignment'
       WHEN e.assignment_method IS DISTINCT FROM 'randomized'
+        OR u.unit_timing_complete IS DISTINCT FROM TRUE
         OR e.assignment_unit IS NULL OR e.assignment_unit NOT IN ('guest','sailing','venue_time')
         OR e.assigned_at IS NULL OR e.eligibility_at IS NULL
         OR e.eligibility_at > e.assigned_at OR e.assigned_at >= e.window_start_at
@@ -76,6 +89,7 @@ SELECT e.instance_id, e.guest_key, e.sailing_key, e.ship_key, e.arm,
     END AS evidence_status
 FROM population e
 LEFT JOIN units u USING (instance_id, assignment_unit_id)
+LEFT JOIN instances i USING (instance_id)
 LEFT JOIN window_evidence o ON e.instance_id=o.instance_id AND e.assignment_unit_id=o.evaluation_unit_id
 LEFT JOIN measurement m ON e.instance_id=m.instance_id AND e.assignment_unit_id=m.evaluation_unit_id
 LEFT JOIN marts.mart_promotion_comparison_status st ON e.instance_id=st.instance_id

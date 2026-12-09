@@ -20,6 +20,8 @@ def validate(root, identity):
     require(manifest['schema_version']==1 and manifest['status']=='proposed_supplementary_validated',
             'not validated supplementary manifest')
     require(manifest['identity']==identity, 'supplementary identity mismatch')
+    require(identity.get('estimator_version') == schema['estimator_version']
+            and identity.get('uncertainty') == schema['uncertainty'], 'uncertainty provenance mismatch')
     require(set(manifest['supplementary_exports'])=={NAME}, 'unexpected supplementary exports')
     entry=manifest['supplementary_exports'][NAME]
     require(entry['file']==NAME+'.json' and entry['csv_file']==NAME+'.csv', 'invalid path')
@@ -61,20 +63,41 @@ def validate(root, identity):
         key=tuple(row[c] for c in ('scope_level','ship_key','promotion_key','campaign_key','row_kind','stratum_id'))
         require(key not in keys,'duplicate supplementary key')
         keys.add(key)
+        reasons = parse(row['exclusion_reasons'].encode('utf-8'))
+        require(isinstance(reasons, dict) and all(
+            ':' in k and k.split(':',1)[0] in ('treatment','control') and type(v) is int and v >= 0
+            for k,v in reasons.items()), 'invalid exclusion reasons')
         for arm in ('treatment','control'):
             n=row['eligible_'+arm]
             require(type(n) is int and n==row['supported_'+arm]+row['unsupported_'+arm],'invalid support population')
             require(row['observed_'+arm+'_conversions'] is not None and 0<=row['observed_'+arm+'_conversions']<=n,'invalid observed count')
-        supported=row['status'] in ('supported_matched_population','matched_stratum_diagnostic')
+            require(sum(v for k,v in reasons.items() if k.startswith(arm+':')) ==
+                    row['unsupported_'+arm], 'exclusion counts do not reconcile')
+            matched = row['matched_'+arm+'_conversions']
+            require((matched is None and row['supported_'+arm] == 0) or
+                    (type(matched) is int and 0 <= matched <= row['supported_'+arm]),
+                    'invalid matched conversion count')
+        supported = row['status'] == ('supported_matched_population' if row['row_kind']=='aggregate'
+                                      else 'matched_stratum_diagnostic')
+        require(row['status'] != ('matched_stratum_diagnostic' if row['row_kind']=='aggregate'
+                                  else 'supported_matched_population'), 'status/grain mismatch')
         for col in ('incremental_conversion','incremental_conversion_count','treatment_probability','counterfactual_probability'):
             require((row[col] is not None)==supported,'unsupported estimate or missing supported estimate')
         if supported:
             require(all(Decimal(0)<=Decimal(row[c])<=Decimal(1) for c in ('treatment_probability','counterfactual_probability')),'invalid probability')
-        for lo,hi,point in (('count_lower','count_upper','incremental_conversion_count'),('pp_lower','pp_upper','incremental_conversion')):
+        for lo,hi in (('count_lower','count_upper'),('pp_lower','pp_upper')):
             interval=supported and row['row_kind']=='aggregate'
             require((row[lo] is not None)==interval and (row[hi] is not None)==interval,'invalid interval scope')
             if interval:
-                require(row[lo]<=float(row[point])<=row[hi],'unordered interval')
+                require(row[lo]<=row[hi], 'unordered interval')
+        if supported and row['row_kind']=='aggregate':
+            n=row['supported_treatment']
+            require(n > 0 and all(math.isclose(row[pp], 100*row[count]/n, rel_tol=1e-12, abs_tol=1e-12)
+                                  for pp,count in [('pp_lower','count_lower'),('pp_upper','count_upper')]),
+                    'inconsistent count/percentage point intervals')
+            require((row['count_lower'] == row['count_upper']) ==
+                    ('degenerate_bootstrap_not_proof_of_precision' in row['diagnostic_status']),
+                    'degenerate uncertainty must be qualified')
     require(next(reader,None) is None,'extra supplementary CSV rows')
     return manifest
 

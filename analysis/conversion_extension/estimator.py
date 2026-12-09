@@ -7,10 +7,20 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from decimal import Decimal
 import json
-import math
+import numpy as np
+
+from analysis.marketing_forecast.performance import bootstrap_draws
 
 
-VERSION = 'matched-opportunity-itt-v1'
+VERSION = 'matched-opportunity-itt-bootstrap-v2'
+UNCERTAINTY = {
+    'method': 'linearized_cluster_score_bootstrap',
+    'replicates': 2000,
+    'seed': 7301,
+    'clustering': 'sailing_plus_stable_guest_for_guest_assignment',
+    'interval': 'approximate_centered_empirical_2.5_97.5_percentiles',
+    'count_scale': 'observed_matched_treatment_population',
+}
 ARMS = ('treatment', 'control')
 
 
@@ -53,14 +63,39 @@ class Block:
         return Decimal(t.y) - Decimal(t.n) * Decimal(c.y) / Decimal(c.n)
 
 
+def opportunity_score(outcome, arm, t, c, center):
+    """Count-scale influence; probability-scale score divides by total matched N_T.
+
+    Center the treatment term by the aggregate probability contrast to account
+    for the random treatment denominator. Reused controls get the full stratum
+    treatment weight once, not one independent score per matched treatment.
+    """
+    residual = int(outcome) - c.y / c.n
+    return residual - center if arm == 'treatment' else -t.n / c.n * residual
+
+
+def bootstrap_interval(sailing, guests, *, effect, n, minimum):
+    """Resample summed cluster scores directly; count CI conditional on observed N_T."""
+    clusters = tuple(np.asarray([scores[k] for k in sorted(scores)], dtype=float)
+                     for scores in (sailing, guests))
+    draws = bootstrap_draws(clusters, replicates=UNCERTAINTY['replicates'],
+                            seed=UNCERTAINTY['seed'], minimum=max(2, minimum))
+    if draws is None:
+        return None
+    low, high = np.quantile(draws, [0.025, 0.975])
+    lower, upper = float(effect) + float(low), float(effect) + float(high)
+    return (lower, upper, 100 * lower / n, 100 * upper / n,
+            lower == upper)
+
+
 def fit(row_factory, *, accepted_scope, minimum_guest=400, minimum_guest_sailings=12,
         minimum_cluster_sailings=24):
     """Return aggregate + stratum diagnostics; scope qualification is independent evidence.
 
     Guest-assignment strata include instance. Cluster-assignment strata match the
     published design. Cluster scores center treatment residuals at the global effect.
-    For guest assignment, use conservative additive sailing + stable-guest score
-    variances (not subtracting overlap); 1.96 normal approximation, not exact CI.
+    Resample sailing and, for guest assignment, stable-guest cluster scores
+    using the accepted bounded bootstrap. Approximate, not calibrated coverage.
     """
     blocks = defaultdict(Block)
     raw = Counter()
@@ -116,8 +151,7 @@ def fit(row_factory, *, accepted_scope, minimum_guest=400, minimum_guest_sailing
         arm = row['arm']
         b = matched[key]
         t, c = (b.arms[a] for a in ARMS)
-        residual = int(row['converted']) - c.y / c.n
-        score = residual - center if arm == 'treatment' else -t.n / c.n * residual
+        score = opportunity_score(row['converted'], arm, t, c, center)
         sailing[row['sailing_key']] += score
         if guest:
             guest_ids[arm].add(row['guest_key'])
@@ -130,11 +164,12 @@ def fit(row_factory, *, accepted_scope, minimum_guest=400, minimum_guest_sailing
     status = ('supported_matched_population' if supported else
               'accepted_scope_unsupported' if accepted_scope['status'] != 'supported' else
               'insufficient_independent_clusters' if matched else 'no_matched_strata')
-    def variance(scores):
-        n = len(scores)
-        return n / (n - 1) * math.fsum(v*v for v in scores.values()) if n > 1 else 0.0
-    half = 1.96 * math.sqrt(variance(sailing) + variance(guests)) if supported else None
     n = totals['treatment']
+    interval = bootstrap_interval(sailing, guests, effect=effect, n=n, minimum=min_sail) if supported else None
+    if supported and interval is None:
+        supported = False
+        status = 'insufficient_independent_clusters'
+    lower, upper, pp_lower, pp_upper, degenerate = interval or (None, None, None, None, False)
     aggregate = {
         'row_kind': 'aggregate', 'stratum_id': None,
         'eligible_treatment': raw['treatment'], 'eligible_control': raw['control'],
@@ -149,10 +184,8 @@ def fit(row_factory, *, accepted_scope, minimum_guest=400, minimum_guest_sailing
         'counterfactual_probability': str(counterfactual / n) if supported else None,
         'incremental_conversion_count': str(effect) if supported else None,
         'incremental_conversion': str(100 * effect / n) if supported else None,
-        'count_lower': float(effect) - half if supported else None,
-        'count_upper': float(effect) + half if supported else None,
-        'pp_lower': 100 * (float(effect) - half) / n if supported else None,
-        'pp_upper': 100 * (float(effect) + half) / n if supported else None,
+        'count_lower': lower, 'count_upper': upper,
+        'pp_lower': pp_lower, 'pp_upper': pp_upper,
         'treatment_sailing_clusters': len(sailing_ids['treatment']),
         'control_sailing_clusters': len(sailing_ids['control']),
         'treatment_guest_clusters': len(guest_ids['treatment']) if guest else None,
@@ -163,7 +196,9 @@ def fit(row_factory, *, accepted_scope, minimum_guest=400, minimum_guest_sailing
         'status': status,
         'causal_interpretation_status': accepted_scope['causal_interpretation_status'],
         'accepted_evaluation_status': accepted_scope['status'],
-        'diagnostic_status': 'conditional_on_matched_population; original qualifications retained',
+        'diagnostic_status': ('conditional_on_matched_population; original qualifications retained'
+                              + ('; degenerate_bootstrap_not_proof_of_precision' if degenerate else '')
+                              + ('; matched_population_inference_unsupported' if matched and not supported else '')),
     }
     diagnostics = []
     for key, b in sorted(blocks.items(), key=lambda pair: repr(pair[0])):
