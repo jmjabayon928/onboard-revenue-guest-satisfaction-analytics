@@ -2636,6 +2636,22 @@
         "event_id"
       ],
       "invariants": "Retain independent posting components and original identities for all valid completed financial events, including prepaid payments and subsequent refunds. Sale gross/discount/tax/cost bases use raw values; refund and adjustment use explicit amounts; void reversal of original posting is a derived posting-control delta, not an additional raw monetary event. Reconcile posting-date totals to service-date totals using explicit void, timing, delivery, cancellation, cost and cutoff differences. A void after cutoff cannot suppress earlier sale. Posting cost bases are reconciliation inputs, not automatically recognized COGS."
+    },
+    "mart_financial_recognition_vintage": {
+      "grain": [
+        "ship_key",
+        "month",
+        "available_month"
+      ],
+      "invariants": "Read-only supporting mart; month is original service month and available_month is recorded recognition-change availability. Exact-cent signed USD changes; delivered sale recognition waits for event, posting, service and outcome availability; linked refunds/adjustments inherit original service attribution; a late void reverses at recorded void availability. Accumulate through each forecast origin. Final accumulated amount reconciles exactly to fct_transaction_line by ship/service month. Reconstruction of recorded evidence, not an archive of unrecorded source revisions."
+    },
+    "mart_promotion_measurement": {
+      "grain": [
+        "instance_id",
+        "evaluation_unit_id",
+        "component_id"
+      ],
+      "invariants": "Read-only supporting mart. Preserve every eligible assigned unit, arm and comparable stratum, including zero outcomes. Distinct positive paid receipts and sale lines, volume and net service revenue use disjoint components; no duplicate execution cost. E4 noon placebo and E5 most recent eligible earlier untreated same-venue sea day require a complete period ending no later than each member's assignment and no overlap with known treatment or displacement components. Missing timing, untreated status or required service-hour evidence leaves amounts null while retaining eligibility. Capacity and promotion-linked discount evidence are diagnostics; statistical gates remain in analysis."
     }
   },
   "rules": {

@@ -51,8 +51,11 @@ venue and product IDs. Catalog prices/costs are synthetic USD cents; commission
 and concession use their declared recognition fractions; gaming is net gaming,
 not wager turnover. The catalog provides a baseline product per center.
 
-Operations are generated from schedule, planned occupancy and independent
+Operational slots are generated from schedule, planned occupancy and independent
 operational random streams, before commercial transactions or survey outcomes.
+For Spa, foundation-only rows carry the slot plan and zero reservation outcomes;
+the full commercial run supplies the actual allocation counts before serialization.
+This diagnostic foundation-only output is not completed commercial evidence.
 Horizon specialty dining capacity/waits/reservation conversion change after
 the configured E9 onset; the null-effect variant disables disruption. No
 realized CSAT or revenue target is imposed. Approved and revised monthly
@@ -61,7 +64,7 @@ guests, sales, waits, realized revenue or the E9 target. The independent dining 
 rate is 18% planned slots per planned guest × 94% normal fulfilled slot
 utilization × 52% paid covers × the catalog unit price ($45 at present),
 or $3.95928 per planned PCD before the existing monthly variation. Normal
-reservation demand is uniform over 82–108% of planned slots and fulfillment
+dining reservation demand is uniform over 82–108% of planned slots and fulfillment
 is capped at capacity, implying expected normal utilization of approximately
 93.77%, rounded to 94% for planning. The paid-cover mix is a declared
 ex-ante assumption consistent with the commercial design; the budget does
@@ -103,3 +106,98 @@ The complete integrated full-scale generation and controlled E1–E11
 calibration remain integration gates. No loader, warehouse allocation,
 reconciliation, statistical rediscovery or report publication is implemented
 by this foundation.
+
+
+## Promotion design remediation
+
+Happy hour selects the existing first sea day (first port day only when no sea
+day exists). The prospective block is ship, itinerary, warehouse operational-date
+season and weekday, day type, local 16:00 start, effective Bars venue and effective
+Photo component set. Only completed, occupied sailings inside the reporting
+period and evaluation cutoff participate. Each block of at least three eligible
+sailings receives a seed-stable shuffled assignment: approximately half treatment,
+with at least two independent randomized control sailings. Smaller blocks have
+no promotion instance or randomized assignment. They retain normal baseline
+16–18 and 18–20 bar demand and the baseline Photo window. The full calendar must
+provide at least 24 independent clusters per arm; smaller diagnostic scales may
+remain underpowered. No outcomes are consulted. The existing retail experiment
+uses its original independent stream. Photo displacement uses independent 10%
+thinning of baseline late-window demand, consuming identical daily random draws
+in both E4 arms so the displacement does not alter subsequent ordinary demand. The generator's observed E4 audit checks
+the actual exact-block control counts; the downstream warehouse remains
+authoritative for attribution, component completeness, receipt minima and
+matched inference.
+
+Spa planned slots remain 12% of planned guests, rounded half-up, determined
+before assignment and demand. The standard port-day opportunity probability is
+3.5% times individual propensity, multiplied by 1.40 for assigned treatment
+(50% of eligible guests in expectation). This provides prospective headroom at
+ordinary propensities; it is not a guarantee of unlimited capacity or a license
+to modify it after demand. Sea-day demand retains the E1/E5 adjustment. Each
+eligible guest's actual request is drawn, then requests are shuffled using the
+existing Spa stream and allocated against the planned available slots. Every
+fulfilled reservation creates exactly one original paid booking; excess demand
+is recorded as lost, including when alternate parameters or small populations
+bind capacity. Null-effect removes the promotion demand multiplier and discount,
+not the allocation mechanism. The daily Spa service window is 10–16 local on
+sea/port days, within the planned 08–22 open interval; the existing model has no
+Spa sales on embark/debark days. The generator verifies actual allocation coverage of every planned Spa interval
+(and actual happy-hour participation against the prospective design), together
+with original booking identity, quantity and service-time reconciliation before
+intentional quality injection;
+subsequent voids/refunds/adjustments can reduce recognized bookings or revenue
+without changing the original reservation allocation. Existing exact-cent
+financial rules are unchanged.
+
+`generate_commercial` exposes bounded, in-memory `spa_reservations` metadata keyed
+by the existing operation-event identity, not a new source entity. Both integrated
+serialization and generator effect validation call
+`generator.promotion_design.integrated_foundation` to overlay only the three
+reservation counts on immutable planned rows. Q10 operates after the overlay,
+retaining its existing intentional defect behavior. Direct consumers of
+foundation-only rows must not interpret zero reservations as observed commercial
+demand. Published integrated data retain the 22-entity contract; no new grants,
+tables or columns are required. Capacity validation requires interval coverage,
+positive slots, no excess requests or lost demand, and reconciled counts. An
+exactly filled capacity with no lost demand is not classified as constrained.
+Bahamas port days remain before the first sea day; no artificial placebo day is
+added.
+
+### Owner-only regeneration procedure (pending release authorization)
+
+In a clean worktree at the approved remediation commit, preserve the accepted
+original dataset directory and its immutable manifest, normalized scenario,
+hashes and evidence. Use that exact normalized configuration (including seed,
+scale, variant, cutoff and all quality settings); do not substitute defaults
+or overwrite the old output. Example PowerShell (edit the two paths):
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$Scenario = 'C:\path\to\accepted-dataset\normalized_config.json'
+$NewData = 'C:\path\to\new-promotion-remediation-dataset'
+if (!(Test-Path -LiteralPath $Scenario)) { throw 'Missing accepted configuration' }
+if (Test-Path -LiteralPath $NewData) { throw 'Refusing existing output' }
+uv run --frozen --no-sync python -m generator.promotion_design --scenario $Scenario
+if ($LASTEXITCODE -ne 0) { throw 'Calendar preflight failed' }
+uv run --frozen --no-sync python -m pytest tests/generator tests/contracts -q
+if ($LASTEXITCODE -ne 0) { throw 'Focused source verification failed' }
+# Execute only after Guiding Agent approves full-scale source regeneration.
+uv run --frozen --no-sync python -m generator.generate --scenario $Scenario --output $NewData
+if ($LASTEXITCODE -ne 0) { throw 'Source generation failed' }
+Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $NewData 'manifest.json')
+Get-Content -Raw -LiteralPath (Join-Path $NewData 'generation_evidence.json')
+```
+
+Compare the new `business_hashes.json` with the original and retain the new
+manifest and preflight evidence. The normalized config hash should remain
+identical for the same input. Unrelated foundation population, itinerary,
+capacity plan and budget inputs should remain identical. Changed promotion arms
+and purchases may change sale identifiers, lifecycle draws, quality-injection
+identities, pre-cruise lead-time draws, derived spend and surveys because the
+existing transaction serial is sailing-wide; do not claim byte identity for
+those dependent entities.
+Spa allocation uses the prior demand stream and unchanged capacity. Existing
+generator controlled/null/unprofitable validation must be recertified on its
+prespecified seeds under separately authorized execution. The source generation
+command does not load or build any database; loading, warehouse certification
+and analytical recertification are separate approval gates.

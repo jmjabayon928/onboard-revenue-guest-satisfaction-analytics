@@ -10,7 +10,7 @@ import pytest
 from jsonschema import Draft202012Validator, FormatChecker
 
 from generator.modules.commercial import generate_commercial
-from generator.modules.commercial.common import ENTITIES, MONEY_FIELDS, instant
+from generator.modules.commercial.common import ENTITIES, MONEY_FIELDS, ident, instant
 from generator.modules.commercial.effect_data import audit_evidence, recognized_sales
 from generator.modules.commercial.finance import gaming_loss, lifecycle, linked_event, sale
 from generator.validation.effects import validate_effects
@@ -26,7 +26,7 @@ CENTERS = (
 def config(**changes):
     raw = {
         "scale": "fixture", "reporting_start": "2025-07-01",
-        "reporting_end": "2025-07-15", "cutoff": "2025-08-15",
+        "reporting_end": "2025-07-22", "cutoff": "2025-08-15",
     }
     raw.update(changes)
     return validate_scenario(raw)
@@ -72,9 +72,11 @@ def foundation():
             budget_version="approved-v1", version_type="approved", issue_date="2025-05-01",
             approved_amount="1000.00", currency="USD", allocation_driver="planned_pcd",
         ))
-    for n in range(2):
+    # Three comparable sailings on the same operational weekday permit one
+    # randomized treatment and two distinct randomized control sailings.
+    for n in range(3):
         sid = f"s{n}"
-        embark = date(2025, 7, 1) + timedelta(days=5 * n)
+        embark = date(2025, 7, 1) + timedelta(days=7 * n)
         debark = embark + timedelta(days=4)
         rows["sailings"].append(dict(
             sailing_id=sid, ship_id="dawn", itinerary_id="bahamas",
@@ -159,7 +161,10 @@ def test_fixture_schema_reproducibility_and_read_only(foundation):
 
 
 def test_assignment_exposure_and_redemption_consistency(foundation):
-    result = generate_commercial(config(), foundation)
+    # Canonical identities must agree before deliberate raw-data corruption.
+    cfg = config()
+    cfg["quality"] = {key: {**value, "enabled": False} for key, value in cfg["quality"].items()}
+    result = generate_commercial(cfg, foundation)
     try:
         rows = snapshot(result)
         instances = {r["instance_id"]: r for r in rows["promotion_instances"]}
@@ -186,6 +191,7 @@ def test_assignment_exposure_and_redemption_consistency(foundation):
         assert set(eligibility) - exposed
         original = {r["sale_line_id"]: r for r in rows["transactions"] if r["event_type"] == "sale"}
         voided = {r["original_sale_line_id"] for r in rows["transactions"] if r["event_type"] == "void"}
+        assert rows["promotion_redemptions"]
         for row in rows["promotion_redemptions"]:
             assert (row["instance_id"], row["guest_id"]) in exposed
             assert row["sale_line_id"] in original
@@ -194,6 +200,40 @@ def test_assignment_exposure_and_redemption_consistency(foundation):
         assert len({r["cost_id"] for r in rows["campaign_costs"]}) == len(rows["campaign_costs"])
         assert len({(r["guest_id"], r["sailing_id"]) for r in rows["surveys"]}) == len(rows["surveys"])
         assert len({(r["response_id"], r["venue_id"]) for r in rows["venue_ratings"]}) == len(rows["venue_ratings"])
+    finally:
+        result.close()
+
+
+def test_q7_redemption_guest_mismatch_has_event_level_evidence(foundation):
+    result = generate_commercial(config(), foundation)
+    try:
+        rows = snapshot(result)
+        q7 = result.quality_evidence["Q7"]
+        evidence = {r["identity"]: r for r in q7["affected_identities"]}
+        assert q7["requested"] == q7["achieved"] == len(evidence) > 0
+        original = {r["sale_line_id"]: r for r in rows["transactions"] if r["event_type"] == "sale"}
+        valid_guests = {(r["sailing_id"], r["guest_id"]) for r in foundation["guest_sailings"]}
+        orphan_events = {r["event_id"] for r in original.values()
+                         if (r["sailing_id"], r["guest_id"]) not in valid_guests}
+        assert orphan_events == set(evidence)
+        for sale_row in original.values():
+            eid = sale_row["event_id"]
+            if eid in evidence:
+                item = evidence[eid]
+                assert item["field"] == "guest_id"
+                assert (sale_row["sailing_id"], item["original"]) in valid_guests
+                assert sale_row["guest_id"] == ident("orphan", eid)
+        mismatches = []
+        for redemption in rows["promotion_redemptions"]:
+            sale_row = original[redemption["sale_line_id"]]
+            assert sale_row["sailing_id"] == redemption["sailing_id"]
+            if sale_row["guest_id"] != redemption["guest_id"]:
+                item = evidence[sale_row["event_id"]]
+                assert item["field"] == "guest_id"
+                assert item["original"] == redemption["guest_id"]
+                mismatches.append(sale_row["event_id"])
+        assert mismatches, "Default fixture must exercise a real Q7 redemption mismatch"
+        assert snapshot(result)["transactions"] == rows["transactions"]
     finally:
         result.close()
 
@@ -334,3 +374,103 @@ def test_happy_hour_configured_all_in_variable_cost(foundation):
                    for r in matched)
     finally:
         commercial.close()
+
+
+@pytest.mark.parametrize("variant, constrained", [
+    ("standard", False), ("null_effect", False), ("standard", True),
+])
+def test_spa_allocation_reconciles_original_bookings(foundation, variant, constrained):
+    from generator.promotion_design import integrated_foundation
+
+    cfg = config(scale="small", scenario="controlled", variant=variant)
+    cfg["quality"] = {k: {**v, "enabled": False} for k, v in cfg["quality"].items()}
+    cfg["quality"]["Q2"] = {"enabled": True, "rate": .15, "refund_rate": .20}
+    if constrained:
+        cfg["effects"]["E5"]["booking_multiplier"] = 4
+        for op in foundation["venue_operational_events"]:
+            if op["venue_id"] == "v2":
+                op["available_capacity"] = 1
+    before = deepcopy(foundation)
+    commercial = generate_commercial(cfg, foundation)
+    try:
+        final = integrated_foundation(foundation, commercial)
+        assert foundation == before
+        ops = [op for op in final["venue_operational_events"] if op["venue_id"] == "v2"]
+        originals = defaultdict(list)
+        for row in commercial["transactions"]:
+            if row["event_type"] == "sale" and row["venue_id"] == "v2":
+                originals[row["sailing_id"], row["service_date"]].append(row)
+        losses = 0
+        for op in ops:
+            rows = originals[op["sailing_id"], op["operational_date"]]
+            assert op["reservations_requested"] == op["reservations_fulfilled"] + op["lost_reservations"]
+            assert op["reservations_fulfilled"] == len(rows) <= op["available_capacity"]
+            assert all(Decimal(row["quantity"]) == 1 for row in rows)
+            assert all(instant(op["start_at"]) <= instant(row["service_status_at"])
+                       < instant(op["end_at"]) for row in rows)
+            losses += op["lost_reservations"]
+        assert sum(map(len, originals.values())) > 0
+        assert (losses > 0) == constrained
+        if variant == "null_effect":
+            assert all(Decimal(row["discount_amount"]) == 0
+                       for rows in originals.values() for row in rows)
+        elif not constrained:
+            assert any(Decimal(row["discount_amount"]) == Decimal("19.00")
+                       for rows in originals.values() for row in rows)
+        clean = recognized_sales(list(commercial["transactions"]), date.fromisoformat(cfg["cutoff"]))
+        paid_spa = sum(row["paid_purchase"] for row in clean if row["venue_id"] == "v2")
+        assert paid_spa <= sum(op["reservations_fulfilled"] for op in ops)
+    finally:
+        commercial.close()
+
+
+def test_happy_hour_source_assignments_match_prospective_blocks(foundation):
+    commercial = generate_commercial(config(), foundation)
+    try:
+        instances = {r["instance_id"]: r for r in commercial["promotion_instances"]
+                     if r["promotion_id"] == "happy_hour"}
+        arms = {instances[r["instance_id"]]["sailing_id"]: r["arm"]
+                for r in commercial["experiment_assignments"] if r["instance_id"] in instances}
+        assert len(arms) == 3
+        assert list(arms.values()).count("control") == 2
+        assert list(arms.values()).count("treatment") == 1
+        assert all(r["method"] == "randomized" for r in commercial["experiment_assignments"]
+                   if r["instance_id"] in instances)
+        assert commercial.promotion_design["all_treated_blocks_supported"]
+    finally:
+        commercial.close()
+
+
+def test_e4_arm_changes_do_not_perturb_unrelated_service_demand(foundation):
+    from collections import Counter
+
+    from generator.modules.commercial.simulation import Simulation
+
+    cfg = config()
+    cfg["quality"] = {k: {**v, "enabled": False} for k, v in cfg["quality"].items()}
+    first, second = Simulation(cfg, foundation), Simulation(cfg, foundation)
+    treatment = next(sid for sid, arm in first.arms["happy_hour"].items() if arm)
+    control = next(sid for sid, arm in first.arms["happy_hour"].items() if not arm)
+    second.arms["happy_hour"][treatment] = False
+    second.arms["happy_hour"][control] = True
+
+    def demand(result):
+        return Counter(
+            (row["sailing_id"], row["guest_id"], row["product_id"], row["service_date"],
+             row["service_status"], row["quantity"], row["unit_price"])
+            for row in result["transactions"] if row["event_type"] == "sale"
+            and row["venue_id"] not in ("v0", "v6")
+        )
+
+    try:
+        assert demand(first.run()) == demand(second.run())
+        assert first.rows.spa_reservations == second.rows.spa_reservations
+    finally:
+        first.rows.close()
+        second.rows.close()
+
+
+def test_spa_missing_catalog_cannot_publish_zero_demand(foundation):
+    foundation["products"] = [p for p in foundation["products"] if p["venue_id"] != "v2"]
+    with pytest.raises(ValueError, match="Spa allocation coverage"):
+        generate_commercial(config(), foundation)

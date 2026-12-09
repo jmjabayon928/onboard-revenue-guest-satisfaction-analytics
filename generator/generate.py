@@ -20,6 +20,7 @@ from generator.context import canonical_json, config_hash
 from generator.modules.foundation import ENTITIES as FOUNDATION_ENTITIES
 from generator.modules.foundation import generate_foundation
 from generator.modules.foundation.quality import invalid_publication_fixtures, quality_rows
+from generator.promotion_design import integrated_foundation
 from generator.validation.scenario import validate_scenario
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -230,6 +231,9 @@ def generate_dataset(config, output, *, foundation_only=False, commercial_factor
             commercial = commercial_factory(config, foundation)
             if not isinstance(commercial, Mapping) or set(commercial) != set(COMMERCIAL_ENTITIES):
                 raise ValueError("Commercial generator must return exactly eleven source entities")
+        # Serialize actual reservation outcomes before injecting Q10, without
+        # mutating the immutable capacity plan supplied to the commercial module.
+        foundation = integrated_foundation(foundation, commercial)
         rows, evidence = quality_rows(config, foundation)
         if commercial is not None:
             rows.update(commercial)
@@ -279,7 +283,8 @@ def generate_dataset(config, output, *, foundation_only=False, commercial_factor
             "foundation_only": foundation_only, "foundation_seconds": foundation_elapsed,
             "elapsed_seconds": perf_counter() - started, "row_counts": {
                 entry["entity"]: entry["row_count"] for entry in files
-            }, "status": "generated_not_loaded_or_certified",
+            }, "promotion_design": getattr(commercial, "promotion_design", None),
+            "status": "generated_not_loaded_or_certified",
         })
         if commercial is not None and callable(getattr(commercial, "close", None)):
             commercial.close()
