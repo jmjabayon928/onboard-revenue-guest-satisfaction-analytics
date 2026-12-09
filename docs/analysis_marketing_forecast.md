@@ -61,6 +61,18 @@ existing full-scope evaluation). No execution cost is deducted again.
 A nonzero placebo flags causal interpretation; missing support remains blank.
 Controlled effect-recovery gates require native execution.
 
+Full-scale measurement builds match recognized timed events to the small
+component inventory before the indexed (instance, guest) membership lookup.
+Whole-day Spa attribution remains a separate exact service-date path.
+Population summaries and matched event contributions are unioned and grouped
+by the complete instance/unit/component identity rather than joined as two
+large aggregates. This preserves distinct receipts across all unit members
+and keeps incomplete unit amounts null. The explicit timed-event
+materialization boundary limits the impact of underestimated member
+cardinalities on financial matching; no global planner or memory setting is
+changed. Verify the resulting full-scale runtime and plan on the owned
+native warehouse; source-level equivalence is not performance certification.
+
 ## Forecast
 
 Ship-month service-date net revenue is reconstructed from compact monthly
