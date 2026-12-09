@@ -6,7 +6,7 @@ with duplicate_grain as (
 ), invalid_keys as (
     select m.loyalty_tier_key
     from {{ ref('dim_loyalty_tier') }} as m
-    
+
     where m.loyalty_tier_key is null
         or m.loyalty_tier is null
 )
