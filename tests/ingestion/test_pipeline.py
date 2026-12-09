@@ -138,7 +138,10 @@ def test_unit_test_artifact_fails_closed(tmp_path, failure):
         pipeline.inspect_results(tmp_path)
 
 
-def test_explicit_supporting_mart_allowlist(tmp_path):
+@pytest.mark.parametrize("missing_mart", [
+    "mart_warehouse_quality", "mart_financial_recognition_vintage", "mart_promotion_measurement",
+])
+def test_explicit_supporting_mart_allowlist(tmp_path, missing_mart):
     allowed = {
         "mart_bi_pcd_aggregate", "mart_venue_labels", "mart_product_labels",
         "mart_promotion_labels", "mart_sailing_day_context", "mart_venue_operations",
@@ -149,7 +152,7 @@ def test_explicit_supporting_mart_allowlist(tmp_path):
     assert {name for name in pipeline.published_relations() if name.startswith("mart_")} == allowed
     assert len(pipeline.published_relations()) == 41
     manifest, results = fake_artifacts(tmp_path)
-    key = "model.aurelia.mart_warehouse_quality"
+    key = "model.aurelia." + missing_mart
     del manifest["nodes"][key]
     results["results"] = [r for r in results["results"] if r["unique_id"] != key]
     save_artifacts(tmp_path, manifest, results)

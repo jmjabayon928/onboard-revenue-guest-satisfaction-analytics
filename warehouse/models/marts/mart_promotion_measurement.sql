@@ -74,6 +74,9 @@ with instances as (
     select i.instance_id, d.operational_date, d.start_at, d.end_at
     from instances i
     join sea_days d on d.sailing_id=i.sailing_id and d.operational_date<i.operational_date
+    join {{ ref('stg_venues') }} venue on venue.venue_id=i.venue_id and venue.ship_id=i.ship_id
+        and venue.revenue_center='Spa' and d.operational_date>=venue.effective_from
+        and (venue.effective_to_exclusive is null or d.operational_date<venue.effective_to_exclusive)
     left join treatment_ranges v on v.sailing_id=i.sailing_id and v.venue_id=i.venue_id
     left join treatment_ranges s on s.sailing_id=i.sailing_id and s.venue_id is null
     where i.effect_code='E5'
