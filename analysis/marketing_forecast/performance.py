@@ -12,6 +12,8 @@ CATEGORY_COLUMNS = (
 COUNT_COLUMNS = ("eligible_guests", "weekday", "local_start_hour", "paid_receipts",
                  "paid_purchases", "paid_bookings", "discounted_sales", "off_rate_sales")
 FLAG_COLUMNS = ("window_attribution_complete", "measurement_complete", "design_window_valid")
+DECIMAL_COLUMNS = ("paid_units", "net_revenue", "observed_net_revenue", "observed_margin",
+                   "declared_discount_rate")
 BOOTSTRAP_CELLS = 1_000_000
 
 
@@ -20,6 +22,13 @@ def compact(frame):
     for name in CATEGORY_COLUMNS:
         if name in frame:
             frame[name] = frame[name].astype("category")
+    # Sparse financial outcomes and declared rates often repeat exact values.
+    # Compress only low-cardinality columns, without a float conversion.
+    for name in DECIMAL_COLUMNS:
+        if name in frame:
+            encoded = pd.Categorical(frame[name])
+            if len(encoded.categories) <= max(1, len(frame) // 4):
+                frame[name] = encoded
     for name in COUNT_COLUMNS:
         if name in frame:
             frame[name] = frame[name].astype("Int64")
@@ -36,13 +45,27 @@ def concat_compact(parts):
     if len(parts) == 1:
         return parts[0]
     # Use shared categories before concatenation, including stable guest identity.
-    for name in CATEGORY_COLUMNS:
-        if name in parts[0]:
-            categories = pd.api.types.union_categoricals(
-                [p[name].array for p in parts], sort_categories=True
-            ).categories
+    for name in (*CATEGORY_COLUMNS, *DECIMAL_COLUMNS):
+        if name not in parts[0]:
+            continue
+        encoded = [isinstance(p[name].dtype, pd.CategoricalDtype) for p in parts]
+        if all(encoded):
+            arrays = [p[name].array for p in parts if len(p[name].cat.categories)]
+            if arrays and all(a.categories.dtype == arrays[0].categories.dtype for a in arrays):
+                categories = pd.api.types.union_categoricals(arrays, sort_categories=True).categories
+            elif not arrays:
+                categories = parts[0][name].cat.categories
+            else:
+                for p in parts:
+                    p[name] = p[name].astype(object)
+                continue
             for p in parts:
                 p[name] = p[name].cat.set_categories(categories)
+        elif any(encoded):
+            # A high-cardinality partition can remain object-backed.
+            for p, is_encoded in zip(parts, encoded, strict=True):
+                if is_encoded:
+                    p[name] = p[name].astype(object)
     return pd.concat(parts, ignore_index=True)
 
 
@@ -72,7 +95,8 @@ def match(frame, strata):
     frame["instance_scope"] = frame.instance_id.astype(object).where(
         frame.assignment_unit.eq("guest"), ""
     ).astype("category")
-    frame = frame.drop(columns="_stratum_code", errors="ignore")
+    if "_stratum_code" in frame:
+        frame = frame.drop(columns="_stratum_code")
     codes = stratum_codes(frame, strata)
     treated = frame.arm.eq("treatment").to_numpy(dtype=bool)
     eligible_controls = (frame.arm.eq("control") & frame.assignment_method.eq("randomized")
@@ -81,7 +105,8 @@ def match(frame, strata):
     positions = np.concatenate((np.flatnonzero(treated), np.flatnonzero(
         eligible_controls & has_treatment[codes]
     )))
-    matched = frame.iloc[positions].reset_index(drop=True)
+    matched = frame.iloc[positions].copy(deep=False)
+    matched.index = pd.RangeIndex(len(matched))
     matched["_stratum_code"] = codes[positions]
     return matched
 
@@ -129,6 +154,8 @@ def bootstrap_draws(clusters, *, replicates, seed, minimum=0):
 
 def exact_group_sums(values, codes):
     """Keep exact numeric sums; only normalize inputs that are not native decimals/ints."""
+    if isinstance(values.dtype, pd.CategoricalDtype):
+        values = values.astype(object)
     kind = pd.api.types.infer_dtype(values, skipna=False)
     if kind == "integer" and len(values):
         bound = max(abs(int(values.min())), abs(int(values.max()))) * len(values)

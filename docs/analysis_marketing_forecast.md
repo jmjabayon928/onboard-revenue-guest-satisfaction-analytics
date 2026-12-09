@@ -83,7 +83,9 @@ unit-cent rounding and execution-cost allocation; the original component row
 count is retained. Observations and E4/E5 measurements are read with only the
 required columns, by ship and promotion/campaign instance inventory.
 Categorical identities and nullable integer/boolean evidence are compacted
-immediately; monetary and fractional quantity values stay exact decimals.
+immediately; repeated low-cardinality monetary and fractional quantity values
+are dictionary-encoded as exact decimals, never converted to approximate
+floats for point calculations.
 Only one promotion/campaign's compact population is retained at a time;
 ordinary evaluation frames are released before measurement retrieval.
 Fleet scopes combine stable guest identities across ships, not ship intervals.

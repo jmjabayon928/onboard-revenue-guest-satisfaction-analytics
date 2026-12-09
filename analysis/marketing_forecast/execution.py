@@ -65,4 +65,15 @@ def evaluate_campaigns(status, reader):
         effects.append(evaluate_measurements(measurements, inventory))
         del measurements
         gc.collect()
-    return tuple(pd.concat(parts, ignore_index=True) for parts in (evaluation, diagnostics, effects))
+    # Output populations are small; reconstruct their original ship/fleet ordering
+    # and avoid pandas' empty/all-null concat dtype ambiguity.
+    outputs = []
+    for parts in (evaluation, diagnostics, effects):
+        result = pd.DataFrame.from_records(
+            (row for part in parts for row in part.to_dict("records")),
+            columns=parts[0].columns,
+        )
+        outputs.append(result.sort_values(["scope_level", *SCOPE],
+                                          ascending=[False, True, True, True],
+                                          kind="stable").reset_index(drop=True))
+    return tuple(outputs)
