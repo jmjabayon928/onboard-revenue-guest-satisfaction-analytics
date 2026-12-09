@@ -1,8 +1,13 @@
 """Assignment-based campaign and promotion measures from the certified marts."""
 from decimal import Decimal, ROUND_HALF_UP
+from itertools import chain
 
 import numpy as np
 import pandas as pd
+
+from analysis.marketing_forecast.performance import (
+    bootstrap_draws, match, promotion_scores, scope_groups,
+)
 
 CENT = Decimal("0.01")
 MIN_CLUSTERS = 24
@@ -58,92 +63,31 @@ def campaign_funnel(exposure):
 
 def _matched(observations):
     """Exclude only noncontributing controls, never an unsupported treated stratum."""
-    o = observations.copy()
-    o["instance_scope"] = o.instance_id.where(o.assignment_unit.eq("guest"), "")
-    treated = o[o.arm.eq("treatment")]
-    control = o[o.arm.eq("control") & o.assignment_method.eq("randomized")
-                & o.window_attribution_complete.eq(True)]
-    relevant = treated[STRATA].drop_duplicates()
-    return pd.concat([treated, control.merge(relevant, on=STRATA, how="inner")],
-                     ignore_index=True)
+    return match(observations, STRATA)
 
 
-def _scores(observations, outcome):
-    """Weighted fixed-stratum contrast, with sailing-level influence scores.
-
-    Each stratum is weighted by its treated unit count. Center residuals using
-    the pooled component-specific treatment contrast, not a saturated treatment
-    effect per stratum: singleton treated strata otherwise have zero residual.
-    """
-    o = _matched(observations)
-    strata, diagnostics = [], []
-    for _, group in o.groupby(STRATA, dropna=False):
-        treated = group[group.arm.eq("treatment")]
-        control = group[group.arm.eq("control")]
-        if treated.empty:
-            continue
-        if (len(control) < 2 or not group.assignment_method.eq("randomized").all()
-                or not group.window_attribution_complete.all()):
-            return None, "insufficient_stratum_support", diagnostics
-        nt, nc = len(treated), len(control)
-        a, b = treated[outcome].astype(float), control[outcome].astype(float)
-        difference = a.mean() - b.mean()
-        strata.append((treated, control, a, b, difference))
-        x, y = treated.eligible_guests.astype(float), control.eligible_guests.astype(float)
-        scale = np.sqrt((x.var(ddof=0) + y.var(ddof=0)) / 2)
-        gap = x.mean() - y.mean()
-        smd = gap / scale if scale > 0 else (0.0 if gap == 0 else None)
-        diagnostics.append((nt, nc, smd))
-    if not strata:
-        return None, "insufficient_stratum_support", diagnostics
-    pooled = {}
-    for treated, _, _, _, difference in strata:
-        component = treated.component_id.iloc[0]
-        total, count = pooled.get(component, (0, 0))
-        pooled[component] = (total + len(treated) * difference, count + len(treated))
-    scores = []
-    for treated, control, a, b, difference in strata:
-        total, count = pooled[treated.component_id.iloc[0]]
-        offset = (difference - total / count) / 2
-        for frame, residual in ((treated, a - a.mean() + offset),
-                                (control, -(len(treated) / len(control)) *
-                                 (b - b.mean() - offset))):
-            guests = (frame.guest_key if frame.assignment_unit.eq("guest").all()
-                      and "guest_key" in frame else [None] * len(frame))
-            scores.extend(zip(frame.sailing_key, guests, residual, strict=True))
-    return scores, "supported", diagnostics
+def _scores(observations, outcome, *, matched=False):
+    frame = observations if matched else _matched(observations)
+    return promotion_scores(frame, STRATA, outcome)
 
 
 def _interval(scores, center):
-    """Cluster-score bootstrap; shared controls/components travel together."""
-    if not scores:
+    if scores is None:
         return None, None
-    frame = pd.DataFrame(scores, columns=["sailing", "guest", "score"])
-    rng = np.random.default_rng(INFERENCE_SEED)
-    draws = np.zeros(BOOTSTRAP_REPLICATES)
-    # Resample whole cluster scores. For guest randomization, add the separate
-    # guest-cluster distribution to retain repeat-guest dependence across
-    # sailings. This deliberately does not subtract intersection variance;
-    # it is a conservative two-way approximation, not an exact design CI.
-    for cluster in ("sailing", "guest"):
-        values = frame.groupby(cluster).score.sum().to_numpy(float)
-        n = len(values)
-        if cluster == "guest" and n == 0:
-            continue
-        if n < MIN_GUEST_SAILINGS:
-            return None, None
-        values -= values.mean()
-        for offset in range(0, BOOTSTRAP_REPLICATES, 100):
-            size = min(100, BOOTSTRAP_REPLICATES - offset)
-            draws[offset:offset + size] += rng.choice(
-                values, (size, n), replace=True
-            ).sum(axis=1)
+    draws = bootstrap_draws(scores, replicates=BOOTSTRAP_REPLICATES,
+                            seed=INFERENCE_SEED, minimum=MIN_GUEST_SAILINGS)
+    if draws is None:
+        return None, None
     low, high = np.quantile(draws, [0.025, 0.975])
     return money(float(center) + low), money(float(center) + high)
 
 
-def _support(observations):
-    units = _matched(observations).drop_duplicates(["instance_id", "evaluation_unit_id"])
+def _support_matched(observations):
+    columns = ["instance_id", "evaluation_unit_id", "arm", "sailing_key",
+               "eligible_guests", "assignment_unit"]
+    if "guest_key" in observations:
+        columns.append("guest_key")
+    units = observations[columns].drop_duplicates(["instance_id", "evaluation_unit_id"])
     treated = units[units.arm.eq("treatment")]
     control = units[units.arm.eq("control")]
     nt, nc = treated.sailing_key.nunique(), control.sailing_key.nunique()
@@ -161,22 +105,34 @@ def _support(observations):
     return supported, nt, nc, gt, gc
 
 
+def _support(observations):
+    return _support_matched(_matched(observations))
+
+
+def _select_instances(frame, ids):
+    mask = frame.instance_id.isin(ids)
+    return frame if mask.all() else frame.loc[mask]
+
+
 def evaluate_promotions(observations, components, status):
     """Ship/promotion/campaign totals; never aggregate away unsupported treatment scopes."""
     result, diagnostics = [], []
-    scopes = [(SCOPE, keys, inventory, "ship") for keys, inventory in
-              status.groupby(SCOPE, dropna=False)]
-    scopes.extend((SCOPE[1:], keys, inventory, "fleet") for keys, inventory in
-                  status.groupby(SCOPE[1:], dropna=False))
+    # Strata include ship/promotion/campaign, so matching is scope-local even
+    # when performed once before separate ship and fleet calculations.
+    if not status.empty:
+        observations = _matched(_select_instances(observations, status.instance_id.unique()))
+    scopes = chain(
+        ((SCOPE, keys, inventory, "ship") for keys, inventory in scope_groups(status, SCOPE)),
+        ((SCOPE[1:], keys, inventory, "fleet") for keys, inventory in scope_groups(status, SCOPE[1:])),
+    )
     for columns, keys, inventory, level in scopes:
         key = dict(zip(columns, keys, strict=True))
         key.update(scope_level=level, ship_key=key.get("ship_key"))
         ids = set(inventory.instance_id)
-        obs = observations[observations.instance_id.isin(ids)]
-        fact = components[components.instance_id.isin(ids)]
+        obs = _select_instances(observations, ids)
+        fact = _select_instances(components, ids)
         required = inventory[~inventory.comparison_status.eq("control_only")]
-        supported, nt, nc, gt, gc = _support(obs)
-        clusters = _matched(obs).sailing_key.nunique()
+        supported = _support_matched(obs)[0]
         posted = sum(map(money, inventory.posted_execution_cost), Decimal(0))
         reason = "supported"
         if required.empty:
@@ -193,12 +149,14 @@ def evaluate_promotions(observations, components, status):
         for component in (*COMPONENTS, "full_scope"):
             subset = fact if component == "full_scope" else fact[fact.component_type.eq(component)]
             observed = obs if component == "full_scope" else obs[obs.component_type.eq(component)]
-            matched = _matched(observed)
-            active_support, nt, nc, gt, gc = _support(matched)
+            matched = observed
+            active_support, nt, nc, gt, gc = _support_matched(matched)
             clusters = matched.sailing_key.nunique()
+            treatment_units = (int(subset.treatment_unit_count.sum())
+                               if "treatment_unit_count" in subset else len(subset))
             row = dict(key, component_type=component, treatment_sailings=nt,
                        control_sailings=nc, independent_clusters=clusters,
-                       treatment_units=len(subset), instance_count=len(required),
+                       treatment_units=treatment_units, instance_count=len(required),
                        treated_eligible_assignments=gt, control_eligible_assignments=gc,
                        status=reason, posted_scope_cost=posted)
             row.update(dict.fromkeys((*MONEY, "incremental_revenue", "incremental_margin",
@@ -210,13 +168,13 @@ def evaluate_promotions(observations, components, status):
             if row["status"] == "supported" and not active_support:
                 row["status"] = "insufficient_component_support"
             if row["status"] == "supported" and component == "full_scope":
-                for _, component_rows in matched.groupby("component_id"):
-                    if not _support(component_rows)[0]:
+                for _, component_rows in matched.groupby("component_id", observed=True):
+                    if not _support_matched(component_rows)[0]:
                         row["status"] = "insufficient_component_support"
                         break
             if row["status"] == "supported":
-                revenue_scores, r_status, balance = _scores(observed, "observed_net_revenue")
-                margin_scores, m_status, _ = _scores(observed, "observed_margin")
+                revenue_scores, r_status, balance = _scores(observed, "observed_net_revenue", matched=True)
+                margin_scores, m_status, _ = _scores(observed, "observed_margin", matched=True)
                 row["max_abs_eligible_size_smd"] = max(
                     (abs(x[2]) for x in balance if x[2] is not None), default=None
                 )
@@ -294,11 +252,8 @@ def placebo_diagnostics(observations, placebo):
         if covered.all() and support:
             scored, reason, _ = _scores(group, "prior_revenue")
             if reason == "supported":
-                group["instance_scope"] = group.instance_id.where(
-                    group.assignment_unit.eq("guest"), ""
-                )
                 total = Decimal(0)
-                for _, stratum in group.groupby(STRATA, dropna=False):
+                for _, stratum in group.groupby(STRATA, dropna=False, observed=True):
                     a = stratum[stratum.arm.eq("treatment")].prior_revenue
                     b = stratum[stratum.arm.eq("control")].prior_revenue
                     if len(a):

@@ -73,6 +73,46 @@ cardinalities on financial matching; no global planner or memory setting is
 changed. Verify the resulting full-scale runtime and plan on the owned
 native warehouse; source-level equivalence is not performance certification.
 
+## Full-scale Notebook 02 processing
+
+The funnel is aggregated at its published reporting grain in one read-only
+SQL query, retaining exact distinct opportunity, unit and guest counts and a
+duplicate-opportunity rejection check. Certified financial point components
+are summed in SQL at instance/component-type grain after the original
+unit-cent rounding and execution-cost allocation; the original component row
+count is retained. Observations and E4/E5 measurements are read with only the
+required columns, by ship and promotion/campaign instance inventory.
+Categorical identities and nullable integer/boolean evidence are compacted
+immediately; repeated low-cardinality monetary and fractional quantity values
+are dictionary-encoded as exact decimals, never converted to approximate
+floats for point calculations.
+Only one promotion/campaign's compact population is retained at a time;
+ordinary evaluation frames are released before measurement retrieval.
+Fleet scopes combine stable guest identities across ships, not ship intervals.
+
+Matching uses integer codes for the unchanged full stratum identity and is
+performed once per promotion/campaign population before scope slicing.
+Stratum summaries and residual vectors replace retained stratum DataFrames and
+per-row score tuples. Exact point totals preserve the original stratum-specific
+denominators and cent-rounding rule. Sailing and repeated-guest scores are
+summed before resampling, with full-scope covariance and the separate guest
+term retained. Receipt-baseline eligibility requires only its exact point
+counterfactual, not an unused bootstrap. Component gates are reused across
+outcomes. The 2,000-replicate seed-7301 bootstrap limits draw batches to roughly
+one million cells (or one complete cluster draw if larger). For large
+populations with many exactly equal centered cluster scores, an exact
+multinomial over score multiplicities has the same empirical whole-cluster
+sampling law; the particular fixed-seed draws can differ from the old
+individual-score implementation. Small samples retain the original draw
+algorithm. No cluster or observation is dropped. Floating residual and interval
+arithmetic may differ at machine precision. This is a source optimization, not
+a measured native full-scale runtime or peak-memory guarantee.
+The random draw tile is limited to 1,000,000 cells even if a single
+replicate exceeds that width. Oversized individual draws are consumed in
+seeded stream order; only floating-point summation order can change. The
+E4 two-window gate reuses the individual window receipt-support checks
+without additional bootstrap execution.
+
 ## Forecast
 
 Ship-month service-date net revenue is reconstructed from compact monthly

@@ -152,3 +152,70 @@ select coalesce(a.ship_key,v.ship_key) as ship_key, coalesce(a.month,v.month) as
 from actual a full join vintage v using (ship_key,month)
 """
 MEASUREMENT = "select * from marts.mart_promotion_measurement"
+
+
+# Notebook 02: read narrow, owned instance partitions through the shared
+# read-only interface. Do not retrieve the exposure population for the funnel.
+FUNNEL_COUNTS = """
+select e.ship_key, e.promotion_key, e.campaign_key, l.campaign_channel, e.arm,
+       count(*) as eligible_assigned,
+       count(distinct (e.instance_id, e.guest_key, e.sailing_key)) as distinct_opportunities,
+       count(distinct e.guest_key) as unique_guests,
+       count(distinct (e.instance_id, e.assignment_unit_id)) as assignment_units,
+       count(distinct e.sailing_key) as independent_sailings,
+       count(distinct e.guest_key) filter (where e.exposed) as unique_reached_guests,
+       count(*) filter (where e.exposed) as exposed,
+       count(*) filter (where e.engaged) as engaged,
+       count(*) filter (where e.redeemed) as redeemed,
+       count(*) filter (where e.converted) as converted,
+       count(*) filter (where e.exposed and e.converted) as converted_reached
+from marts.fct_campaign_exposure e
+join marts.mart_promotion_labels l using (promotion_key, campaign_key)
+group by 1,2,3,4,5
+order by 1,2,3,4,5
+"""
+
+OBSERVATIONS_SCOPE = """
+with guest_units as (
+    select instance_id, assignment_unit_id, min(guest_key) as guest_key
+    from marts.fct_campaign_exposure
+    where assignment_unit='guest' and instance_id=any(%s)
+    group by 1,2 having count(distinct guest_key)=1
+)
+select o.instance_id, o.component_id, o.component_type, o.evaluation_unit_id,
+       o.arm, o.assignment_method, o.assignment_unit, o.eligible_guests,
+       o.promotion_key, o.campaign_key, o.sailing_key, o.ship_key, o.itinerary_id,
+       o.season_group, o.day_type, o.weekday, o.local_start_hour,
+       o.window_attribution_complete, o.observed_net_revenue, o.observed_margin,
+       g.guest_key
+from marts.mart_promotion_assignment_observations o
+left join guest_units g on g.instance_id=o.instance_id
+    and g.assignment_unit_id=o.evaluation_unit_id
+where o.instance_id=any(%s)
+"""
+
+# Point totals use the already certified cents, so additive measures can be
+# preaggregated without changing unit-level rounding or cost allocation.
+COMPONENTS_SCOPE = """
+select instance_id, component_type, count(*) as treatment_unit_count,
+       sum(observed_net_revenue) as observed_net_revenue,
+       sum(counterfactual_net_revenue) as counterfactual_net_revenue,
+       sum(observed_margin) as observed_margin,
+       sum(counterfactual_margin) as counterfactual_margin,
+       sum(execution_cost) as execution_cost
+from marts.fct_promotion_evaluation
+where instance_id=any(%s)
+group by 1,2
+"""
+
+MEASUREMENT_SCOPE = """
+select instance_id, evaluation_unit_id, component_id, component_type,
+       eligible_guests, measurement_complete, paid_purchases, paid_receipts,
+       paid_units, paid_bookings, net_revenue, discounted_sales, off_rate_sales,
+       arm, assignment_method, guest_key, assignment_unit, ship_key, sailing_key,
+       promotion_key, campaign_key, effect_code, itinerary_id, season_group,
+       day_type, weekday, local_start_hour, declared_discount_rate,
+       design_window_valid, capacity_adequate
+from marts.mart_promotion_measurement
+where instance_id=any(%s)
+"""

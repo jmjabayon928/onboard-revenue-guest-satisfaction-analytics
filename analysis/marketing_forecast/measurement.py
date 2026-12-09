@@ -1,11 +1,14 @@
 """Prespecified E4/E5 measurement contrasts; no generator truth inputs."""
 from decimal import Decimal
+from itertools import chain
 
 import numpy as np
 import pandas as pd
 
+from analysis.marketing_forecast.performance import bootstrap_draws, linearized_contrast, scope_groups
 from analysis.marketing_forecast.promotion import (
-    BOOTSTRAP_REPLICATES, INFERENCE_SEED, SCOPE, STRATA, _matched, _support, money,
+    BOOTSTRAP_REPLICATES, INFERENCE_SEED, SCOPE, STRATA, _matched, _select_instances,
+    _support_matched, money,
 )
 
 MIN_RECEIPTS = 200
@@ -13,95 +16,38 @@ MIN_RECEIPTS = 200
 
 def _bounds(scores, center):
     """Bootstrap linearized whole-cluster scores (sailing plus repeated guest)."""
-    frame = pd.DataFrame(scores, columns=["sailing", "guest", "score"])
-    rng = np.random.default_rng(INFERENCE_SEED)
-    draws = np.zeros(BOOTSTRAP_REPLICATES)
-    for key in ("sailing", "guest"):
-        values = frame.groupby(key).score.sum().to_numpy(float)
-        if not len(values):
-            continue
-        values -= values.mean()
-        for start in range(0, BOOTSTRAP_REPLICATES, 100):
-            size = min(100, BOOTSTRAP_REPLICATES - start)
-            draws[start:start + size] += rng.choice(
-                values, (size, len(values)), replace=True
-            ).sum(axis=1)
+    draws = bootstrap_draws(scores, replicates=BOOTSTRAP_REPLICATES, seed=INFERENCE_SEED)
     return tuple(float(center + x) for x in np.quantile(draws, [0.025, 0.975]))
 
 
 def _prepare(frame):
     # Match before inspecting measurement completeness; missing control evidence
     # is not allowed to disappear through the ordinary observation filter.
-    frame = frame.assign(window_attribution_complete=True)
+    frame = frame.copy(deep=False)
+    frame["window_attribution_complete"] = True
     return _matched(frame)
 
 
-def _contrast(frame, outcome, *, per_guest=False, as_ratio=True):
-    """Standardize controls to the treated denominator in each fixed stratum.
-
-    Cluster linearization includes variation of both arms and of the guest
-    denominator. Center within strata; sum shared cluster scores before draws.
-    """
-    totals = []
-    for _, group in frame.groupby(STRATA, dropna=False):
-        a = group[group.arm.eq("treatment")]
-        b = group[group.arm.eq("control")]
-        if a.empty:
-            continue
-        if len(b) < 2 or (b.assignment_unit.ne("guest").any()
-                          and b.sailing_key.nunique() < 2):
-            return None
-        xa = a[outcome].map(lambda x: Decimal(str(x)))
-        xb = b[outcome].map(lambda x: Decimal(str(x)))
-        da = a.eligible_guests if per_guest else pd.Series(1, index=a.index)
-        db = b.eligible_guests if per_guest else pd.Series(1, index=b.index)
-        na, nb = int(da.sum()), int(db.sum())
-        if min(na, nb) <= 0:
-            return None
-        ta, tb = sum(xa, Decimal(0)), sum(xb, Decimal(0))
-        counter = tb * na / nb
-        if outcome == "net_revenue" and not per_guest:
-            counter = money(tb / nb) * na  # same cent rounding as certified fact
-        totals.append((a, b, xa, xb, da, db, na, nb, ta, tb, counter))
-    if not totals:
-        return None
-    observed = sum((x[8] for x in totals), Decimal(0))
-    counter = sum((x[10] for x in totals), Decimal(0))
-    if as_ratio and counter <= 0:
-        return dict(observed=observed, counterfactual=counter, estimate=None,
-                    lower=None, upper=None, status="zero_or_negative_counterfactual")
-    estimate = observed / counter if as_ratio else observed - counter
-    r = float(estimate) if as_ratio else 1.0
-    scale = float(counter) if as_ratio else 1.0
-    scores = []
-    for a, b, xa, xb, da, db, na, nb, ta, tb, _ in totals:
-        rate_b = float(tb / nb)
-        # Treated denominator variation and control-rate estimation both enter.
-        sa = xa.astype(float) - r * rate_b * da.astype(float)
-        sb = -r * na / nb * (xb.astype(float) - rate_b * db.astype(float))
-        # A common pooled contrast preserves between-stratum differences.
-        sa = sa - (float(estimate) / sum(x[6] for x in totals) * da.astype(float)
-                   if not as_ratio else 0)
-        for g, residual in ((a, sa), (b, sb)):
-            guests = g.guest_key if g.assignment_unit.eq("guest").all() else [None] * len(g)
-            scores.extend(zip(g.sailing_key, guests, residual / scale, strict=True))
-    low, high = _bounds(scores, float(estimate))
-    return dict(observed=observed, counterfactual=counter, estimate=estimate,
-                lower=low, upper=high, status="supported")
+def _contrast(frame, outcome, *, per_guest=False, as_ratio=True, interval=True):
+    return linearized_contrast(frame, STRATA, outcome, per_guest=per_guest,
+                               as_ratio=as_ratio, money=money, bounds=_bounds,
+                               interval=interval)
 
 
-def _gate(frame, *, receipt_gate=False):
+def _gate(frame, *, receipt_gate=False, support=None):
     if frame.empty or not frame.measurement_complete.eq(True).all():
         return "measurement_incomplete"
     if not frame.design_window_valid.eq(True).all():
         return "invalid_design_window"
-    if not frame.assignment_method.eq("randomized").all() or not _support(frame)[0]:
+    if support is None:
+        support = _support_matched(frame)[0]
+    if not frame.assignment_method.eq("randomized").all() or not support:
         return "insufficient_independent_support"
     if receipt_gate:
-        counts = frame.groupby("arm").paid_receipts.sum()
+        counts = frame.groupby("arm", observed=True).paid_receipts.sum()
         if min(counts.get("treatment", 0), counts.get("control", 0)) < MIN_RECEIPTS:
             return "insufficient_paid_receipts"
-        baseline = _contrast(frame, "paid_receipts")
+        baseline = _contrast(frame, "paid_receipts", interval=False)
         if baseline is None or baseline["counterfactual"] < MIN_RECEIPTS:
             return "insufficient_matched_baseline_receipts"
     return "supported"
@@ -112,10 +58,17 @@ def evaluate_measurements(measurements, inventory):
     if measurements.duplicated(["instance_id", "evaluation_unit_id", "component_id"]).any():
         raise ValueError("Duplicate promotion measurement unit")
     rows = []
-    scopes = [(SCOPE, k, g, "ship") for k, g in measurements.groupby(SCOPE, dropna=False)]
-    scopes += [(SCOPE[1:], k, g, "fleet")
-               for k, g in measurements.groupby(SCOPE[1:], dropna=False)]
-    for cols, keys, group, level in scopes:
+    # Retain only the compact original inventory for missing-instance gates.
+    # Matching can be reused because each stratum includes all scope keys.
+    manifest = measurements[[*SCOPE, "instance_id", "effect_code"]].drop_duplicates()
+    if not measurements.empty:
+        measurements = _prepare(measurements)
+    scopes = chain(
+        ((SCOPE, k, g, "ship") for k, g in scope_groups(manifest, SCOPE)),
+        ((SCOPE[1:], k, g, "fleet") for k, g in scope_groups(manifest, SCOPE[1:])),
+    )
+    for cols, keys, scope, level in scopes:
+        group = _select_instances(measurements, scope.instance_id.unique())
         key = dict(zip(cols, keys, strict=True))
         key.update(scope_level=level, ship_key=key.get("ship_key"))
         inv = inventory
@@ -123,8 +76,8 @@ def evaluate_measurements(measurements, inventory):
             inv = inv[inv[col].eq(key[col])]
         required = inv[~inv.comparison_status.eq("control_only")]
         valid_inventory = (not required.empty and required.comparison_supported.all()
-                           and set(required.instance_id) <= set(group.instance_id))
-        e4 = group.effect_code.eq("E4").all()
+                           and set(required.instance_id) <= set(scope.instance_id))
+        e4 = scope.effect_code.eq("E4").all()
         if e4:
             specs = [(component, outcome, False, True) for component in ("window", "adjacent")
                      for outcome in ("paid_units", "paid_purchases", "paid_receipts")]
@@ -137,58 +90,67 @@ def evaluate_measurements(measurements, inventory):
                      ("window", "net_revenue", True, True),
                      ("placebo", "paid_bookings", True, True),
                      ("placebo", "net_revenue", True, False)]
+        previous_component = None
+        component_gates = {}
         for component, outcome, per_guest, as_ratio in specs:
-            part = group[group.component_type.isin(["window", "adjacent"])] if (
-                component == "two_window") else group[group.component_type.eq(component)]
-            part = _prepare(part)
-            support, nt, nc, gt, gc = _support(part)
-            gate = "supported" if valid_inventory else "warehouse_scope_unsupported"
-            if gate == "supported":
-                if component == "two_window":
-                    for c in ("window", "adjacent"):
-                        gate = _gate(part[part.component_type.eq(c)], receipt_gate=True)
-                        if gate != "supported":
-                            break
-                else:
-                    gate = _gate(part, receipt_gate=e4 and component != "placebo")
-            if gate == "supported":
-                if not set(required.instance_id) <= set(part.loc[part.arm.eq("treatment"),
-                                                                  "instance_id"]):
-                    gate = "missing_treatment_measurement"
-            row = dict(key, effect_code="E4" if e4 else "E5", component_type=component,
-                       outcome=outcome, estimand="ratio" if as_ratio else "incremental_total",
-                       denominator_basis="eligible_guest" if per_guest else "assignment_unit",
-                       treatment_sailings=nt, control_sailings=nc,
-                       independent_sailings=part.sailing_key.nunique(),
-                       treated_eligible_assignments=gt, control_eligible_assignments=gc,
-                       measurement_rows=len(part), covered_rows=int(part.measurement_complete.sum()),
-                       status=gate, observed=None, counterfactual=None, estimate=None,
-                       lower=None, upper=None)
-            for arm in ("treatment", "control"):
-                side = part[part.arm.eq(arm)]
-                row[f"{arm}_paid_receipts"] = (int(side.paid_receipts.sum()) if len(side)
-                    and side.paid_receipts.notna().all() else None)
-            if not e4:
-                instances = part.drop_duplicates("instance_id")
-                capacity_known = (len(instances) > 0 and instances.capacity_adequate.notna().all())
-                row["capacity_status"] = ("adequate" if instances.capacity_adequate.eq(True).all()
-                    else "constrained") if capacity_known else "missing"
-                treatment = part[part.arm.eq("treatment")]
-                discount_known = (len(treatment) > 0 and treatment.discounted_sales.notna().all()
-                                  and treatment.off_rate_sales.notna().all())
-                row["discounted_sales"] = (int(treatment.discounted_sales.sum())
-                                           if discount_known else None)
-                row["off_rate_sales"] = (int(treatment.off_rate_sales.sum())
-                                         if discount_known else None)
-                row["discount_status"] = ("verified_discounted_sales" if discount_known
-                    and row["discounted_sales"] > 0 and row["off_rate_sales"] == 0
-                    and treatment.declared_discount_rate.map(lambda x: Decimal(str(x)))
-                    .eq(Decimal("0.20")).all() else "not_verified")
-                if component == "window" and gate == "supported":
-                    if row["capacity_status"] != "adequate":
-                        row["status"] = "capacity_not_demonstrated"
-                    elif row["discount_status"] != "verified_discounted_sales":
-                        row["status"] = "discount_not_demonstrated"
+            if component != previous_component:
+                part = group[group.component_type.isin(["window", "adjacent"])] if (
+                    component == "two_window") else group[group.component_type.eq(component)]
+                support, nt, nc, gt, gc = _support_matched(part)
+                gate = "supported" if valid_inventory else "warehouse_scope_unsupported"
+                if gate == "supported":
+                    if component == "two_window":
+                        for c in ("window", "adjacent"):
+                            gate = component_gates[c]
+                            if gate != "supported":
+                                break
+                    else:
+                        gate = _gate(part, receipt_gate=e4 and component != "placebo", support=support)
+                        # Cache the component gate before the scope-specific inventory check.
+                        component_gates[component] = gate
+                if gate == "supported":
+                    if not set(required.instance_id) <= set(part.loc[part.arm.eq("treatment"),
+                                                                      "instance_id"].unique()):
+                        gate = "missing_treatment_measurement"
+                row = dict(key, effect_code="E4" if e4 else "E5", component_type=component,
+                           treatment_sailings=nt, control_sailings=nc,
+                           independent_sailings=part.sailing_key.nunique(),
+                           treated_eligible_assignments=gt, control_eligible_assignments=gc,
+                           measurement_rows=len(part), covered_rows=int(part.measurement_complete.sum()),
+                           status=gate, observed=None, counterfactual=None, estimate=None,
+                           lower=None, upper=None)
+                for arm in ("treatment", "control"):
+                    side = part.loc[part.arm.eq(arm), "paid_receipts"]
+                    row[f"{arm}_paid_receipts"] = (int(side.sum()) if len(side)
+                        and side.notna().all() else None)
+                if not e4:
+                    instances = part[["instance_id", "capacity_adequate"]].drop_duplicates("instance_id")
+                    capacity_known = (len(instances) > 0 and instances.capacity_adequate.notna().all())
+                    row["capacity_status"] = ("adequate" if instances.capacity_adequate.eq(True).all()
+                        else "constrained") if capacity_known else "missing"
+                    treatment = part.loc[part.arm.eq("treatment"), [
+                        "discounted_sales", "off_rate_sales", "declared_discount_rate",
+                    ]]
+                    discount_known = (len(treatment) > 0 and treatment.discounted_sales.notna().all()
+                                      and treatment.off_rate_sales.notna().all())
+                    row["discounted_sales"] = (int(treatment.discounted_sales.sum())
+                                               if discount_known else None)
+                    row["off_rate_sales"] = (int(treatment.off_rate_sales.sum())
+                                             if discount_known else None)
+                    row["discount_status"] = ("verified_discounted_sales" if discount_known
+                        and row["discounted_sales"] > 0 and row["off_rate_sales"] == 0
+                        and all(Decimal(str(x)) == Decimal("0.20")
+                                for x in treatment.declared_discount_rate.unique()) else "not_verified")
+                    if component == "window" and gate == "supported":
+                        if row["capacity_status"] != "adequate":
+                            row["status"] = "capacity_not_demonstrated"
+                        elif row["discount_status"] != "verified_discounted_sales":
+                            row["status"] = "discount_not_demonstrated"
+                base_row = row
+                previous_component = component
+            row = dict(base_row, outcome=outcome,
+                       estimand="ratio" if as_ratio else "incremental_total",
+                       denominator_basis="eligible_guest" if per_guest else "assignment_unit")
             if row["status"] == "supported" and support:
                 result = _contrast(part, outcome, per_guest=per_guest, as_ratio=as_ratio)
                 if result is None:
