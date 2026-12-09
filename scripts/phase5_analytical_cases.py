@@ -27,16 +27,31 @@ def load_import(root):
     return result
 
 
+def dax_literal(v):
+    if v is None:
+        return 'BLANK()'
+    if type(v) is bool:
+        return 'TRUE()' if v else 'FALSE()'
+    if isinstance(v, (int, float, Decimal)):
+        return str(v)
+    return dax_string(v)
+
+
 def filter_expression(table,selectors):
     filters=[]
     for col,values in selectors.items():
-        args=','.join('BLANK()' if v is None else dax_string(v) for v in values)
+        args=','.join(dax_literal(v) for v in values)
         filters.append(f"TREATAS({{{args}}}, '{table}'[{col}])")
     return ', '.join(filters)
 
 
-def row_query(case,measure,selectors,table,kind):
-    filters=filter_expression(table,selectors)
+def row_query(case,measure,selectors,table,kind,ship_keys=None,extra=None):
+    expressions=[filter_expression(table,selectors)]
+    if ship_keys is not None:
+        expressions.append(filter_expression('dim_ship',{'ship_key':ship_keys}))
+    for target, values in (extra or {}).items():
+        expressions.append(filter_expression(target,values))
+    filters=', '.join(x for x in expressions if x)
     value=f"'_Measures'[{measure}]"
     if filters:
         value=f'CALCULATE({value}, {filters})'
@@ -51,11 +66,16 @@ def run(root,out):
     out.mkdir(parents=True,exist_ok=False)
     expected=[]
     matrix=[]
-    def add(case,measure,table,selectors,value,kind='number',reason='certified exact row'):
+    ships=sorted(r['ship_key'] for r in data['n01_coverage'] if r['ship_key'] is not None)
+    require(len(ships)==2 and len(set(ships))==2, 'invalid fleet scope')
+    def add(case,measure,table,selectors,value,kind='number',reason='certified exact row',ship_keys=None,extra=None):
+        if ship_keys is None:
+            chosen=selectors.get('ship_key',[])
+            ship_keys=chosen if len(chosen)==1 and chosen[0] is not None else ships
         expected.append({'case_id':case,'metric_id':measure,'kind':kind,'is_blank':str(value is None).lower(),
                          'value':'' if value is None else str(value),'status':'expected'})
-        matrix.append({'case_id':case,'metric_id':measure,'table':table,'selectors':selectors,'reason':reason})
-        (out/f'{case}.dax').write_text(row_query(case,measure,selectors,table,kind),encoding='utf-8')
+        matrix.append({'case_id':case,'metric_id':measure,'table':table,'selectors':selectors,'ship_keys':ship_keys,'extra':extra or {},'reason':reason})
+        (out/f'{case}.dax').write_text(row_query(case,measure,selectors,table,kind,ship_keys,extra),encoding='utf-8')
     def selectors(row,keys):
         return {k:[row[k]] for k in keys}
     for i,row in enumerate(data['n01_cross_sell']):
@@ -71,12 +91,17 @@ def run(root,out):
                 add(f'{metric}_{i}',metric,'a_promotion_evaluation',keys,row[col])
             adjacent=[r for r in data['promotion_evaluation'] if all(r[k]==row[k] for k in ('scope_level','ship_key','promotion_key','campaign_key')) and r['component_type'] in ('adjacent','affected_venue')]
             applicable=[r for r in adjacent if r['status']!='not_applicable']
-            if applicable and all(r['incremental_revenue'] is not None for r in applicable):
-                cannibal=-sum(Decimal(r['incremental_revenue']) for r in applicable)
+            if (row['status']=='supported' and len(adjacent)==2 and applicable
+                    and all(r['status']=='supported' and r['counterfactual_net_revenue'] is not None
+                            and r['observed_net_revenue'] is not None for r in applicable)):
+                cannibal=sum(Decimal(str(r['counterfactual_net_revenue']))-Decimal(str(r['observed_net_revenue']))
+                            for r in applicable)
             else:
                 # No comparable displaced scope is not evidence of measured zero.
                 cannibal=None
-            add(f'cannibalisation_{i}','cannibalisation','a_promotion_evaluation',keys,cannibal,reason='signed adjacent/affected components; confirm selector with Agent 5.1')
+            add(f'cannibalisation_{i}','cannibalisation','a_promotion_evaluation',
+                {k:v for k,v in keys.items() if k!='component_type'},cannibal,
+                reason='signed disjoint applicable components; all-not-applicable BLANK')
     for i,row in enumerate(data['forecast_next_quarter']):
         keys=selectors(row,['ship_key','month'])
         for metric,col in [('forecast_revenue','forecast_revenue'),('forecast_lower','lower'),('forecast_upper','upper')]:
@@ -86,11 +111,25 @@ def run(root,out):
         for metric,col in [('forecast_revenue','forecast_revenue'),('forecast_lower','lower'),('forecast_upper','upper')]:
             val=sum(Decimal(str(r[col])) for r in rows) if metric=='forecast_revenue' else None
             add(f'{metric}_fleet_{month}',metric,'a_forecast_next_quarter',{'month':[month]},val,reason='additive point only; never sum bands')
+    # Explicit incompatible ship selection and unsupported external dimensions.
+    sample=next(r for r in data['n01_cross_sell'] if r['ship_key'] is not None)
+    k=selectors(sample,['ship_key','first_center','second_center'])
+    add('cross_sell_incompatible_ship','cross_sell_rate','a_n01_cross_sell',k,None,
+        ship_keys=[x for x in ships if x!=sample['ship_key']])
+    add('cross_sell_fleet_ship_row','cross_sell_rate','a_n01_cross_sell',k,None,ship_keys=ships)
+    add('cross_sell_ambiguous','cross_sell_rate','a_n01_cross_sell',{'ship_key':[None]},None)
+    add('cross_sell_no_row','cross_sell_rate','a_n01_cross_sell',{'first_center':['__absent__']},None)
+    add('cross_sell_unsupported_date','cross_sell_rate','a_n01_cross_sell',k,None,
+        extra={'dim_date':{'date_key':['2025-01-01']}})
+    forecast=next(iter(data['forecast_next_quarter']))
+    add('forecast_band_fleet_with_local_ship','forecast_lower','a_forecast_next_quarter',
+        selectors(forecast,['ship_key','month']),None,ship_keys=ships,
+        reason='fleet context cannot become ship-only interval via disconnected filter')
     # Dependency-blocked metrics remain explicitly blank until a matched conversion outcome exists.
     for metric in ('incremental_conversion','incremental_conversion_count'):
         add(metric+'_blocked',metric,'a_promotion_evaluation',{},None,reason='no certified matched conversion counterfactual')
     write_expected(out,expected)
-    (out/'analytical_matrix.json').write_text(json.dumps({'cases':matrix,'blocked':['Generic analytical_point_estimate/lower/upper/status variants require Agent 5.1 exact per-export selector contract.','Cannibalisation full-scope selector requires joint confirmation.']},indent=2),encoding='utf-8')
+    (out/'analytical_matrix.json').write_text(json.dumps({'cases':matrix,'blocked':['M01/M02 remain BLANK until supplementary contract is accepted and model integrated.','Cannibalisation all-not-applicable must be BLANK; model correction required.','Forecast band requires exactly one selected ship dimension.']},indent=2),encoding='utf-8')
     print(f'{len(expected)} expected analytical cases; no native DAX executed')
 
 

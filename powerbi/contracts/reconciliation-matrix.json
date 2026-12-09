@@ -269,12 +269,12 @@
     "incremental_conversion": {
       "comparison_kind": "number",
       "oracle": "accepted_json",
-      "source_status": "governed_blank_no_certified_counterfactual"
+      "source_status": "supplementary_proposed_native_pending; current model BLANK until approved integration"
     },
     "incremental_conversion_count": {
       "comparison_kind": "number",
       "oracle": "accepted_json",
-      "source_status": "governed_blank_no_certified_counterfactual"
+      "source_status": "supplementary_proposed_native_pending; current model BLANK until approved integration"
     },
     "cross_sell_rate": {
       "comparison_kind": "number",
@@ -289,7 +289,7 @@
     "cannibalisation": {
       "comparison_kind": "number",
       "oracle": "accepted_json",
-      "source_status": "authored_selector_confirmation_required"
+      "source_status": "corrected independent signed components; all-not-applicable BLANK; model correction required"
     },
     "incremental_net_revenue": {
       "comparison_kind": "number",
@@ -324,22 +324,22 @@
     "analytical_point_estimate": {
       "comparison_kind": "number",
       "oracle": "accepted_json",
-      "source_status": "blocked_final_export_specific_selector_contract"
+      "source_status": "mapped to promotion_measurement; native pending"
     },
     "analytical_lower": {
       "comparison_kind": "number",
       "oracle": "accepted_json",
-      "source_status": "blocked_final_export_specific_selector_contract"
+      "source_status": "mapped to promotion_measurement; native pending"
     },
     "analytical_upper": {
       "comparison_kind": "number",
       "oracle": "accepted_json",
-      "source_status": "blocked_final_export_specific_selector_contract"
+      "source_status": "mapped to promotion_measurement; native pending"
     },
     "analytical_status": {
       "comparison_kind": "text",
       "oracle": "accepted_json",
-      "source_status": "blocked_final_export_specific_selector_contract"
+      "source_status": "mapped to promotion_measurement; native pending"
     }
   },
   "tolerance": {
@@ -398,5 +398,9 @@
   ],
   "native_status": "not_run",
   "runtime_case_generator": "scripts/phase5_oracle.py",
-  "analytical_case_generator": "scripts/phase5_analytical_cases.py"
+  "analytical_case_generator": "scripts/phase5_analytical_cases.py",
+  "readout_case_generator": "scripts/phase5_readout_cases.py",
+  "rls_count_comparator": "scripts/phase5_rls_compare.py",
+  "supplementary_conversion_case_generator": "scripts/phase5_conversion_cases.py",
+  "model_reference": "b22413edbfcf3ccbfe1e6134de2fb3a2a1682f1a"
 }
