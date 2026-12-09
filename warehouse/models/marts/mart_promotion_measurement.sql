@@ -19,69 +19,107 @@ with instances as (
         i.promotion_id, i.effect_code, i.operational_date, i.day_start
     from {{ ref('int_promotion_members') }} m
     join instances i using (instance_id)
-), treated_windows as (
-    select distinct i.sailing_id, i.venue_id, i.window_start_at, i.window_end_at
+), treated_instances as (
+    select distinct instance_id
+    from {{ ref('int_promotion_members') }}
+    where arm = 'treatment'
+), treated_periods as (
+    -- Include declared treatment windows and known displacement components.
+    -- A null venue is conservatively treated as a sailing-wide restriction.
+    select i.sailing_id, i.venue_id, i.window_start_at as start_at, i.window_end_at as end_at
     from {{ ref('int_promotion_instances') }} i
-    join {{ ref('int_promotion_members') }} m using (instance_id)
-    where m.arm = 'treatment'
+    join treated_instances t using (instance_id)
+    union
+    select c.sailing_id, c.venue_id, c.start_at, c.end_at
+    from {{ ref('int_promotion_components') }} c
+    join treated_instances t using (instance_id)
+), treatment_ranges as (
+    select sailing_id, venue_id, range_agg(tstzrange(start_at, end_at, '[)')) as periods
+    from treated_periods
+    group by 1,2
 ), regular as (
     select m.*, c.component_id, c.component_type, c.venue_id as measure_venue_id,
         c.start_at, c.end_at, m.operational_date as measure_date,
-        true as period_available, false as whole_day
+        true as period_available, false as whole_day, null::boolean as period_untreated
     from members m
     join {{ ref('int_promotion_components') }} c using (instance_id)
+), bar_candidates as (
+    -- Compute the same fixed noon window once per instance, not per guest.
+    select i.instance_id, i.day_start + interval '12 hours' as start_at,
+        i.day_start + interval '14 hours' as end_at,
+        not (coalesce(v.periods && tstzrange(i.day_start+interval '12 hours',
+            i.day_start+interval '14 hours','[)'), false)
+            or coalesce(s.periods && tstzrange(i.day_start+interval '12 hours',
+            i.day_start+interval '14 hours','[)'), false)) as untreated
+    from instances i
+    left join treatment_ranges v on v.sailing_id=i.sailing_id and v.venue_id=i.venue_id
+    left join treatment_ranges s on s.sailing_id=i.sailing_id and s.venue_id is null
+    where i.effect_code='E4'
 ), bar_placebo as (
     select m.*, 'placebo'::text as component_id, 'placebo'::text as component_type,
-        m.venue_id as measure_venue_id, m.day_start + interval '12 hours' as start_at,
-        m.day_start + interval '14 hours' as end_at, m.operational_date as measure_date,
-        not exists (
-            select 1 from treated_windows w where w.sailing_id=m.sailing_id
-                and w.venue_id=m.venue_id and w.window_start_at<m.day_start+interval '14 hours'
-                and w.window_end_at>m.day_start+interval '12 hours'
-        ) as period_available, false as whole_day
-    from members m where m.promotion_id='happy_hour'
+        m.venue_id as measure_venue_id, d.start_at, d.end_at, m.operational_date as measure_date,
+        d.untreated and coalesce(d.end_at<=m.assigned_at, false) as period_available,
+        false as whole_day, d.untreated as period_untreated
+    from members m join bar_candidates d using (instance_id)
+), sea_days as (
+    select sailing_id, operational_date,
+        (operational_date::timestamp
+            - local_utc_offset_minutes*interval '1 minute') at time zone 'UTC' as start_at,
+        ((operational_date+1)::timestamp
+            - local_utc_offset_minutes*interval '1 minute') at time zone 'UTC' as end_at
+    from {{ ref('stg_itinerary_days') }}
+    where day_type='sea' and eligible_cruise_day and local_utc_offset_minutes is not null
+), spa_candidates as (
+    -- Filter treatment overlap at instance/day grain before expanding to members.
+    select i.instance_id, d.operational_date, d.start_at, d.end_at
+    from instances i
+    join sea_days d on d.sailing_id=i.sailing_id and d.operational_date<i.operational_date
+    left join treatment_ranges v on v.sailing_id=i.sailing_id and v.venue_id=i.venue_id
+    left join treatment_ranges s on s.sailing_id=i.sailing_id and s.venue_id is null
+    where i.effect_code='E5'
+        and not coalesce(v.periods && tstzrange(d.start_at,d.end_at,'[)'), false)
+        and not coalesce(s.periods && tstzrange(d.start_at,d.end_at,'[)'), false)
+), spa_member_date as (
+    -- One set-based grouped maximum per eligible member. The complete day
+    -- must precede that member's own assignment; no outcome selects the day.
+    select m.instance_id, m.guest_id, max(d.operational_date) as measure_date
+    from members m
+    join {{ ref('int_guest_sailing') }} g on g.sailing_id=m.sailing_id and g.guest_id=m.guest_id
+    join spa_candidates d on d.instance_id=m.instance_id
+        and d.operational_date>=g.eligible_from and d.operational_date<g.eligible_to_exclusive
+        and d.end_at<=m.assigned_at
+    where m.effect_code='E5' and g.eligible
+    group by 1,2
 ), spa_placebo as (
     select m.*, 'placebo'::text as component_id, 'placebo'::text as component_type,
         m.venue_id as measure_venue_id, d.start_at, d.end_at, d.operational_date as measure_date,
-        d.operational_date is not null as period_available, true as whole_day
+        d.operational_date is not null as period_available, true as whole_day,
+        d.operational_date is not null as period_untreated
     from members m
-    join {{ ref('int_guest_sailing') }} g on g.sailing_id=m.sailing_id and g.guest_id=m.guest_id
-    left join lateral (
-        select x.operational_date,
-            (x.operational_date::timestamp
-                - x.local_utc_offset_minutes*interval '1 minute') at time zone 'UTC' as start_at,
-            ((x.operational_date+1)::timestamp
-                - x.local_utc_offset_minutes*interval '1 minute') at time zone 'UTC' as end_at
-        from {{ ref('stg_itinerary_days') }} x
-        where x.sailing_id=m.sailing_id and x.day_type='sea' and x.eligible_cruise_day
-            and x.operational_date<m.operational_date and g.eligible
-            and x.operational_date>=g.eligible_from
-            and x.operational_date<g.eligible_to_exclusive
-            and not exists (
-                select 1 from treated_windows w where w.sailing_id=x.sailing_id
-                    and w.venue_id=m.venue_id
-                    and w.window_start_at < (((x.operational_date+1)::timestamp
-                        - x.local_utc_offset_minutes*interval '1 minute') at time zone 'UTC')
-                    and w.window_end_at > ((x.operational_date::timestamp
-                        - x.local_utc_offset_minutes*interval '1 minute') at time zone 'UTC')
-            )
-        order by x.operational_date desc limit 1
-    ) d on true
+    left join spa_member_date x on x.instance_id=m.instance_id and x.guest_id=m.guest_id
+    left join spa_candidates d on d.instance_id=x.instance_id and d.operational_date=x.measure_date
     where m.effect_code='E5'
 ), periods as (
     select * from regular union all select * from bar_placebo union all select * from spa_placebo
+), unknown_hours as (
+    -- Preaggregate missing-hour evidence once at sailing/venue/service-day grain.
+    select distinct sailing_id, venue_id, service_date, true as missing_hour
+    from {{ ref('int_recognized_financial') }}
+    where service_at is null
 ), coverage as (
     select p.*,
-        p.period_available and not exists (
-            select 1 from {{ ref('int_recognized_financial') }} u
-            where u.sailing_id=p.sailing_id and u.venue_id=p.measure_venue_id
-                and u.service_date=p.measure_date and u.service_at is null and not p.whole_day
-        ) as measurement_complete
+        p.period_available and (p.whole_day or u.missing_hour is null) as measurement_complete
     from periods p
+    left join unknown_hours u on u.sailing_id=p.sailing_id and u.venue_id=p.measure_venue_id
+        and u.service_date=p.measure_date and not p.whole_day
 ), unit_coverage as (
     select instance_id, assignment_unit_id, component_id, component_type,
         count(*) as eligible_guests, count(*) filter (where measurement_complete) as covered_guests,
         bool_and(measurement_complete) as measurement_complete,
+        bool_and(coalesce(end_at<=assigned_at,false))
+            filter (where component_type='placebo') as placebo_preassignment_complete,
+        bool_and(coalesce(period_untreated,false))
+            filter (where component_type='placebo') as placebo_untreated_complete,
         min(measure_date) as first_measure_date, max(measure_date) as last_measure_date
     from coverage group by 1,2,3,4
 ), redemption_links as (
@@ -128,7 +166,8 @@ with instances as (
 ), unit_measure as (
     select u.instance_id, u.assignment_unit_id as evaluation_unit_id,
         u.component_id, u.component_type, u.eligible_guests, u.covered_guests,
-        u.measurement_complete, u.first_measure_date, u.last_measure_date,
+        u.measurement_complete, u.placebo_preassignment_complete, u.placebo_untreated_complete,
+        u.first_measure_date, u.last_measure_date,
         case when u.measurement_complete then a.paid_purchases end as paid_purchases,
         case when u.measurement_complete then a.paid_receipts end as paid_receipts,
         case when u.measurement_complete then a.paid_units end as paid_units,

@@ -43,6 +43,10 @@ sale lines, eligible denominator, capacity and discount evidence, and the
 most recent prior eligible untreated sea-day same-venue Spa placebo per
 assigned guest. Unknown service time invalidates hourly attribution, and a
 missing untreated sea-day invalidates that member's placebo coverage.
+Both placebo periods must finish no later than each member's recorded assignment
+instant and avoid known treatment windows and displacement components. The
+mart records explicit preassignment and untreated completeness flags; a failed
+or unproven condition suppresses the entire unit's placebo amounts.
 For E4, both arms must have 200 observed receipts in each window and the
 matched control baseline scaled to treated units must also have 200.
 E5 standardizes control outcomes to treated eligible guest counts within

@@ -147,6 +147,32 @@ residual cents; adjacent and affected-venue cost is zero. Contribution margin
 uses actual net revenue less recognized COGS and other variable costs, then
 incremental execution cost once in promotion evaluation only.
 
+### Phase 4.2 supporting analytical relations
+
+The read-only publication allowlist contains exactly 41 analytical relations:
+19 dimensions, 9 facts, and 13 supporting marts (including the PCD aggregate).
+The following two additions are supporting evidence, not new contracted facts
+or new schema grants.
+
+| Supporting mart | Grain | Invariants and scope |
+|---|---|---|
+| `mart_financial_recognition_vintage` | ship_key × service month (`month`) × recorded availability month (`available_month`) | Signed exact-cent USD recognition changes from authoritative lifecycle/posting records. Accumulate only through an origin; an original delivered sale activates after recorded event, posting, service and outcome availability; linked refunds/adjustments inherit original service attribution. A subsequent void reverses recognition at its own availability, never retrospectively at an earlier origin. Final sum ties exactly to recognized transaction revenue by ship/month. Reconstructed availability is not an archive of unrecorded source revisions. |
+| `mart_promotion_measurement` | instance_id × evaluation_unit_id × component_id | Assignment identity, arms, comparable strata and full eligible denominator retained, including zero paid outcomes. Paid sale lines, distinct receipts, units, service revenue, promotion-linked discount and capacity evidence are reported without deducting execution cost again. Missing attribution or incomplete placebo coverage suppresses measurement amounts, not the denominator. |
+
+The E4 placebo uses the same venue, local 12:00–14:00 on the declared day.
+E5 selects the most recent eligible untreated earlier sea day for each
+assigned guest, using the recorded operational-day UTC offset. Both periods
+must end no later than the member's recorded assignment instant (half-open
+intervals); a null assignment or unproven prior day is unsupported.
+Any overlapping known treatment window or displacement component at the
+venue, including a sailing-wide restriction, disqualifies the period.
+Assignment-unit placebo evidence is complete only if every member satisfies
+both temporal and untreated checks; the two explicit completeness flags
+retain these diagnostics. Known zero activity is not missing evidence.
+The dedicated reconciliation tests check unit grain, denominators, null
+semantics, timing and final-vintage financial totals. Statistical thresholds
+and clustered uncertainty are enforced in the analytical layer.
+
 The eight report page exposures and statistical analysis exposure describe
 planned dependencies; they do not claim notebook or BI delivery. Product,
 venue and promotion labels and fleet-only controls require the same RLS scope

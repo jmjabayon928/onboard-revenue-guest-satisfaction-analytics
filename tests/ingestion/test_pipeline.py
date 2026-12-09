@@ -144,9 +144,10 @@ def test_explicit_supporting_mart_allowlist(tmp_path):
         "mart_promotion_labels", "mart_sailing_day_context", "mart_venue_operations",
         "mart_financial_posting_daily", "mart_budget_reconciliation", "mart_warehouse_quality",
         "mart_promotion_assignment_observations", "mart_promotion_comparison_status",
+        "mart_financial_recognition_vintage", "mart_promotion_measurement",
     }
     assert {name for name in pipeline.published_relations() if name.startswith("mart_")} == allowed
-    assert len(pipeline.published_relations()) == 39
+    assert len(pipeline.published_relations()) == 41
     manifest, results = fake_artifacts(tmp_path)
     key = "model.aurelia.mart_warehouse_quality"
     del manifest["nodes"][key]

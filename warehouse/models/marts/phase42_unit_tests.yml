@@ -331,6 +331,94 @@
               "day_type": "sea",
               "weekday": 1,
               "local_start_hour": 9
+            },
+            {
+              "instance_id": "early",
+              "promotion_id": "happy_hour",
+              "sailing_id": "se",
+              "ship_id": "h",
+              "venue_id": "bar",
+              "promotion_key": "happy_hour",
+              "campaign_key": "happy_hour",
+              "sailing_key": "se",
+              "ship_key": "h",
+              "operational_date": "2025-08-04",
+              "local_utc_offset_minutes": 120,
+              "window_start_at": "2025-08-04T14:00:00Z",
+              "window_end_at": "2025-08-04T16:00:00Z",
+              "evaluation_end_at": "2025-08-04T18:00:00Z",
+              "assignment_unit": "venue_time",
+              "itinerary_id": "itin",
+              "season_group": "ordinary",
+              "day_type": "sea",
+              "weekday": 1,
+              "local_start_hour": 16
+            },
+            {
+              "instance_id": "overlap",
+              "promotion_id": "happy_hour",
+              "sailing_id": "so",
+              "ship_id": "h",
+              "venue_id": "bar",
+              "promotion_key": "happy_hour",
+              "campaign_key": "happy_hour",
+              "sailing_key": "so",
+              "ship_key": "h",
+              "operational_date": "2025-08-04",
+              "local_utc_offset_minutes": 120,
+              "window_start_at": "2025-08-04T14:00:00Z",
+              "window_end_at": "2025-08-04T16:00:00Z",
+              "evaluation_end_at": "2025-08-04T18:00:00Z",
+              "assignment_unit": "venue_time",
+              "itinerary_id": "itin",
+              "season_group": "ordinary",
+              "day_type": "sea",
+              "weekday": 1,
+              "local_start_hour": 16
+            },
+            {
+              "instance_id": "unknown",
+              "promotion_id": "happy_hour",
+              "sailing_id": "su",
+              "ship_id": "h",
+              "venue_id": "bar",
+              "promotion_key": "happy_hour",
+              "campaign_key": "happy_hour",
+              "sailing_key": "su",
+              "ship_key": "h",
+              "operational_date": "2025-08-04",
+              "local_utc_offset_minutes": 120,
+              "window_start_at": "2025-08-04T14:00:00Z",
+              "window_end_at": "2025-08-04T16:00:00Z",
+              "evaluation_end_at": "2025-08-04T18:00:00Z",
+              "assignment_unit": "venue_time",
+              "itinerary_id": "itin",
+              "season_group": "ordinary",
+              "day_type": "sea",
+              "weekday": 1,
+              "local_start_hour": 16
+            },
+            {
+              "instance_id": "noon_offer",
+              "promotion_id": "other",
+              "sailing_id": "so",
+              "ship_id": "h",
+              "venue_id": "bar",
+              "promotion_key": "other",
+              "campaign_key": "other",
+              "sailing_key": "so",
+              "ship_key": "h",
+              "operational_date": "2025-08-04",
+              "local_utc_offset_minutes": 120,
+              "window_start_at": "2025-08-04T11:00:00Z",
+              "window_end_at": "2025-08-04T12:00:00Z",
+              "evaluation_end_at": "2025-08-04T12:00:00Z",
+              "assignment_unit": "venue_time",
+              "itinerary_id": "itin",
+              "season_group": "ordinary",
+              "day_type": "sea",
+              "weekday": 1,
+              "local_start_hour": 13
             }
           ]
         },
@@ -381,7 +469,7 @@
               "assignment_unit_id": "u",
               "arm": "treatment",
               "assignment_method": "randomized",
-              "assigned_at": "2025-08-02T08:00:00Z"
+              "assigned_at": "2025-08-04T12:00:00Z"
             },
             {
               "instance_id": "b",
@@ -391,7 +479,7 @@
               "assignment_unit_id": "u",
               "arm": "treatment",
               "assignment_method": "randomized",
-              "assigned_at": "2025-08-02T08:00:00Z"
+              "assigned_at": "2025-08-04T12:00:00Z"
             },
             {
               "instance_id": "p",
@@ -401,7 +489,7 @@
               "assignment_unit_id": "g3",
               "arm": "treatment",
               "assignment_method": "randomized",
-              "assigned_at": "2025-08-02T08:00:00Z"
+              "assigned_at": "2025-08-05T08:00:00Z"
             },
             {
               "instance_id": "p",
@@ -411,7 +499,7 @@
               "assignment_unit_id": "g4",
               "arm": "control",
               "assignment_method": "randomized",
-              "assigned_at": "2025-08-02T08:00:00Z"
+              "assigned_at": "2025-08-05T08:00:00Z"
             },
             {
               "instance_id": "block",
@@ -421,7 +509,67 @@
               "assignment_unit_id": "g3",
               "arm": "treatment",
               "assignment_method": "randomized",
-              "assigned_at": "2025-08-02T08:00:00Z"
+              "assigned_at": "2025-08-04T08:00:00Z"
+            },
+            {
+              "instance_id": "early",
+              "sailing_id": "se",
+              "guest_id": "ge",
+              "guest_key": "ge",
+              "assignment_unit_id": "early",
+              "arm": "treatment",
+              "assignment_method": "randomized",
+              "assigned_at": "2025-08-04T11:59:59Z"
+            },
+            {
+              "instance_id": "overlap",
+              "sailing_id": "so",
+              "guest_id": "go",
+              "guest_key": "go",
+              "assignment_unit_id": "overlap",
+              "arm": "treatment",
+              "assignment_method": "randomized",
+              "assigned_at": "2025-08-04T12:00:00Z"
+            },
+            {
+              "instance_id": "unknown",
+              "sailing_id": "su",
+              "guest_id": "gu",
+              "guest_key": "gu",
+              "assignment_unit_id": "unknown",
+              "arm": "treatment",
+              "assignment_method": "randomized",
+              "assigned_at": "2025-08-04T12:00:00Z"
+            },
+            {
+              "instance_id": "noon_offer",
+              "sailing_id": "so",
+              "guest_id": "gn",
+              "guest_key": "gn",
+              "assignment_unit_id": "noon",
+              "arm": "treatment",
+              "assignment_method": "randomized",
+              "assigned_at": "2025-08-04T10:00:00Z"
+            },
+            {
+              "instance_id": "p",
+              "sailing_id": "sp",
+              "guest_id": "g5",
+              "guest_key": "g5",
+              "assignment_unit_id": "g5",
+              "arm": "control",
+              "assignment_method": "randomized",
+              "assigned_at": "2025-08-04T00:00:00Z"
+            },
+            {
+              "instance_id": "p",
+              "sailing_id": "sp",
+              "guest_id": "g6",
+              "guest_key": "g6",
+              "assignment_unit_id": "g6",
+              "arm": "control",
+              "assignment_method": "randomized",
+              "assigned_at": "2025-08-03T12:00:00Z"
             }
           ]
         },
@@ -463,6 +611,69 @@
               "component_type": "window",
               "start_at": "2025-08-04T09:00:00Z",
               "end_at": "2025-08-04T17:00:00Z"
+            },
+            {
+              "instance_id": "early",
+              "sailing_id": "se",
+              "venue_id": "bar",
+              "component_id": "window",
+              "component_type": "window",
+              "start_at": "2025-08-04T14:00:00Z",
+              "end_at": "2025-08-04T16:00:00Z"
+            },
+            {
+              "instance_id": "early",
+              "sailing_id": "se",
+              "venue_id": "bar",
+              "component_id": "adjacent",
+              "component_type": "adjacent",
+              "start_at": "2025-08-04T16:00:00Z",
+              "end_at": "2025-08-04T18:00:00Z"
+            },
+            {
+              "instance_id": "overlap",
+              "sailing_id": "so",
+              "venue_id": "bar",
+              "component_id": "window",
+              "component_type": "window",
+              "start_at": "2025-08-04T14:00:00Z",
+              "end_at": "2025-08-04T16:00:00Z"
+            },
+            {
+              "instance_id": "overlap",
+              "sailing_id": "so",
+              "venue_id": "bar",
+              "component_id": "adjacent",
+              "component_type": "adjacent",
+              "start_at": "2025-08-04T16:00:00Z",
+              "end_at": "2025-08-04T18:00:00Z"
+            },
+            {
+              "instance_id": "unknown",
+              "sailing_id": "su",
+              "venue_id": "bar",
+              "component_id": "window",
+              "component_type": "window",
+              "start_at": "2025-08-04T14:00:00Z",
+              "end_at": "2025-08-04T16:00:00Z"
+            },
+            {
+              "instance_id": "unknown",
+              "sailing_id": "su",
+              "venue_id": "bar",
+              "component_id": "adjacent",
+              "component_type": "adjacent",
+              "start_at": "2025-08-04T16:00:00Z",
+              "end_at": "2025-08-04T18:00:00Z"
+            },
+            {
+              "instance_id": "noon_offer",
+              "sailing_id": "so",
+              "venue_id": "bar",
+              "component_id": "window",
+              "component_type": "window",
+              "start_at": "2025-08-04T11:00:00Z",
+              "end_at": "2025-08-04T12:00:00Z"
             }
           ]
         },
@@ -481,6 +692,20 @@
               "guest_id": "g4",
               "eligible": true,
               "eligible_from": "2025-08-05",
+              "eligible_to_exclusive": "2025-08-06"
+            },
+            {
+              "sailing_id": "sp",
+              "guest_id": "g5",
+              "eligible": true,
+              "eligible_from": "2025-08-02",
+              "eligible_to_exclusive": "2025-08-06"
+            },
+            {
+              "sailing_id": "sp",
+              "guest_id": "g6",
+              "eligible": true,
+              "eligible_from": "2025-08-02",
               "eligible_to_exclusive": "2025-08-06"
             }
           ]
@@ -682,6 +907,22 @@
               "gross_sales": "99.00",
               "discount_amount": "0.00",
               "net_revenue": "99.00"
+            },
+            {
+              "event_id": "unknown_hour",
+              "guest_id": "gu",
+              "sailing_id": "su",
+              "venue_id": "bar",
+              "event_type": "sale",
+              "sale_line_id": "unknown_hour",
+              "receipt_id": "unknown_hour",
+              "service_date": "2025-08-04",
+              "service_at": null,
+              "purchase_at": "2025-08-04T14:00:00Z",
+              "quantity": 2,
+              "gross_sales": "10.00",
+              "discount_amount": "0.00",
+              "net_revenue": "10.00"
             }
           ]
         },
@@ -734,7 +975,9 @@
             "last_measure_date": "2025-08-04",
             "discounted_sales": 0,
             "off_rate_sales": 0,
-            "capacity_adequate": null
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
           },
           {
             "instance_id": "b",
@@ -753,7 +996,9 @@
             "last_measure_date": "2025-08-04",
             "discounted_sales": 0,
             "off_rate_sales": 0,
-            "capacity_adequate": null
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
           },
           {
             "instance_id": "b",
@@ -772,7 +1017,9 @@
             "last_measure_date": "2025-08-04",
             "discounted_sales": 0,
             "off_rate_sales": 0,
-            "capacity_adequate": null
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": true,
+            "placebo_untreated_complete": true
           },
           {
             "instance_id": "p",
@@ -791,7 +1038,9 @@
             "last_measure_date": "2025-08-05",
             "discounted_sales": 1,
             "off_rate_sales": 0,
-            "capacity_adequate": true
+            "capacity_adequate": true,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
           },
           {
             "instance_id": "p",
@@ -810,7 +1059,9 @@
             "last_measure_date": "2025-08-05",
             "discounted_sales": 0,
             "off_rate_sales": 0,
-            "capacity_adequate": true
+            "capacity_adequate": true,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
           },
           {
             "instance_id": "p",
@@ -829,7 +1080,9 @@
             "last_measure_date": "2025-08-03",
             "discounted_sales": 0,
             "off_rate_sales": 0,
-            "capacity_adequate": true
+            "capacity_adequate": true,
+            "placebo_preassignment_complete": true,
+            "placebo_untreated_complete": true
           },
           {
             "instance_id": "p",
@@ -848,7 +1101,9 @@
             "last_measure_date": null,
             "discounted_sales": null,
             "off_rate_sales": null,
-            "capacity_adequate": true
+            "capacity_adequate": true,
+            "placebo_preassignment_complete": false,
+            "placebo_untreated_complete": false
           },
           {
             "instance_id": "block",
@@ -867,7 +1122,9 @@
             "last_measure_date": "2025-08-04",
             "discounted_sales": 0,
             "off_rate_sales": 0,
-            "capacity_adequate": null
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
           },
           {
             "instance_id": "block",
@@ -886,7 +1143,282 @@
             "last_measure_date": "2025-08-03",
             "discounted_sales": 0,
             "off_rate_sales": 0,
-            "capacity_adequate": null
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": true,
+            "placebo_untreated_complete": true
+          },
+          {
+            "instance_id": "p",
+            "evaluation_unit_id": "g5",
+            "component_id": "window",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 0,
+            "paid_receipts": 0,
+            "paid_units": 0,
+            "paid_bookings": 0,
+            "net_revenue": "0.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-05",
+            "last_measure_date": "2025-08-05",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": true,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
+          },
+          {
+            "instance_id": "p",
+            "evaluation_unit_id": "g5",
+            "component_id": "placebo",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 0,
+            "paid_receipts": 0,
+            "paid_units": 0,
+            "paid_bookings": 0,
+            "net_revenue": "0.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-03",
+            "last_measure_date": "2025-08-03",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": true,
+            "placebo_preassignment_complete": true,
+            "placebo_untreated_complete": true
+          },
+          {
+            "instance_id": "p",
+            "evaluation_unit_id": "g6",
+            "component_id": "window",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 0,
+            "paid_receipts": 0,
+            "paid_units": 0,
+            "paid_bookings": 0,
+            "net_revenue": "0.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-05",
+            "last_measure_date": "2025-08-05",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": true,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
+          },
+          {
+            "instance_id": "p",
+            "evaluation_unit_id": "g6",
+            "component_id": "placebo",
+            "eligible_guests": 1,
+            "covered_guests": 0,
+            "measurement_complete": false,
+            "paid_purchases": null,
+            "paid_receipts": null,
+            "paid_units": null,
+            "paid_bookings": null,
+            "net_revenue": null,
+            "design_window_valid": true,
+            "first_measure_date": null,
+            "last_measure_date": null,
+            "discounted_sales": null,
+            "off_rate_sales": null,
+            "capacity_adequate": true,
+            "placebo_preassignment_complete": false,
+            "placebo_untreated_complete": false
+          },
+          {
+            "instance_id": "early",
+            "evaluation_unit_id": "early",
+            "component_id": "window",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 0,
+            "paid_receipts": 0,
+            "paid_units": 0,
+            "paid_bookings": 0,
+            "net_revenue": "0.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-04",
+            "last_measure_date": "2025-08-04",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
+          },
+          {
+            "instance_id": "early",
+            "evaluation_unit_id": "early",
+            "component_id": "adjacent",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 0,
+            "paid_receipts": 0,
+            "paid_units": 0,
+            "paid_bookings": 0,
+            "net_revenue": "0.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-04",
+            "last_measure_date": "2025-08-04",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
+          },
+          {
+            "instance_id": "early",
+            "evaluation_unit_id": "early",
+            "component_id": "placebo",
+            "eligible_guests": 1,
+            "covered_guests": 0,
+            "measurement_complete": false,
+            "paid_purchases": null,
+            "paid_receipts": null,
+            "paid_units": null,
+            "paid_bookings": null,
+            "net_revenue": null,
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-04",
+            "last_measure_date": "2025-08-04",
+            "discounted_sales": null,
+            "off_rate_sales": null,
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": false,
+            "placebo_untreated_complete": true
+          },
+          {
+            "instance_id": "overlap",
+            "evaluation_unit_id": "overlap",
+            "component_id": "window",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 0,
+            "paid_receipts": 0,
+            "paid_units": 0,
+            "paid_bookings": 0,
+            "net_revenue": "0.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-04",
+            "last_measure_date": "2025-08-04",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
+          },
+          {
+            "instance_id": "overlap",
+            "evaluation_unit_id": "overlap",
+            "component_id": "adjacent",
+            "eligible_guests": 1,
+            "covered_guests": 1,
+            "measurement_complete": true,
+            "paid_purchases": 0,
+            "paid_receipts": 0,
+            "paid_units": 0,
+            "paid_bookings": 0,
+            "net_revenue": "0.00",
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-04",
+            "last_measure_date": "2025-08-04",
+            "discounted_sales": 0,
+            "off_rate_sales": 0,
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
+          },
+          {
+            "instance_id": "overlap",
+            "evaluation_unit_id": "overlap",
+            "component_id": "placebo",
+            "eligible_guests": 1,
+            "covered_guests": 0,
+            "measurement_complete": false,
+            "paid_purchases": null,
+            "paid_receipts": null,
+            "paid_units": null,
+            "paid_bookings": null,
+            "net_revenue": null,
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-04",
+            "last_measure_date": "2025-08-04",
+            "discounted_sales": null,
+            "off_rate_sales": null,
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": true,
+            "placebo_untreated_complete": false
+          },
+          {
+            "instance_id": "unknown",
+            "evaluation_unit_id": "unknown",
+            "component_id": "window",
+            "eligible_guests": 1,
+            "covered_guests": 0,
+            "measurement_complete": false,
+            "paid_purchases": null,
+            "paid_receipts": null,
+            "paid_units": null,
+            "paid_bookings": null,
+            "net_revenue": null,
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-04",
+            "last_measure_date": "2025-08-04",
+            "discounted_sales": null,
+            "off_rate_sales": null,
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
+          },
+          {
+            "instance_id": "unknown",
+            "evaluation_unit_id": "unknown",
+            "component_id": "adjacent",
+            "eligible_guests": 1,
+            "covered_guests": 0,
+            "measurement_complete": false,
+            "paid_purchases": null,
+            "paid_receipts": null,
+            "paid_units": null,
+            "paid_bookings": null,
+            "net_revenue": null,
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-04",
+            "last_measure_date": "2025-08-04",
+            "discounted_sales": null,
+            "off_rate_sales": null,
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": null,
+            "placebo_untreated_complete": null
+          },
+          {
+            "instance_id": "unknown",
+            "evaluation_unit_id": "unknown",
+            "component_id": "placebo",
+            "eligible_guests": 1,
+            "covered_guests": 0,
+            "measurement_complete": false,
+            "paid_purchases": null,
+            "paid_receipts": null,
+            "paid_units": null,
+            "paid_bookings": null,
+            "net_revenue": null,
+            "design_window_valid": true,
+            "first_measure_date": "2025-08-04",
+            "last_measure_date": "2025-08-04",
+            "discounted_sales": null,
+            "off_rate_sales": null,
+            "capacity_adequate": null,
+            "placebo_preassignment_complete": true,
+            "placebo_untreated_complete": true
           }
         ]
       }

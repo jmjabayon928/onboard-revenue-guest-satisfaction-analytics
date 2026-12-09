@@ -26,6 +26,9 @@ where covered_guests>eligible_guests
     or (not measurement_complete and (net_revenue is not null or paid_receipts is not null
         or paid_bookings is not null))
     or (measurement_complete and (covered_guests<>eligible_guests or paid_purchases<paid_receipts))
+    or (component_type='placebo' and measurement_complete and (
+        placebo_preassignment_complete is distinct from true
+        or placebo_untreated_complete is distinct from true))
 union all
 select instance_id, evaluation_unit_id, component_id from actual
 group by 1,2,3 having count(*)<>1
