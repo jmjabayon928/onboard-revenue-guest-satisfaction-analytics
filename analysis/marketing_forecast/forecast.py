@@ -24,7 +24,7 @@ def metrics(actual, predicted, scale):
 
 
 def vintage(events, index, origin, *, exact=False):
-    """Reconstruct recognized net revenue known through the end of origin month."""
+    """Filter release-recognized events by availability month; not an as-of snapshot."""
     known = events[events.available_month <= origin]
     totals = known.groupby("month").net_revenue.sum().reindex(index, fill_value=0)
     return totals if exact else totals.astype(float)
@@ -67,7 +67,7 @@ def forecast_ship(days, events):
     days["pcd"] = pd.to_numeric(days.pcd)
     days["apcd"] = pd.to_numeric(days.apcd)
     actual = vintage(events, index, events.available_month.max(), exact=True)
-    history = days.assign(net_revenue=actual, revenue_per_pcd=actual.astype(float) / days.pcd,
+    history = days.assign(net_revenue=actual, revenue_per_pcd=actual.astype(float) / days.pcd.replace(0, np.nan),
                           occupancy=days.pcd / days.apcd.replace(0, np.nan))
     history.index.name = "month"
     history = history.reset_index()
@@ -98,6 +98,7 @@ def forecast_ship(days, events):
                     model=model, origin=str(origin), month=str(month), horizon=h + 1,
                     split="holdout" if pos == holdout_origin else "validation",
                     vintage_status="retrospective_recognition_not_certified_as_of",
+                    status="retrospective_not_certified_as_of",
                     training_months=len(train), forecast_yield=yields[h],
                     expected_pcd=expected[h], actual_pcd=days.loc[month, "pcd"],
                     forecast_revenue=estimate, actual_revenue=actual.loc[month],
@@ -111,7 +112,8 @@ def forecast_ship(days, events):
         scores["mase"] = (
             group.scaled_error.mean() if group.scaled_error.notna().all() else None
         )
-        summaries.append(dict(model=model, split=split, n=len(group), **scores))
+        summaries.append(dict(model=model, split=split, n=len(group),
+                              status="retrospective_not_certified_as_of", **scores))
 
     # Seasonal-naive is prespecified, not chosen after observing holdout performance.
     # Calibrate on pre-holdout rolling predictions only, using outcomes available at

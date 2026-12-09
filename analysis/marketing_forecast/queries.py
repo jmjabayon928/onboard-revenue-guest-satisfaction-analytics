@@ -5,7 +5,17 @@ select e.*, l.campaign_channel
 from marts.fct_campaign_exposure e
 join marts.mart_promotion_labels l using (promotion_key, campaign_key)
 """
-OBSERVATIONS = "select * from marts.mart_promotion_assignment_observations"
+OBSERVATIONS = """
+with guest_units as (
+    select instance_id, assignment_unit_id, min(guest_key) as guest_key
+    from marts.fct_campaign_exposure where assignment_unit='guest'
+    group by 1,2 having count(distinct guest_key)=1
+)
+select o.*, g.guest_key
+from marts.mart_promotion_assignment_observations o
+left join guest_units g on g.instance_id=o.instance_id
+    and g.assignment_unit_id=o.evaluation_unit_id
+"""
 COMPONENTS = "select * from marts.fct_promotion_evaluation"
 STATUS = "select * from marts.mart_promotion_comparison_status"
 LABELS = """
@@ -70,16 +80,20 @@ select instance_id, assignment_unit_id as evaluation_unit_id,
 from spend group by 1,2
 """
 OVERLAP = """
+with overlaps as (
+    select distinct e.instance_id, e.guest_key, e.sailing_key
+    from marts.fct_campaign_exposure e
+    join marts.fct_campaign_exposure other on other.guest_key=e.guest_key
+      and other.sailing_key=e.sailing_key and other.instance_id<>e.instance_id
+      and other.arm='treatment' and other.window_start_at<e.window_end_at
+      and e.window_start_at<other.window_end_at
+)
 select e.ship_key, e.promotion_key, e.campaign_key, e.arm,
        count(*) eligible_assignments,
-       count(*) filter (where exists (
-           select 1 from marts.fct_campaign_exposure other
-           where other.guest_key=e.guest_key and other.sailing_key=e.sailing_key
-             and other.instance_id<>e.instance_id and other.arm='treatment'
-             and other.window_start_at<e.window_end_at
-             and e.window_start_at<other.window_end_at
-       )) overlapping_treatment_assignments
-from marts.fct_campaign_exposure e group by 1,2,3,4
+       count(o.instance_id) overlapping_treatment_assignments
+from marts.fct_campaign_exposure e
+left join overlaps o using (instance_id, guest_key, sailing_key)
+group by 1,2,3,4
 """
 # Independent commercial context, not the assignment-specific counterfactual.
 COMMERCIAL_CONTEXT = """

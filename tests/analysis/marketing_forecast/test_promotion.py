@@ -86,3 +86,50 @@ def test_underpowered_and_fleet_scope():
     result, _ = evaluate_promotions(observations, facts, status)
     assert result.incremental_revenue.isna().all()
     assert set(result.scope_level) == {"ship", "fleet"}
+
+
+def test_unmatched_controls_do_not_inflate_independent_support():
+    observations, facts, status = fixture()
+    observations.loc[observations.sailing_key.eq("s47"), "weekday"] = 5
+    result, _ = evaluate_promotions(observations, facts, status)
+    assert result.incremental_revenue.isna().all()
+    assert result.control_sailings.max() == 23
+
+
+def test_unsupported_component_invalidates_full_scope():
+    observations, facts, status = fixture()
+    mask = observations.sailing_key.eq("s47") & observations.component_type.eq("adjacent")
+    observations.loc[mask, "weekday"] = 5
+    result, _ = evaluate_promotions(observations, facts, status)
+    assert result.loc[result.component_type.eq("full_scope"), "incremental_revenue"].isna().all()
+    assert result.loc[result.component_type.eq("window"), "incremental_revenue"].notna().all()
+
+
+def test_empty_scope_has_export_schema():
+    observations, facts, status = fixture()
+    evaluation, diagnostics = evaluate_promotions(observations.iloc[:0], facts.iloc[:0],
+                                                status.iloc[:0])
+    assert evaluation.empty and "incremental_revenue" in evaluation
+    assert diagnostics.empty and "status" in diagnostics
+
+
+def test_guest_support_uses_stable_guest_identity_not_repeated_assignments():
+    from analysis.marketing_forecast.promotion import _support
+
+    rows = []
+    for sailing in range(12):
+        for arm in ("treatment", "control"):
+            for i in range(34):
+                rows.append(dict(
+                    ship_key="ship", promotion_key="p", campaign_key="c", arm=arm,
+                    sailing_key=f"s{sailing}", instance_id=f"i{sailing}",
+                    evaluation_unit_id=f"{arm}-{sailing}-{i}", guest_key=f"{arm}-{i}",
+                    itinerary_id="itinerary", season_group="season", day_type="port",
+                    weekday=1, local_start_hour=12, component_id="window",
+                    assignment_unit="guest", assignment_method="randomized",
+                    eligible_guests=1, window_attribution_complete=True,
+                ))
+    data = pd.DataFrame(rows)
+    assert not _support(data)[0]
+    data["guest_key"] = data.evaluation_unit_id
+    assert _support(data)[0]

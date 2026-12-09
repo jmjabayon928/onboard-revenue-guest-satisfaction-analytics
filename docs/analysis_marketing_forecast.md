@@ -8,7 +8,7 @@ parameters or truth tables are used.
 
 Funnel grain is ship / promotion / campaign / campaign channel / arm.
 Eligible guest-instance-sailing opportunities include unexposed members and
-nonconverters; unique guests are not additive. Rates are ratios (not percent
+nonconverters; unique guests and unique reached guests are not additive. Rates are ratios (not percent
 points). Conversion among reached has its own exposed denominator. Treatment
 and control are not combined. No causal claim is made from funnel differences.
 
@@ -27,15 +27,14 @@ another relevant ship is unsupported.
 The randomized strata reproduce warehouse matching, including instance scope
 for guest randomization. A conservative ship-scope sailing cluster is used
 for dependence, including repeated venue-time opportunities. Minimum 24 independent sailings per arm for cluster assignment; guest assignment
-requires at least 400 eligible assignments and 12 sailings per arm. These are
+requires at least 400 distinct stable guests and 12 sailings per arm. These are
 conservative applications of the approved E4/E5 independent-cluster minima.
 At least two controls per contributing stratum are required. Weighted fixed-
 stratum influence scores use a pooled component-specific contrast and weight
-shared controls by treated/control counts. Scores are summed at sailing before
-2,000 fixed-seed (7301) cluster-score bootstrap resamples. Bounds are approximate;
+shared controls by treated/control counts. Only controls in contributing treated strata count toward support; each component must independently meet support before a full-scope estimate is reported. Scores are summed at sailing before
+2,000 fixed-seed (7301) cluster-score bootstrap resamples. For guest designs, a separate stable-guest cluster distribution is added without subtracting intersection variance, a conservative two-way approximation. Bounds are approximate;
 point estimates retain warehouse cent rounding. Fleet and ship scope are
-computed separately; fleet rows must never be summed with ship rows. Repeated guest dependence across
-sailings, overlapping campaigns and interference remain limitations.
+computed separately; fleet rows must never be summed with ship rows. Other cross-sailing dependence, overlapping campaigns and interference remain limitations.
 Eligible-size SMD is a limited balance diagnostic, not full confounding
 assessment. Prior eligible-day all-venue spend is a negative-control outcome
 only when the day ended before assignment and coverage is complete; exact
