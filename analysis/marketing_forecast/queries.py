@@ -36,3 +36,100 @@ from marts.fct_transaction_line
 group by 1, 2, 3
 order by ship_key, month, available_month
 """
+
+
+# A prior eligible operational day must end before assignment. The placebo
+# measures all-venue prior-day spend, not an exact venue-time pretrend.
+PLACEBO = """
+with instance_day as (
+    select distinct instance_id, operational_date
+    from marts.mart_promotion_assignment_observations
+), eligible as (
+    select e.instance_id, e.assignment_unit_id, e.guest_key, e.sailing_key,
+           g.date_key, e.assigned_at
+    from marts.fct_campaign_exposure e
+    join instance_day i using (instance_id)
+    join marts.fct_guest_cruise_day g on g.guest_key=e.guest_key
+       and g.sailing_key=e.sailing_key and g.date_key=(i.operational_date-1)::text
+    join marts.mart_sailing_day_context d on d.sailing_key=e.sailing_key
+       and d.operational_date=i.operational_date
+    where e.assigned_at >= ((
+        i.operational_date::timestamp - d.local_utc_offset_minutes * interval '1 minute'
+    ) at time zone 'UTC')
+), spend as (
+    select e.instance_id, e.assignment_unit_id, e.guest_key,
+           coalesce(sum(t.net_revenue),0)::numeric(18,2) as prior_revenue
+    from eligible e left join marts.fct_transaction_line t
+      on t.sailing_key=e.sailing_key and t.guest_key=e.guest_key
+      and t.service_date_key=e.date_key and t.event_at < e.assigned_at
+      and t.posting_date_key::date < (e.assigned_at at time zone 'UTC')::date
+    group by 1,2,3
+)
+select instance_id, assignment_unit_id as evaluation_unit_id,
+       count(*) as prior_eligible_guests, sum(prior_revenue) as prior_revenue
+from spend group by 1,2
+"""
+OVERLAP = """
+select e.ship_key, e.promotion_key, e.campaign_key, e.arm,
+       count(*) eligible_assignments,
+       count(*) filter (where exists (
+           select 1 from marts.fct_campaign_exposure other
+           where other.guest_key=e.guest_key and other.sailing_key=e.sailing_key
+             and other.instance_id<>e.instance_id and other.arm='treatment'
+             and other.window_start_at<e.window_end_at
+             and e.window_start_at<other.window_end_at
+       )) overlapping_treatment_assignments
+from marts.fct_campaign_exposure e group by 1,2,3,4
+"""
+# Independent commercial context, not the assignment-specific counterfactual.
+COMMERCIAL_CONTEXT = """
+with day_context as (
+    select *, max(day_number) filter (where day_type='sea')
+       over (partition by sailing_key) as last_sea
+    from marts.mart_sailing_day_context
+), selected as (
+    select t.ship_key, t.sailing_key, t.event_id, t.receipt_id,
+        t.completed_sale_receipt, t.net_revenue, t.quantity,
+        case
+          when r.revenue_center='Bars' and t.hour_key in ('16','17') then 'bar_16_18'
+          when r.revenue_center='Bars' and t.hour_key in ('18','19') then 'bar_18_20'
+          when r.revenue_center='Spa' and d.day_type='port' then 'spa_port_day'
+          when r.revenue_center='Spa' and d.day_type='sea' then 'spa_sea_day'
+          when r.revenue_center='Retail' and d.day_type='sea'
+            and d.day_number=d.last_sea then 'retail_last_sea_day'
+          when r.revenue_center='Retail' and d.day_type='debark'
+            and t.hour_key between '06' and '11' then 'retail_debark_morning'
+        end as window_label
+    from marts.fct_transaction_line t
+    join day_context d on d.sailing_key=t.sailing_key and d.date_key=t.service_date_key
+    join marts.dim_revenue_center r using (revenue_center_key)
+)
+select ship_key, window_label, count(distinct sailing_key) as sailings_with_events,
+       count(distinct (sailing_key, receipt_id)) filter (where completed_sale_receipt)
+           as observed_sale_receipts,
+       sum(quantity) filter (where completed_sale_receipt) as observed_sale_units,
+       sum(net_revenue)::numeric(18,2) as observed_net_revenue
+from selected where window_label is not null group by 1,2
+"""
+SPA_CAPACITY = """
+select o.ship_key, count(distinct o.sailing_key) as sailings,
+       count(*) as operation_records, sum(o.available_capacity) as available_capacity,
+       sum(o.planned_capacity) as planned_capacity,
+       sum(o.reservations_requested) as reservations_requested,
+       sum(o.reservations_fulfilled) as reservations_fulfilled,
+       sum(o.lost_reservations) as lost_reservations
+from marts.mart_venue_operations o
+join marts.dim_venue v using (venue_key)
+join marts.dim_revenue_center r using (revenue_center_key)
+join marts.mart_sailing_day_context d on d.sailing_key=o.sailing_key and d.date_key=o.date_key
+where r.revenue_center='Spa' and d.day_type='port'
+group by o.ship_key
+"""
+VINTAGE_RISK = """
+select ship_key, difference_reason, count(*) as posting_service_day_rows,
+       sum(posting_net_amount)::numeric(18,2) as posting_net_amount,
+       sum(service_net_revenue)::numeric(18,2) as service_net_revenue
+from marts.mart_financial_posting_daily
+where difference_reason in ('voided','outcome_not_known','future_service','never_delivered')
+group by 1,2
+"""

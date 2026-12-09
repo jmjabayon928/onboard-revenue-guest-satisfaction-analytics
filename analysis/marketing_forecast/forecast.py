@@ -23,10 +23,11 @@ def metrics(actual, predicted, scale):
     }
 
 
-def vintage(events, index, origin):
+def vintage(events, index, origin, *, exact=False):
     """Reconstruct recognized net revenue known through the end of origin month."""
     known = events[events.available_month <= origin]
-    return known.groupby("month").net_revenue.sum().reindex(index, fill_value=0).astype(float)
+    totals = known.groupby("month").net_revenue.sum().reindex(index, fill_value=0)
+    return totals if exact else totals.astype(float)
 
 
 def predict(train, horizon, model):
@@ -63,9 +64,11 @@ def forecast_ship(days, events):
         return pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
     index = pd.period_range(days.index.min(), days.index.max(), freq="M")
     days = days.reindex(index)
-    actual = vintage(events, index, events.available_month.max())
-    history = days.assign(net_revenue=actual, revenue_per_pcd=actual / days.pcd,
-                          occupancy=days.pcd / days.apcd)
+    days["pcd"] = pd.to_numeric(days.pcd)
+    days["apcd"] = pd.to_numeric(days.apcd)
+    actual = vintage(events, index, events.available_month.max(), exact=True)
+    history = days.assign(net_revenue=actual, revenue_per_pcd=actual.astype(float) / days.pcd,
+                          occupancy=days.pcd / days.apcd.replace(0, np.nan))
     history.index.name = "month"
     history = history.reset_index()
     history["month"] = history.month.astype(str)
@@ -94,11 +97,12 @@ def forecast_ship(days, events):
                 rows.append(dict(
                     model=model, origin=str(origin), month=str(month), horizon=h + 1,
                     split="holdout" if pos == holdout_origin else "validation",
+                    vintage_status="retrospective_recognition_not_certified_as_of",
                     training_months=len(train), forecast_yield=yields[h],
                     expected_pcd=expected[h], actual_pcd=days.loc[month, "pcd"],
                     forecast_revenue=estimate, actual_revenue=actual.loc[month],
                     mase_scale=scale,
-                    scaled_error=abs(estimate - actual.loc[month]) / scale if scale > 0 else None,
+                    scaled_error=abs(estimate - float(actual.loc[month])) / scale if scale > 0 else None,
                 ))
     backtest = pd.DataFrame(rows)
     summaries = []
@@ -135,6 +139,7 @@ def forecast_ship(days, events):
             forecast_revenue=estimate, lower=estimate - width if width is not None else None,
             upper=estimate + width if width is not None else None,
             uncertainty="empirical_95pct_absolute_error_band_not_calibrated_coverage",
+            vintage_status="retrospective_recognition_not_certified_as_of",
             calibration_n=len(errors), training_months=len(index),
             pcd_method="prior_year_actual_same_month_scenario",
             status="scenario" if width is not None else "scenario_interval_insufficient",

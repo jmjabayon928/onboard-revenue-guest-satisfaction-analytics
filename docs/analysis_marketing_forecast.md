@@ -26,18 +26,27 @@ another relevant ship is unsupported.
 
 The randomized strata reproduce warehouse matching, including instance scope
 for guest randomization. A conservative ship-scope sailing cluster is used
-for dependence, including repeated venue-time opportunities. Minimum eight
-sailings per arm, at least two observations per arm in each contributing stratum;
-these are analytical support choices, not warehouse rules. Cluster influence
-scores center each arm within stratum and weight shared controls by the ratio
-of treated to control observations. Scores are summed before squaring to
-preserve covariance across components. t intervals use cluster degrees of
-freedom; point estimates retain the warehouse's cent rounding. They are
-approximate, not design-based exact intervals. Repeated guest dependence across
+for dependence, including repeated venue-time opportunities. Minimum 24 independent sailings per arm for cluster assignment; guest assignment
+requires at least 400 eligible assignments and 12 sailings per arm. These are
+conservative applications of the approved E4/E5 independent-cluster minima.
+At least two controls per contributing stratum are required. Weighted fixed-
+stratum influence scores use a pooled component-specific contrast and weight
+shared controls by treated/control counts. Scores are summed at sailing before
+2,000 fixed-seed (7301) cluster-score bootstrap resamples. Bounds are approximate;
+point estimates retain warehouse cent rounding. Fleet and ship scope are
+computed separately; fleet rows must never be summed with ship rows. Repeated guest dependence across
 sailings, overlapping campaigns and interference remain limitations.
 Eligible-size SMD is a limited balance diagnostic, not full confounding
-assessment. Pre-period placebo and overlap diagnostics still require
-implementation and native review. Nonrandomized comparisons remain unsupported.
+assessment. Prior eligible-day all-venue spend is a negative-control outcome
+only when the day ended before assignment and coverage is complete; exact
+venue-time placebo and preregistered E4 receipt/E5 booking minimum checks remain
+blocked by the published assignment view's field coverage. Overlap counts
+assigned opportunities with concurrent other treatment windows; they flag
+interference but do not identify interaction effects. Independent observed
+bar, spa, retail and capacity context is not an assignment-based estimate.
+Nonrandomized comparisons remain unsupported. Failed or unavailable placebo
+requires a qualified interpretation; no controlled effect-recovery gate is
+claimed.
 
 ## Forecast
 
@@ -45,8 +54,10 @@ Ship-month service-date net revenue is independently aggregated from recognized
 events. Training vintages use the later of posting and event date; actual
 release-restated outcomes are scoring targets only. The currently published
 fact is not a complete historical snapshot archive: later source corrections
-or void removal can still cause retrospective revisions. This limitation must
-be assessed before describing the backtest as fully point-in-time. PCD/APCD are
+or void removal can still cause retrospective revisions. The vintage-risk output identifies release posting differences. A governed
+historical recognition snapshot or sufficient outcome/void event authority is
+required before accepting the strict point-in-time gate; current backtest
+results are explicitly retrospective. PCD/APCD are
 independently aggregated, with first/last incomplete fleet months excluded.
 No zero-PCD or missing month is imputed. Short datasets export an unsupported
 status instead of inventing history. Fixed seasonal-naive and naive comparators
@@ -64,8 +75,9 @@ filter scope is supported for the outlook.
 Common writer provides run/build provenance and local output path.
 Promotion: promotion_campaign_funnel, promotion_evaluation (window,
 adjacent, affected venue, full scope and ROI), promotion_diagnostics,
-promotion_instance_support. Forecast: forecast_history, forecast_backtesting,
-forecast_errors, forecast_next_quarter. Unsupported estimates are blank,
+promotion_instance_support, promotion_placebo, promotion_overlap,
+promotion_commercial_context, promotion_spa_capacity. Forecast: forecast_history,
+forecast_backtesting, forecast_errors, forecast_next_quarter, forecast_vintage_risk. Unsupported estimates are blank,
 not zero. Forecast estimates are statistical floats; financial promotion
 points are Decimal cents. No generated result is committed.
 
