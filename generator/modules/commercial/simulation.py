@@ -10,6 +10,7 @@ from generator.modules.commercial.common import (
 )
 from generator.modules.commercial.finance import gaming_loss, lifecycle, original_net, sale
 from generator.modules.commercial.quality import Quality
+from generator.promotion_design import allocate_spa, happy_day, preflight
 
 CENTERS = (
     "Bars", "Specialty Dining", "Spa", "Retail", "Shore Excursions",
@@ -85,9 +86,20 @@ class Simulation:
         self.venues = groups(foundation["venues"], "ship_id")
         self.products = groups(foundation["products"], "revenue_center")
         self.ops = groups(foundation["venue_operational_events"], "sailing_id")
+        happy_arms, self.rows.promotion_design = preflight(
+            config, self.sailings, foundation["itinerary_days"], foundation["venues"],
+            foundation["products"],
+        )
         self.arms = {
-            offer: _balanced_arms(self.sailings, self.seed, offer)
-            for offer in ("happy_hour", "retail_timing")
+            "happy_hour": happy_arms,
+            "retail_timing": _balanced_arms(self.sailings, self.seed, "retail_timing"),
+        }
+        spa_venues = {v["venue_id"] for v in foundation["venues"] if v["revenue_center"] == "Spa"}
+        # Every published Spa interval is covered, including idle embarkation intervals.
+        self.rows.spa_reservations = {
+            op["operation_event_id"]: dict(reservations_requested=0, reservations_fulfilled=0,
+                                           lost_reservations=0)
+            for op in foundation["venue_operational_events"] if op["venue_id"] in spa_venues
         }
         self.discount = {
             "happy_hour": 0 if self.null else self.effects["E4"]["discount_rate"],
@@ -345,7 +357,7 @@ class Simulation:
 
         sea = [d for d in days if d["day_type"] == "sea"]
         last_sea = sea[-1] if sea else None
-        bar_day = sea[0] if sea else next((d for d in days if d["day_type"] == "port"), None)
+        bar_day = happy_day(days)
         e1, e2, e3 = (self.effects[k] for k in ("E1", "E2", "E3"))
         e4, e5, e6 = (self.effects[k] for k in ("E4", "E5", "E6"))
         for itinerary_day in days:
@@ -383,7 +395,7 @@ class Simulation:
                     # Separate Photo late-window spillover avoids overlap with E6 retail.
                     if center == "Photo" and itinerary_day is bar_day:
                         rate = .01
-                        if self.arms["happy_hour"][sid] and not self.null:
+                        if self.arms["happy_hour"].get(sid, False) and not self.null:
                             multiplier *= .9
                     if center == "Photo" and guest["party_type"] == "family" and not self.null:
                         e7 = self.effects["E7"]
@@ -424,9 +436,11 @@ class Simulation:
                                      itinerary_day, hour=15, precruise=pre)
             if itinerary_day is bar_day and catalogs["Bars"]:
                 item = catalogs["Bars"][0]
-                iid, members = self.instance("happy_hour", sailing, item[0], itinerary_day,
-                                             current, 16, 18, cluster=True, evaluation_end=20)
-                treatment = self.arms["happy_hour"][sid]
+                iid, members = None, {}
+                if sid in self.arms["happy_hour"]:
+                    iid, members = self.instance("happy_hour", sailing, item[0], itinerary_day,
+                                                 current, 16, 18, cluster=True, evaluation_end=20)
+                treatment = self.arms["happy_hour"].get(sid, False)
                 active = treatment and not self.null
                 random = rng(self.seed, "bar-window-demand", sid)
                 buyers = [g for g in current if props[g["guest_id"]] > 0]
@@ -444,7 +458,7 @@ class Simulation:
                         expected = base_units * scale * (mult if active else 1)
                         count = max(0, round(random.gauss(expected, math.sqrt(expected))))
                         for guest in random.choices(buyers, weights=weights, k=count):
-                            tr, exp = members[guest["guest_id"]]
+                            tr, exp = members.get(guest["guest_id"], (False, False))
                             purchase(guest, item, itinerary_day, hour=hour + random.randrange(2),
                                      minute=random.randrange(60), price=Decimal(price) / 100,
                                      variable_unit_cost=Decimal(e4["variable_cost_cents"]) / 100,
@@ -458,12 +472,18 @@ class Simulation:
                 if kind == "port":
                     iid, members = self.instance("spa_port", sailing, item[0], itinerary_day,
                                                  current, 10, 16, cluster=False)
-                # Use observed available capacity, never force realized revenue.
-                capacities = [
-                    int(op["available_capacity"]) for op in operations.get(d.isoformat(), ())
-                    if op["venue_id"] == item[0]["venue_id"]
-                ]
-                capacity = sum(capacities) if capacities else len(current)
+                # The source has one daily Spa interval. Fail closed on missing or
+                # ambiguous planned capacity rather than fabricating availability.
+                spa_ops = [op for op in operations.get(d.isoformat(), ())
+                           if op["venue_id"] == item[0]["venue_id"]]
+                if len(spa_ops) != 1:
+                    raise ValueError("Expected exactly one planned Spa interval")
+                op = spa_ops[0]
+                offset = itinerary_day["local_utc_offset_minutes"]
+                start, end = local_at(d, 10, offset=offset), local_at(d, 16, offset=offset)
+                if not instant(op["start_at"]) <= start < end <= instant(op["end_at"]):
+                    raise ValueError("Spa operational interval does not cover service window")
+                capacity = int(op["available_capacity"])
                 requests = []
                 for guest in current:
                     gid = guest["guest_id"]
@@ -478,11 +498,23 @@ class Simulation:
                         multiplier = e5["booking_multiplier"]
                     if random.random() < min(.9, .035 * props[gid] * multiplier):
                         requests.append((guest, tr, exp))
-                random.shuffle(requests)
-                for guest, tr, exp in requests[:capacity]:
+                fulfilled, counts = allocate_spa(requests, capacity, random)
+                self.rows.spa_reservations[op["operation_event_id"]] = counts
+                first = len(transactions)
+                for guest, tr, exp in fulfilled:
                     purchase(guest, item, itinerary_day, hour=12, minute=random.randrange(60),
                              discount=self.discount["spa_port"] if tr else 0,
                              offer=iid, treatment=tr, exposed=exp)
+                # Reconcile before intentional quality injection. Refunds/voids
+                # alter recognized finance, not the original reservation count.
+                originals = [row for row in transactions[first:] if row["event_type"] == "sale"]
+                if (len(originals) != counts["reservations_fulfilled"]
+                        or {row["guest_id"] for row in originals}
+                        != {guest["guest_id"] for guest, _, _ in fulfilled}
+                        or any(Decimal(row["quantity"]) != 1
+                               or not start <= instant(row["service_status_at"]) < end
+                               for row in originals)):
+                    raise ValueError("Spa fulfilled reservation / original booking mismatch")
             # Dining demand/fulfilled sales use independently generated operational evidence.
             if kind != "debark" and catalogs["Specialty Dining"]:
                 for op in sorted(operations.get(d.isoformat(), ()),

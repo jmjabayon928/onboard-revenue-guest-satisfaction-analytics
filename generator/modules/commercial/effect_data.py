@@ -10,6 +10,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from itertools import groupby
 
 from generator.modules.commercial.common import MONEY_FIELDS, day, instant, season
+from generator.promotion_design import happy_day, integrated_foundation, spa_capacity_adequate
 
 CENT = Decimal("0.01")
 PROVENANCE = {"source_system", "batch_id", "source_row_number", "schema_version"}
@@ -274,6 +275,7 @@ def planned_budget(foundation, sailings, days, start, end, onset):
 
 def observed(config, foundation, commercial):
     """Produce bounded per-cluster sufficient statistics and observed diagnostics."""
+    foundation = integrated_foundation(foundation, commercial)
     cutoff = day(config["cutoff"])
     start, end = config["reporting_start"], config["reporting_end"]
     onset = config["effects"]["E9"]["start_date"]
@@ -408,7 +410,10 @@ def observed(config, foundation, commercial):
                 sum(r["sale_units"] for r in packages),
             ])
         # Campaign windows are selected by observed instance timestamps, never truth targets.
-        happy_days, retail_days = set(), set()
+        selected = happy_day(date_rows.values())
+        # Exclude special baseline demand even on prospectively nonparticipating sailings.
+        happy_days = {selected["operational_date"]} if selected else set()
+        retail_days = set()
         spa_stats = Counter()
         retail = {}
         for instance in instance_groups.get(sid, ()):
@@ -479,13 +484,18 @@ def observed(config, foundation, commercial):
                     for row in by_center_date["Spa", prior]:
                         if row["guest_id"] in members:
                             spa_stats[members[row["guest_id"]] + "_placebo"] += row["net_cents"]
-                cap = sum(int(o["available_capacity"]) for o in operations.get(sid, ())
-                          if o["operational_date"] == local_date
-                          and o["venue_id"] == instance["venue_id"])
+                ops = [o for o in operations.get(sid, ()) if o["operational_date"] == local_date
+                       and o["venue_id"] == instance["venue_id"]]
+                cap = sum(int(o["available_capacity"]) for o in ops)
+                paid = sum(int(row["paid_purchase"]) for row in window)
                 data["E5_capacity"]["port_days"] += 1
                 data["E5_capacity"]["observed_capacity"] += cap
-                data["E5_capacity"]["completed_bookings"] += len(window)
-                if not cap or len(window) >= cap:
+                data["E5_capacity"]["completed_bookings"] += paid
+                for field in ("reservations_requested", "reservations_fulfilled", "lost_reservations"):
+                    data["E5_capacity"][field] += sum(int(o[field]) for o in ops)
+                if (len(ops) != 1 or not spa_capacity_adequate(
+                        ops[0], instance["window_start_at"], instance["window_end_at"])
+                        or paid > ops[0]["reservations_fulfilled"]):
                     data["E5_capacity"]["capacity_limited_days"] += 1
             else:
                 if len(arms) != 1:

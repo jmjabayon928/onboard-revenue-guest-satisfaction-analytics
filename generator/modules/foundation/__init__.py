@@ -6,6 +6,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from types import MappingProxyType
 
 from generator.context import Rows, money, named_rng, utc_at
+from generator.promotion_design import preflight
 
 CENTERS = (
     "Bars", "Specialty Dining", "Spa", "Retail", "Shore Excursions", "Casino",
@@ -251,6 +252,10 @@ def operations(config, sailings, days, venues):
                          and stamp >= effect["start_date"] and config["variant"] != "null_effect")
             available = max(1, rounded(planned * effect["capacity_multiplier"])) if disrupted else planned
             requested = max(0, rounded(planned * rng.uniform(0.82, 1.08)))
+            # Spa slots are independently planned; the commercial allocation
+            # supplies actual requests/fulfillment, before any sale or refund.
+            if center == "Spa":
+                requested = 0
             utilization = requested / available
             wait = rng.uniform(1, 4)
             if disrupted:
@@ -303,8 +308,10 @@ def budgets(config, sailings, days):
 def generate_foundation(config):
     """Return the clean canonical population as eleven read-only, re-iterable collections."""
     ships, itineraries, sailings, days = schedule(config)
-    guests, history, bookings = population(config, sailings)
     venues, products = catalog(ships, min(row["embark_date"] for row in sailings))
+    # Calendar-only check before constructing the full guest population.
+    preflight(config, sailings, days, venues, products)
+    guests, history, bookings = population(config, sailings)
     return MappingProxyType({
         "ships": Rows(ships), "itineraries": Rows(itineraries), "sailings": Rows(sailings),
         "itinerary_days": Rows(days), "guests": guests, "guest_loyalty_history": history,
