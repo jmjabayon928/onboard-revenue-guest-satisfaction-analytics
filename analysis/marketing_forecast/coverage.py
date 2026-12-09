@@ -22,18 +22,18 @@ VERIFIED = "eligible_preperiod"
 
 def annotate_inventory(inventory):
     result = inventory.copy()
-    status = result.comparison_status
+    status = result.comparison_status.astype(object)
     failed = status.eq("unsupported")
     units = result.get("minimum_control_units", pd.Series(None, index=result.index, dtype=object))
     sailings = result.get("minimum_control_sailings", pd.Series(None, index=result.index, dtype=object))
     # SQL MIN ignores NULL: these are recorded minimum-support diagnostics,
     # not a claim to reconstruct every individual failed component.
     result["support_failure_reason"] = status.where(~failed, "other_or_unresolved_support_failure")
-    no_evidence = failed & units.isna() & sailings.isna()
+    no_evidence = failed & (units.isna() | units.eq(0)) & (sailings.isna() | sailings.eq(0))
     # Only interpret missing minima when the published evidence fields exist.
     if {"minimum_control_units", "minimum_control_sailings"} <= set(result):
         result.loc[no_evidence, "support_failure_reason"] = "no_recorded_matching_control_support"
-    scarce = failed & (units.lt(2).fillna(False) | sailings.lt(2).fillna(False))
+    scarce = failed & ~no_evidence & (units.lt(2).fillna(False) | sailings.lt(2).fillna(False))
     # A guest design may legitimately have one control sailing. Do not infer
     # its assignment type from the inventory alone; label the recorded minima.
     result.loc[scarce, "support_failure_reason"] = "recorded_control_minimum_below_two"
@@ -86,10 +86,12 @@ def population_mismatches(measurements):
     scope = measurements.loc[
         measurements.effect_code.eq("E5")
         & measurements.component_type.isin(["window", "placebo"]),
-        ["instance_id", "evaluation_unit_id", "arm"],
+        ["instance_id", "evaluation_unit_id", "arm", "component_type"],
     ]
-    counts = scope.groupby(list(scope.columns), observed=True, dropna=False).size()
-    return set(counts[counts.ne(2)].index.get_level_values("instance_id"))
+    keys = ["instance_id", "evaluation_unit_id", "arm"]
+    counts = scope.groupby(keys, observed=True, dropna=False).component_type.agg(["size", "nunique"])
+    invalid = counts["size"].ne(2) | counts["nunique"].ne(2)
+    return set(counts[invalid].index.get_level_values("instance_id"))
 
 
 def placebo_coverage(part, window, structural, verified, mismatches):
@@ -98,7 +100,9 @@ def placebo_coverage(part, window, structural, verified, mismatches):
     complete = part.measurement_complete.eq(True).fillna(False)
     proven = complete & part.placebo_preassignment_complete.eq(True).fillna(False)
     proven &= part.placebo_untreated_complete.eq(True).fillna(False)
-    unexpected = ~structural_mask & (~verified_mask | ~proven)
+    # Complete mart evidence contradicting a structural exclusion is not
+    # discarded silently. It blocks the restricted estimate pending review.
+    unexpected = (~structural_mask & (~verified_mask | ~proven)) | (structural_mask & complete)
     return {
         "full_placebo_rows": len(part),
         "full_placebo_covered_rows": int(complete.sum()),

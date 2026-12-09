@@ -256,14 +256,15 @@ with assigned as (
            count(distinct d.operational_date) filter (
                where d.day_type='sea' and d.eligible_cruise_day
                  and d.local_utc_offset_minutes is not null
-                 and ((d.operational_date+1)::timestamp
+                 and (((d.operational_date+1)::timestamp
                      - d.local_utc_offset_minutes * interval '1 minute')
-                     at time zone 'UTC' <= t.first_assignment
+                     at time zone 'UTC') <= t.first_assignment
            ) as preassignment_sea_days
     from target t
     left join marts.mart_sailing_day_context d on d.sailing_key=t.sailing_key
        and d.operational_date>=t.embark_date and d.operational_date<t.promotion_date
-    group by t.instance_id,t.valid_target,t.promotion_date,t.embark_date,t.missing_assignments
+    group by t.instance_id,t.sailing_key,t.valid_target,t.promotion_date,t.embark_date,
+             t.missing_assignments
 )
 select instance_id,
        case when valid_target and earlier_days=promotion_date-embark_date

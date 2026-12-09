@@ -109,8 +109,16 @@ def evaluate_measurements(measurements, inventory, *, preperiod_evidence=None):
         for component, outcome, per_guest, as_ratio, estimand_scope in specs:
             component_key = (component, estimand_scope)
             if component_key != previous_component:
-                part = group[group.component_type.isin(["window", "adjacent"])] if (
-                    component == "two_window") else group[group.component_type.eq(component)]
+                restricted_placebo = (explicit_placebo and component == "placebo"
+                                      and estimand_scope == ELIGIBLE)
+                # Reuse the full placebo frame when there are no exclusions;
+                # otherwise filter it directly, not a second full-size copy.
+                exclusions = structural & set(scope.instance_id) if restricted_placebo else set()
+                if not restricted_placebo:
+                    part = group[group.component_type.isin(["window", "adjacent"])] if (
+                        component == "two_window") else group[group.component_type.eq(component)]
+                elif exclusions:
+                    part = _prepare(part.loc[~part.instance_id.isin(exclusions)])
                 required_scope = required
                 scope_valid = valid_inventory
                 if explicit_placebo and component == "placebo":
@@ -124,19 +132,19 @@ def evaluate_measurements(measurements, inventory, *, preperiod_evidence=None):
                         # Structural exclusions use itinerary evidence only. Rematch
                         # after restriction, since excluded treatments may leave
                         # controls outside the contributing strata.
-                        part = _prepare(part.loc[~part.instance_id.isin(structural)])
                         required_scope = required.loc[~required.instance_id.isin(structural)]
                         scope_valid = (not required_scope.empty
                                        and required_scope.comparison_supported.all()
                                        and set(required_scope.instance_id) <= set(scope.instance_id))
-                support, nt, nc, gt, gc = _support_matched(part)
+                if not restricted_placebo or exclusions:
+                    support, nt, nc, gt, gc = _support_matched(part)
                 gate = "supported" if scope_valid else "warehouse_scope_unsupported"
                 if explicit_placebo and component == "placebo" and estimand_scope == ELIGIBLE:
-                    if part.empty and required_scope.empty:
-                        gate = "no_eligible_preperiod"
-                    elif (coverage["unexpected_incomplete_rows"]
-                          or mismatches & (set(scope.instance_id) - structural)):
+                    if (coverage["unexpected_incomplete_rows"]
+                            or mismatches & (set(scope.instance_id) - structural)):
                         gate = "unexpected_preperiod_evidence_missing"
+                    elif part.empty and required_scope.empty:
+                        gate = "no_eligible_preperiod"
                 if gate == "supported":
                     if component == "two_window":
                         for c in ("window", "adjacent"):
