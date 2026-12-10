@@ -1,5 +1,5 @@
 {
-  "model_commit": "43350b0d1ab905ae5bcbcf9a52361175e868aa30",
+  "model_commit": "d7a21b331d17e4645740cc6960a3feaefba1c9f1",
   "tables": [
     "dim_ship",
     "dim_sailing",
@@ -161,7 +161,7 @@
       "unknown": 0
     }
   },
-  "model_tree": "7575e651a4027e9b48d6ba311b1899f070aae3be",
+  "model_tree": "81dc5eaa44818764f1b11e5070dacb2490fd6ce4",
   "supplementary_role_counts": {
     "director": 1133,
     "dawn": 569,

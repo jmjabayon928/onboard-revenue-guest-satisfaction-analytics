@@ -30,7 +30,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Cannot read tree' }
     $dirty = @(git status --porcelain --untracked-files=all)
     if ($LASTEXITCODE -ne 0 -or $dirty.Count -ne 0) { throw 'Checkout is not clean' }
-    git diff --quiet 43350b0d1ab905ae5bcbcf9a52361175e868aa30 HEAD -- powerbi/OnboardRevenue.SemanticModel powerbi/OnboardRevenue.pbip
+    git diff --quiet d7a21b331d17e4645740cc6960a3feaefba1c9f1 HEAD -- powerbi/OnboardRevenue.SemanticModel powerbi/OnboardRevenue.pbip
     if ($LASTEXITCODE -ne 0) { throw 'Final model source differs from accepted candidate' }
 } finally { Pop-Location }
 foreach ($role in $roleNames) {

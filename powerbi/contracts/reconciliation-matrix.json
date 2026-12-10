@@ -421,5 +421,5 @@
   "readout_case_generator": "scripts/phase5_readout_cases.py",
   "rls_count_comparator": "scripts/phase5_rls_compare.py",
   "supplementary_conversion_case_generator": "scripts/phase5_conversion_cases.py",
-  "model_reference": "43350b0d1ab905ae5bcbcf9a52361175e868aa30"
+  "model_reference": "d7a21b331d17e4645740cc6960a3feaefba1c9f1"
 }

@@ -5,8 +5,8 @@ from pathlib import Path
 from phase5_validate_conversion import validate, NAME
 from phase5_validate_import import SCHEMA, digest, parse, require
 
-MODEL_COMMIT = '43350b0d1ab905ae5bcbcf9a52361175e868aa30'
-MODEL_TREE = '7575e651a4027e9b48d6ba311b1899f070aae3be'
+MODEL_COMMIT = 'd7a21b331d17e4645740cc6960a3feaefba1c9f1'
+MODEL_TREE = '81dc5eaa44818764f1b11e5070dacb2490fd6ce4'
 MANIFEST_SHA = 'c7e9c4c6e1f9c51bb068ce1139611fb316af709f018b69a695b92d69b1f66de7'
 JSON_SHA = 'f9e32cf247899a2ed35c1f8e951c39b329f889db1923d04193d5b5b31a24df92'
 CSV_SHA = '817e8981326f90ddb560e72317254201a044fc427a0a815701c05acecc5e58f3'
