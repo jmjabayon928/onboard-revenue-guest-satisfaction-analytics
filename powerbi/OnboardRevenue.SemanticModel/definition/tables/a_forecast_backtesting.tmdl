@@ -62,7 +62,7 @@ table 'a_forecast_backtesting'
 
 	/// Original forecast_backtesting field expected_pcd; use declared grain, scope and estimand.
 	column 'expected_pcd'
-		dataType: double
+		dataType: int64
 		sourceColumn: expected_pcd
 		summarizeBy: none
 		isHidden
@@ -214,7 +214,6 @@ table 'a_forecast_backtesting'
 		source =
 			let
 			    Source = ReadAnalytical("forecast_backtesting", {"model", "origin", "month", "horizon", "split", "vintage_status", "status", "training_months", "forecast_yield", "expected_pcd", "actual_pcd", "forecast_revenue", "actual_revenue", "mase_scale", "scaled_error", "ship_key", "uncertainty", "month_start", "grain", "method", "units", "valid_filter_scope", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
-			    Typed = Table.TransformColumnTypes(Source, {{"model", type text}, {"origin", type text}, {"month", type text}, {"horizon", Int64.Type}, {"split", type text}, {"vintage_status", type text}, {"status", type text}, {"training_months", Int64.Type}, {"forecast_yield", type number}, {"expected_pcd", type number}, {"actual_pcd", Int64.Type}, {"forecast_revenue", type number}, {"actual_revenue", Currency.Type}, {"mase_scale", type number}, {"scaled_error", type number}, {"ship_key", type text}, {"uncertainty", type text}, {"month_start", type date}, {"grain", type text}, {"method", type text}, {"units", type text}, {"valid_filter_scope", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			    Typed = Table.TransformColumnTypes(Source, {{"model", type text}, {"origin", type text}, {"month", type text}, {"horizon", Int64.Type}, {"split", type text}, {"vintage_status", type text}, {"status", type text}, {"training_months", Int64.Type}, {"forecast_yield", type number}, {"expected_pcd", Int64.Type}, {"actual_pcd", Int64.Type}, {"forecast_revenue", type number}, {"actual_revenue", Currency.Type}, {"mase_scale", type number}, {"scaled_error", type number}, {"ship_key", type text}, {"uncertainty", type text}, {"month_start", type date}, {"grain", type text}, {"method", type text}, {"units", type text}, {"valid_filter_scope", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
 			in
 			    Typed
-

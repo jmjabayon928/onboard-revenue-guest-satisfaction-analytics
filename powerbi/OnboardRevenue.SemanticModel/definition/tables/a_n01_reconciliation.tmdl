@@ -9,21 +9,21 @@ table 'a_n01_reconciliation'
 
 	/// Original n01_reconciliation field observed; use declared grain, scope and estimand.
 	column 'observed'
-		dataType: double
+		dataType: decimal
 		sourceColumn: observed
 		summarizeBy: none
 		isHidden
 
 	/// Original n01_reconciliation field expected; use declared grain, scope and estimand.
 	column 'expected'
-		dataType: double
+		dataType: decimal
 		sourceColumn: expected
 		summarizeBy: none
 		isHidden
 
 	/// Original n01_reconciliation field difference; use declared grain, scope and estimand.
 	column 'difference'
-		dataType: double
+		dataType: decimal
 		sourceColumn: difference
 		summarizeBy: none
 		isHidden
@@ -127,7 +127,6 @@ table 'a_n01_reconciliation'
 		source =
 			let
 			    Source = ReadAnalytical("n01_reconciliation", {"control_id", "observed", "expected", "difference", "exception_count", "status", "grain", "filter_scope", "ship_key", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
-			    Typed = Table.TransformColumnTypes(Source, {{"control_id", type text}, {"observed", type number}, {"expected", type number}, {"difference", type number}, {"exception_count", Int64.Type}, {"status", type text}, {"grain", type text}, {"filter_scope", type text}, {"ship_key", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			    Typed = Table.TransformColumnTypes(Source, {{"control_id", type text}, {"observed", Currency.Type}, {"expected", Currency.Type}, {"difference", Currency.Type}, {"exception_count", Int64.Type}, {"status", type text}, {"grain", type text}, {"filter_scope", type text}, {"ship_key", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
 			in
 			    Typed
-

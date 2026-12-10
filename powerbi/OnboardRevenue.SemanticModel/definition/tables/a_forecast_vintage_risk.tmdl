@@ -32,7 +32,7 @@ table 'a_forecast_vintage_risk'
 
 	/// Original forecast_vintage_risk field difference; use declared grain, scope and estimand.
 	column 'difference'
-		dataType: double
+		dataType: decimal
 		sourceColumn: difference
 		summarizeBy: none
 		isHidden
@@ -146,7 +146,6 @@ table 'a_forecast_vintage_risk'
 		source =
 			let
 			    Source = ReadAnalytical("forecast_vintage_risk", {"ship_key", "month", "final_revenue", "reconstructed_revenue", "difference", "status", "uncertainty", "month_start", "grain", "method", "units", "valid_filter_scope", "environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean"}),
-			    Typed = Table.TransformColumnTypes(Source, {{"ship_key", type text}, {"month", type text}, {"final_revenue", Currency.Type}, {"reconstructed_revenue", Currency.Type}, {"difference", type number}, {"status", type text}, {"uncertainty", type text}, {"month_start", type date}, {"grain", type text}, {"method", type text}, {"units", type text}, {"valid_filter_scope", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
+			    Typed = Table.TransformColumnTypes(Source, {{"ship_key", type text}, {"month", type text}, {"final_revenue", Currency.Type}, {"reconstructed_revenue", Currency.Type}, {"difference", Currency.Type}, {"status", type text}, {"uncertainty", type text}, {"month_start", type date}, {"grain", type text}, {"method", type text}, {"units", type text}, {"valid_filter_scope", type text}, {"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}}, "en-US")
 			in
 			    Typed
-
