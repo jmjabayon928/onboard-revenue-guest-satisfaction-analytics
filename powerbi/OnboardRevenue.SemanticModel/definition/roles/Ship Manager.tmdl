@@ -169,3 +169,4 @@ role 'Ship Manager'
 
 	tablePermission '_Measures' = COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))))>0
 
+	tablePermission 'a_promotion_incremental_conversion' = ('a_promotion_incremental_conversion'[ship_key] IN SELECTCOLUMNS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME()))),"allowed_ship",'security_ship_access'[ship_key])) || (ISBLANK('a_promotion_incremental_conversion'[ship_key]) && 'a_promotion_incremental_conversion'[row_kind]="aggregate" && 'a_promotion_incremental_conversion'[scope_level]="fleet" && COUNTROWS(FILTER('security_ship_access','security_ship_access'[user_identity]=LOWER(TRIM(USERPRINCIPALNAME())) && 'security_ship_access'[full_fleet_authorized]))>0)

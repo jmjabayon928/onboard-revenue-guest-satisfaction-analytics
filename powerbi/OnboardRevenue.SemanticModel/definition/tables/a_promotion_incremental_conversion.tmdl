@@ -1,0 +1,299 @@
+/// Accepted matched opportunity ITT aggregate/ship-stratum evidence. Disconnected, scope-aware estimates only.
+table 'a_promotion_incremental_conversion'
+
+	/// Accepted source row_kind; retain original grain and qualification.
+	column 'row_kind'
+		dataType: string
+		sourceColumn: row_kind
+		summarizeBy: none
+
+	/// Accepted source stratum_id; retain original grain and qualification.
+	column 'stratum_id'
+		dataType: string
+		sourceColumn: stratum_id
+		summarizeBy: none
+		isHidden
+
+	/// Accepted source eligible_treatment; retain original grain and qualification.
+	column 'eligible_treatment'
+		dataType: int64
+		sourceColumn: eligible_treatment
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source eligible_control; retain original grain and qualification.
+	column 'eligible_control'
+		dataType: int64
+		sourceColumn: eligible_control
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source observed_treatment_conversions; retain original grain and qualification.
+	column 'observed_treatment_conversions'
+		dataType: int64
+		sourceColumn: observed_treatment_conversions
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source observed_control_conversions; retain original grain and qualification.
+	column 'observed_control_conversions'
+		dataType: int64
+		sourceColumn: observed_control_conversions
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source supported_treatment; retain original grain and qualification.
+	column 'supported_treatment'
+		dataType: int64
+		sourceColumn: supported_treatment
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source supported_control; retain original grain and qualification.
+	column 'supported_control'
+		dataType: int64
+		sourceColumn: supported_control
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source unsupported_treatment; retain original grain and qualification.
+	column 'unsupported_treatment'
+		dataType: int64
+		sourceColumn: unsupported_treatment
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source unsupported_control; retain original grain and qualification.
+	column 'unsupported_control'
+		dataType: int64
+		sourceColumn: unsupported_control
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source matched_treatment_conversions; retain original grain and qualification.
+	column 'matched_treatment_conversions'
+		dataType: int64
+		sourceColumn: matched_treatment_conversions
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source matched_control_conversions; retain original grain and qualification.
+	column 'matched_control_conversions'
+		dataType: int64
+		sourceColumn: matched_control_conversions
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source treatment_probability; retain original grain and qualification.
+	column 'treatment_probability'
+		dataType: double
+		sourceColumn: treatment_probability
+		summarizeBy: none
+		formatString: 0.0000%
+		isHidden
+
+	/// Accepted source counterfactual_probability; retain original grain and qualification.
+	column 'counterfactual_probability'
+		dataType: double
+		sourceColumn: counterfactual_probability
+		summarizeBy: none
+		formatString: 0.0000%
+		isHidden
+
+	/// Accepted source incremental_conversion_count; signed fractional estimate.
+	column 'incremental_conversion_count'
+		dataType: double
+		sourceColumn: incremental_conversion_count
+		summarizeBy: none
+		formatString: 0.0000;-0.0000;0.0000
+		isHidden
+
+	/// Accepted source incremental_conversion; percentage points already, no additional scaling.
+	column 'incremental_conversion'
+		dataType: double
+		sourceColumn: incremental_conversion
+		summarizeBy: none
+		formatString: 0.0000" pp";-0.0000" pp";0.0000" pp"
+		isHidden
+
+	/// Accepted source count_lower; retain original grain and qualification.
+	column 'count_lower'
+		dataType: double
+		sourceColumn: count_lower
+		summarizeBy: none
+		formatString: 0.0000;-0.0000;0.0000
+		isHidden
+
+	/// Accepted source count_upper; retain original grain and qualification.
+	column 'count_upper'
+		dataType: double
+		sourceColumn: count_upper
+		summarizeBy: none
+		formatString: 0.0000;-0.0000;0.0000
+		isHidden
+
+	/// Accepted source pp_lower; retain original grain and qualification.
+	column 'pp_lower'
+		dataType: double
+		sourceColumn: pp_lower
+		summarizeBy: none
+		formatString: 0.0000" pp";-0.0000" pp";0.0000" pp"
+		isHidden
+
+	/// Accepted source pp_upper; retain original grain and qualification.
+	column 'pp_upper'
+		dataType: double
+		sourceColumn: pp_upper
+		summarizeBy: none
+		formatString: 0.0000" pp";-0.0000" pp";0.0000" pp"
+		isHidden
+
+	/// Accepted source treatment_sailing_clusters; retain original grain and qualification.
+	column 'treatment_sailing_clusters'
+		dataType: int64
+		sourceColumn: treatment_sailing_clusters
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source control_sailing_clusters; retain original grain and qualification.
+	column 'control_sailing_clusters'
+		dataType: int64
+		sourceColumn: control_sailing_clusters
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source treatment_guest_clusters; retain original grain and qualification.
+	column 'treatment_guest_clusters'
+		dataType: int64
+		sourceColumn: treatment_guest_clusters
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source control_guest_clusters; retain original grain and qualification.
+	column 'control_guest_clusters'
+		dataType: int64
+		sourceColumn: control_guest_clusters
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source assignment_unit; retain original grain and qualification.
+	column 'assignment_unit'
+		dataType: string
+		sourceColumn: assignment_unit
+		summarizeBy: none
+
+	/// Accepted source matched_strata; retain original grain and qualification.
+	column 'matched_strata'
+		dataType: int64
+		sourceColumn: matched_strata
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source exclusion_reasons; retain original grain and qualification.
+	column 'exclusion_reasons'
+		dataType: string
+		sourceColumn: exclusion_reasons
+		summarizeBy: none
+
+	/// Accepted source status; retain original grain and qualification.
+	column 'status'
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Accepted source causal_interpretation_status; retain original grain and qualification.
+	column 'causal_interpretation_status'
+		dataType: string
+		sourceColumn: causal_interpretation_status
+		summarizeBy: none
+
+	/// Accepted source accepted_evaluation_status; retain original grain and qualification.
+	column 'accepted_evaluation_status'
+		dataType: string
+		sourceColumn: accepted_evaluation_status
+		summarizeBy: none
+
+	/// Accepted source diagnostic_status; retain original grain and qualification.
+	column 'diagnostic_status'
+		dataType: string
+		sourceColumn: diagnostic_status
+		summarizeBy: none
+
+	/// Accepted source ship_key; retain original grain and qualification.
+	column 'ship_key'
+		dataType: string
+		sourceColumn: ship_key
+		summarizeBy: none
+		isHidden
+
+	/// Accepted source scope_level; retain original grain and qualification.
+	column 'scope_level'
+		dataType: string
+		sourceColumn: scope_level
+		summarizeBy: none
+
+	/// Accepted source promotion_key; retain original grain and qualification.
+	column 'promotion_key'
+		dataType: string
+		sourceColumn: promotion_key
+		summarizeBy: none
+		isHidden
+
+	/// Accepted source campaign_key; retain original grain and qualification.
+	column 'campaign_key'
+		dataType: string
+		sourceColumn: campaign_key
+		summarizeBy: none
+		isHidden
+
+	/// Accepted source offer_name; retain original grain and qualification.
+	column 'offer_name'
+		dataType: string
+		sourceColumn: offer_name
+		summarizeBy: none
+
+	/// Accepted source estimator_version; retain original grain and qualification.
+	column 'estimator_version'
+		dataType: string
+		sourceColumn: estimator_version
+		summarizeBy: none
+
+	/// Accepted source accepted_unsupported_treatment_instances; retain original grain and qualification.
+	column 'accepted_unsupported_treatment_instances'
+		dataType: int64
+		sourceColumn: accepted_unsupported_treatment_instances
+		summarizeBy: none
+		formatString: #,0
+		isHidden
+
+	/// Accepted source accepted_balance_smd; retain original grain and qualification.
+	column 'accepted_balance_smd'
+		dataType: double
+		sourceColumn: accepted_balance_smd
+		summarizeBy: none
+		formatString: 0.0000
+		isHidden
+
+	partition 'a_promotion_incremental_conversion' = m
+		mode: import
+		source =
+			let
+			    Source = ReadSupplementaryConversion,
+			    Typed = Table.TransformColumnTypes(Source, {{"row_kind", type text}, {"stratum_id", type text}, {"eligible_treatment", Int64.Type}, {"eligible_control", Int64.Type}, {"observed_treatment_conversions", Int64.Type}, {"observed_control_conversions", Int64.Type}, {"supported_treatment", Int64.Type}, {"supported_control", Int64.Type}, {"unsupported_treatment", Int64.Type}, {"unsupported_control", Int64.Type}, {"matched_treatment_conversions", Int64.Type}, {"matched_control_conversions", Int64.Type}, {"treatment_probability", type number}, {"counterfactual_probability", type number}, {"incremental_conversion_count", type number}, {"incremental_conversion", type number}, {"count_lower", type number}, {"count_upper", type number}, {"pp_lower", type number}, {"pp_upper", type number}, {"treatment_sailing_clusters", Int64.Type}, {"control_sailing_clusters", Int64.Type}, {"treatment_guest_clusters", Int64.Type}, {"control_guest_clusters", Int64.Type}, {"assignment_unit", type text}, {"matched_strata", Int64.Type}, {"exclusion_reasons", type text}, {"status", type text}, {"causal_interpretation_status", type text}, {"accepted_evaluation_status", type text}, {"diagnostic_status", type text}, {"ship_key", type text}, {"scope_level", type text}, {"promotion_key", type text}, {"campaign_key", type text}, {"offer_name", type text}, {"estimator_version", type text}, {"accepted_unsupported_treatment_instances", Int64.Type}, {"accepted_balance_smd", type number}}, "en-US")
+			in
+			    Typed

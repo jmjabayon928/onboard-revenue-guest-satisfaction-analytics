@@ -51,3 +51,47 @@ expression ReadAnalytical =
 		in
 		    Result
 
+expression SupplementaryImportRoot =
+		"SET_VALIDATED_SUPPLEMENTARY_ROOT" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression ValidatedSupplementaryManifest =
+		let
+		    Original = ValidatedManifest,
+		    Manifest = Json.Document(File.Contents(SupplementaryImportRoot & "/supplementary_manifest.json")),
+		    Id = Manifest[identity],
+		    BaseKeys = Record.FieldNames(Original[identity]),
+		    SameBase = List.AllTrue(List.Transform(BaseKeys, (k) => Record.HasFields(Id,k) and Value.Equals(Record.Field(Id,k),Record.Field(Original[identity],k)))),
+		    U = Id[uncertainty],
+		    Entry = Manifest[supplementary_exports][promotion_incremental_conversion],
+		    Valid = Manifest[schema_version] = 1 and Manifest[status] = "proposed_supplementary_validated" and
+		        SameBase and Id[package_sha256] = Original[package_sha256] and
+		        Id[supplementary_git_commit] = "0317fb800bf191cc55988940c3dc1b1e665c461e" and Id[supplementary_git_tree] = "900435f52f310e28437e5039513946eb7f284d24" and
+		        Id[estimator_version] = "matched-opportunity-itt-bootstrap-v2" and Id[schema_version] = 1 and
+		        Id[opportunities_sql_sha256] = "25176cb86cf4b6f64de2eb0fb8cf48585c479a7f5978266feaa11ef24d11cf23" and
+		        U[method] = "linearized_cluster_score_bootstrap" and U[replicates] = 2000 and U[seed] = 7301 and
+		        U[clustering] = "sailing_plus_stable_guest_for_guest_assignment" and U[interval] = "approximate_centered_empirical_2.5_97.5_percentiles" and U[count_scale] = "observed_matched_treatment_population" and
+		        Value.Equals(Record.FieldNames(Manifest[supplementary_exports]), {"promotion_incremental_conversion"}) and
+		        Entry[file] = "promotion_incremental_conversion.json" and Entry[csv_file] = "promotion_incremental_conversion.csv" and
+		        Entry[sha256] = "f9e32cf247899a2ed35c1f8e951c39b329f889db1923d04193d5b5b31a24df92" and
+		        Entry[csv_sha256] = "817e8981326f90ddb560e72317254201a044fc427a0a815701c05acecc5e58f3" and
+		        Entry[row_count] = 1133 and Value.Equals(Entry[columns], {"row_kind", "stratum_id", "eligible_treatment", "eligible_control", "observed_treatment_conversions", "observed_control_conversions", "supported_treatment", "supported_control", "unsupported_treatment", "unsupported_control", "matched_treatment_conversions", "matched_control_conversions", "treatment_probability", "counterfactual_probability", "incremental_conversion_count", "incremental_conversion", "count_lower", "count_upper", "pp_lower", "pp_upper", "treatment_sailing_clusters", "control_sailing_clusters", "treatment_guest_clusters", "control_guest_clusters", "assignment_unit", "matched_strata", "exclusion_reasons", "status", "causal_interpretation_status", "accepted_evaluation_status", "diagnostic_status", "ship_key", "scope_level", "promotion_key", "campaign_key", "offer_name", "estimator_version", "accepted_unsupported_treatment_instances", "accepted_balance_smd"}) ,
+		    Result = if Valid then Manifest else error "Supplementary manifest identity, methodology or schema mismatch; owner cryptographic preflight required"
+		in
+		    Result
+
+expression ReadSupplementaryConversion =
+		let
+		    Manifest = ValidatedSupplementaryManifest,
+		    Entry = Manifest[supplementary_exports][promotion_incremental_conversion],
+		    Document = Json.Document(File.Contents(SupplementaryImportRoot & "/" & Entry[file])),
+		    Rows = Document[rows],
+		    Columns = Entry[columns],
+		    RowSchema = List.AllTrue(List.Transform(Rows, (r) => Value.Equals(List.Sort(Record.FieldNames(r)),List.Sort(Columns)) and
+		        r[estimator_version] = Manifest[identity][estimator_version] and
+		        (if r[row_kind]="aggregate" then r[stratum_id]=null and ((r[scope_level]="fleet" and r[ship_key]=null) or (r[scope_level]="ship" and r[ship_key]<>null)) else r[row_kind]="stratum" and r[stratum_id]<>null and r[scope_level]="ship" and r[ship_key]<>null))),
+		    Source = if Value.Equals(Document[identity],Manifest[identity]) and Value.Equals(Document[columns],Columns) and List.Count(Rows)=Entry[row_count] and RowSchema then Table.FromRecords(Rows,Columns,MissingField.Error) else error "Supplementary JSON identity, row count or schema mismatch",
+		    Aggregate = Table.SelectRows(Source, each [row_kind]="aggregate"),
+		    Keys = Table.SelectColumns(Aggregate, {"scope_level","ship_key","promotion_key","campaign_key"}),
+		    Result = if Table.RowCount(Aggregate)=9 and Table.RowCount(Table.Distinct(Keys))=9 then Source else error "Supplementary aggregate inventory mismatch"
+		in
+		    Result

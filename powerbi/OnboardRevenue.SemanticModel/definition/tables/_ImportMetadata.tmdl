@@ -80,14 +80,50 @@ table '_ImportMetadata'
 		summarizeBy: none
 		isHidden
 
+	/// Validated supplementary manifest metadata; digest strings are declarations, not M-computed hashes.
+	column 'supplementary_git_commit'
+		dataType: string
+		sourceColumn: supplementary_git_commit
+		summarizeBy: none
+		isHidden
+
+	/// Validated supplementary manifest metadata; digest strings are declarations, not M-computed hashes.
+	column 'supplementary_git_tree'
+		dataType: string
+		sourceColumn: supplementary_git_tree
+		summarizeBy: none
+		isHidden
+
+	/// Validated supplementary manifest metadata; digest strings are declarations, not M-computed hashes.
+	column 'supplementary_estimator_version'
+		dataType: string
+		sourceColumn: supplementary_estimator_version
+		summarizeBy: none
+		isHidden
+
+	/// Validated supplementary manifest metadata; digest strings are declarations, not M-computed hashes.
+	column 'supplementary_json_sha256'
+		dataType: string
+		sourceColumn: supplementary_json_sha256
+		summarizeBy: none
+		isHidden
+
+	/// Validated supplementary manifest metadata; digest strings are declarations, not M-computed hashes.
+	column 'supplementary_csv_sha256'
+		dataType: string
+		sourceColumn: supplementary_csv_sha256
+		summarizeBy: none
+		isHidden
+
 	partition '_ImportMetadata' = m
 		mode: import
 		source =
 			let
 			    Manifest = ValidatedManifest,
-			    Identity = Record.AddField(Manifest[identity], "package_sha256", Manifest[package_sha256]),
-			    Source = Table.FromRecords({Identity}, {"environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean", "package_sha256"}, MissingField.Error),
-			    Typed = Table.TransformColumnTypes(Source, {{"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}, {"package_sha256", type text}}, "en-US")
+			    BaseIdentity = Record.AddField(Manifest[identity], "package_sha256", Manifest[package_sha256]),
+			    Supplement = ValidatedSupplementaryManifest,
+			    Identity = Record.Combine({BaseIdentity,[supplementary_git_commit=Supplement[identity][supplementary_git_commit],supplementary_git_tree=Supplement[identity][supplementary_git_tree],supplementary_estimator_version=Supplement[identity][estimator_version],supplementary_json_sha256=Supplement[supplementary_exports][promotion_incremental_conversion][sha256],supplementary_csv_sha256=Supplement[supplementary_exports][promotion_incremental_conversion][csv_sha256]]}),
+			    Source = Table.FromRecords({Identity}, {"environment", "run_id", "build_id", "cutoff", "manifest_sha256", "warehouse_git_commit", "warehouse_git_tree", "notebook_git_commit", "notebook_git_tree", "notebook_git_clean", "package_sha256", "supplementary_git_commit", "supplementary_git_tree", "supplementary_estimator_version", "supplementary_json_sha256", "supplementary_csv_sha256"}, MissingField.Error),
+			    Typed = Table.TransformColumnTypes(Source, {{"environment", type text}, {"run_id", type text}, {"build_id", type text}, {"cutoff", type date}, {"manifest_sha256", type text}, {"warehouse_git_commit", type text}, {"warehouse_git_tree", type text}, {"notebook_git_commit", type text}, {"notebook_git_tree", type text}, {"notebook_git_clean", type logical}, {"package_sha256", type text}, {"supplementary_git_commit", type text}, {"supplementary_git_tree", type text}, {"supplementary_estimator_version", type text}, {"supplementary_json_sha256", type text}, {"supplementary_csv_sha256", type text}}, "en-US")
 			in
 			    Typed
-
