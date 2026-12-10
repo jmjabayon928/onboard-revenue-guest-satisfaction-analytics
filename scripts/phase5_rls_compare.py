@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from phase5_validate_import import SCHEMA, parse, require
+from phase5_final_contract import TABLE, ROLE_COUNTS
 
 INV=SCHEMA.with_name('rls-inventory.json')
 TOTAL='<ALL_ROWS>'
@@ -89,6 +90,11 @@ def main():
                              shared_product_count=a.shared_product_count)
              for role,path,allowed in [('director',a.director,ships),('dawn',a.dawn,ships[:1]),
                                        ('horizon',a.horizon,ships[1:]),('unknown',a.unknown,[])]}
+    for role,path,allowed in [('director',a.director,ships),('dawn',a.dawn,ships[:1]),
+                              ('horizon',a.horizon,ships[1:]),('unknown',a.unknown,[])]:
+        counts=read(path,inv)
+        require(counts[TABLE,TOTAL]==ROLE_COUNTS[role], 'supplementary role total differs')
+        require(counts.get((TABLE,NULL),0)==(3 if role=='director' else 0), 'supplementary fleet rows leaked')
     print(json.dumps(results,indent=2))
     print('Count comparisons only. Identity and effective View-as evidence must be certified separately.')
 

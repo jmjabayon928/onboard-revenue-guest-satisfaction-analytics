@@ -268,13 +268,13 @@
     },
     "incremental_conversion": {
       "comparison_kind": "number",
-      "oracle": "accepted_json",
-      "source_status": "supplementary_proposed_native_pending; current model BLANK until approved integration"
+      "oracle": "accepted_supplementary_json",
+      "source_status": "accepted_artifact_native_pending"
     },
     "incremental_conversion_count": {
       "comparison_kind": "number",
-      "oracle": "accepted_json",
-      "source_status": "supplementary_proposed_native_pending; current model BLANK until approved integration"
+      "oracle": "accepted_supplementary_json",
+      "source_status": "accepted_artifact_native_pending"
     },
     "cross_sell_rate": {
       "comparison_kind": "number",
@@ -340,6 +340,11 @@
       "comparison_kind": "text",
       "oracle": "accepted_json",
       "source_status": "mapped to promotion_measurement; native pending"
+    },
+    "operational_day_coverage_status": {
+      "comparison_kind": "text",
+      "oracle": "warehouse",
+      "source_status": "authored_native_pending"
     }
   },
   "tolerance": {
@@ -394,7 +399,21 @@
     "unsupported yield hour and segment",
     "actual positive eligible zero product activity",
     "actual positive eligible zero survey",
-    "empty cohort"
+    "empty cohort",
+    "leap full month",
+    "valid contiguous partial period",
+    "invalid leap partial mapping",
+    "noncontiguous calendar",
+    "measured zero NPS",
+    "operational day coverage status",
+    "incompatible product/sailing",
+    "compatible commercial keys",
+    "incompatible ship/venue",
+    "incompatible center/product",
+    "budget type mismatch",
+    "supplementary raw and exact aggregate scope",
+    "44 analytical selector guards",
+    "incomplete forecast fleet ship-month"
   ],
   "native_status": "not_run",
   "runtime_case_generator": "scripts/phase5_oracle.py",
@@ -402,5 +421,5 @@
   "readout_case_generator": "scripts/phase5_readout_cases.py",
   "rls_count_comparator": "scripts/phase5_rls_compare.py",
   "supplementary_conversion_case_generator": "scripts/phase5_conversion_cases.py",
-  "model_reference": "b22413edbfcf3ccbfe1e6134de2fb3a2a1682f1a"
+  "model_reference": "43350b0d1ab905ae5bcbcf9a52361175e868aa30"
 }

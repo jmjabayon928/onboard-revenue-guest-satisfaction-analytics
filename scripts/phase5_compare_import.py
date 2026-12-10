@@ -42,6 +42,10 @@ def number(v):
 def classify(name,col,observed):
     if col in COUNT_FIELDS:
         return 'count'
+    if name=='n01_reconciliation' and col in ('observed','expected','difference'):
+        return 'money'
+    if name=='forecast_backtesting' and col=='actual_revenue':
+        return 'money'
     if name=='forecast_vintage_risk' and col in ('final_revenue','reconstructed_revenue','difference'):
         return 'money'
     if name=='forecast_history' and col=='net_revenue':
@@ -83,7 +87,7 @@ def partition(name,rows,columns,kinds,actual=False):
             if k in ('count','money','number'):
                 d=number(value)
                 # Some approved diagnostic columns contain textual values as well.
-                if d is None and c in ('observed','expected','difference'):
+                if d is None and name!='n01_reconciliation' and c in ('observed','expected','difference'):
                     exact.append((c,str(value)))
                     continue
                 require(d is not None,f'invalid numeric {c}: {value}')

@@ -121,7 +121,7 @@ def test_weighted_and_undefined():
 
 
 def test_dax_queries_reference_measures_and_context():
-    assert len(MEASURES)==len(set(MEASURES))==68
+    assert len(MEASURES)==len(set(MEASURES))==69
     q=dax_query('product',{'product':['a"b']},['revenue_per_pcd','net_revenue'])
     assert "'_Measures'[revenue_per_pcd]" in q and "'dim_product'[product_key]" in q
     assert '"a""b"' in q and 'ISBLANK' in q

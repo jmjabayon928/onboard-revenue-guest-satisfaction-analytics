@@ -11,6 +11,7 @@ import re
 import subprocess
 
 from phase5_analytical_cases import load_import
+from phase5_final_contract import MODEL_COMMIT, METADATA, accepted_supplementary, ship_roles
 from phase5_compare import compare, indexed, records
 from phase5_validate_import import SCHEMA, digest, parse, require
 
@@ -28,6 +29,9 @@ def git_identity(commit, tree):
     require(git('rev-parse', 'HEAD') == commit and git('rev-parse', 'HEAD^{tree}') == tree
             and not git('status', '--porcelain', '--untracked-files=all'),
             'wrong or dirty approved integration checkout')
+    require(subprocess.run(['git', 'diff', '--quiet', MODEL_COMMIT, 'HEAD', '--',
+                            'powerbi/OnboardRevenue.SemanticModel', 'powerbi/OnboardRevenue.pbip'],
+                           cwd=ROOT).returncode == 0, 'final model source differs from approved candidate')
     pbip = ROOT / 'powerbi/OnboardRevenue.pbip'
     require(pbip.is_file(), 'approved integrated PBIP absent')
     return str(pbip.resolve())
@@ -60,6 +64,11 @@ def extract(folder):
 def wrap(rows):
     """Evaluate role/metadata outside ROW filters. Preserve original expected row expressions."""
     body = 'UNION(\n' + ',\n'.join(rows) + '\n)' if len(rows) > 1 else rows[0]
+    # All five final supplementary metadata fields are independently pinned.
+    supplementary_vars = ''.join(f"VAR Supplementary{i} = SELECTEDVALUE('_ImportMetadata'[{c}])\n"
+                                 for i, c in enumerate(METADATA))
+    supplementary_cols = ''.join(f', "native_{c}", COALESCE(Supplementary{i},"")'
+                                 for i, c in enumerate(METADATA))
     return ('EVALUATE\n'
             'VAR NativeIdentity = LOWER(TRIM(USERPRINCIPALNAME()))\n'
             'VAR NativeShips = CONCATENATEX(VALUES(\'dim_ship\'[ship_key]), '
@@ -72,7 +81,7 @@ def wrap(rows):
             'VAR NativeRun = SELECTEDVALUE(\'_ImportMetadata\'[run_id])\n'
             'VAR NativeWarehouse = SELECTEDVALUE(\'_ImportMetadata\'[warehouse_git_commit])\n'
             'VAR NativeNotebook = SELECTEDVALUE(\'_ImportMetadata\'[notebook_git_commit])\n'
-            'RETURN ADDCOLUMNS(\n' + body + ',\n'
+            + supplementary_vars + 'RETURN ADDCOLUMNS(\n' + body + ',\n'
             '"native_identity", NativeIdentity, "native_ship_keys", COALESCE(NativeShips,""),\n'
             '"native_fact_ship_keys", COALESCE(NativeFactShips,""), '
             '"native_build", COALESCE(NativeBuild,""),\n'
@@ -80,7 +89,7 @@ def wrap(rows):
             '"native_package", COALESCE(NativePackage,""), '
             '"native_run", COALESCE(NativeRun,""), '
             '"native_warehouse", COALESCE(NativeWarehouse,""), '
-            '"native_notebook", COALESCE(NativeNotebook,""))\n')
+            '"native_notebook", COALESCE(NativeNotebook,"")' + supplementary_cols + ')\n')
 
 
 def plan(folder, output, role, allowed, ident, *, commit, tree, pbip, size=30):
@@ -106,6 +115,7 @@ def plan(folder, output, role, allowed, ident, *, commit, tree, pbip, size=30):
                        'native_run': ident['run_id'] if allowed else '',
                        'native_warehouse': ident['warehouse_git_commit'] if allowed else '',
                        'native_notebook': ident['notebook_git_commit'] if allowed else ''}
+    expected_native.update({'native_'+k: v if allowed else '' for k,v in METADATA.items()})
     manifest = {'status': 'queries_prepared_not_executed', 'role': role,
                 'commit': commit, 'tree': tree, 'pbip': pbip,
                 'case_count': len(keys), 'expected_sha256': digest(exp),
@@ -145,6 +155,7 @@ def main():
     a.add_argument('generated', type=Path)
     a.add_argument('validated_import', type=Path)
     a.add_argument('output', type=Path)
+    a.add_argument('--supplementary', required=True, type=Path)
     a.add_argument('--role', required=True, choices=ROLES)
     a.add_argument('--commit', required=True)
     a.add_argument('--tree', required=True)
@@ -156,11 +167,9 @@ def main():
     if args.cmd == 'prepare':
         path = git_identity(args.commit, args.tree)
         data = load_import(args.validated_import)
+        accepted_supplementary(args.supplementary)
         ident = parse(SCHEMA.read_bytes())
-        coverage = {r['ship_id'].lower(): r['ship_key'] for r in data['n01_coverage'] if r['ship_key']}
-        require(len(coverage) == 2, 'invalid fleet')
-        allowed = list(coverage.values()) if args.role == 'director' else [
-            v for k, v in coverage.items() if args.role in k] if args.role != 'unknown' else []
+        allowed = ship_roles(data)[args.role]
         require(len(allowed) == (2 if args.role == 'director' else 0 if args.role == 'unknown' else 1),
                 'unresolved role ship')
         require(not args.output.resolve().is_relative_to(ROOT), 'batch evidence must be external')

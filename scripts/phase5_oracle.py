@@ -32,7 +32,7 @@ ANALYTICAL = '''incremental_conversion incremental_conversion_count cross_sell_r
  cannibalisation incremental_net_revenue incremental_contribution_margin campaign_roi forecast_revenue
  forecast_lower forecast_upper analytical_point_estimate analytical_lower analytical_upper analytical_status'''.split()
 MEASURES = FINANCE + YIELD + COHORT + BUDGET + CAMPAIGN + SURVEY + VENUE + OPERATIONS + [
-    'posting_net_amount', 'revenue_yoy_pct'] + ANALYTICAL
+    'posting_net_amount', 'revenue_yoy_pct', 'operational_day_coverage_status'] + ANALYTICAL
 MONEY = set('''gross_sales discount_amount sales_after_discounts refund_amount net_adjustment net_revenue
  tax_collected cogs other_variable_cost gross_profit contribution_margin budget_amount budget_variance_usd
  posting_net_amount'''.split())
@@ -147,9 +147,12 @@ class Oracle:
         apcd, days, eligible_days = self.one(f'''SELECT coalesce(sum(d.apcd),0), count(*),
             count(*) FILTER (WHERE d.day_type<>'debark') FROM marts.fct_sailing_day d
             JOIN marts.dim_sailing s USING(sailing_key) WHERE {w}''', a)
-        pcd_ok = compatible(ctx, DAY | SEG | {'venue', 'center'}) and not (days and not eligible_days)
+        coverage_ok = compatible(ctx, DAY | SEG | {'venue', 'center'})
+        pcd_ok = coverage_ok and not (days and not eligible_days)
+        coverage = 'no_operational_rows' if not days else 'debark_only' if not eligible_days else 'operational_rows_present'
         apcd_ok = compatible(ctx, DAY)
         return {'pcd': pcd if pcd_ok else None, 'apcd': apcd if apcd_ok else None,
+                'operational_day_coverage_status': coverage if coverage_ok else None,
                 'occupancy_pct': ratio(pcd, apcd) if pcd_ok and apcd_ok else None,
                 'revenue_per_pcd': ratio(net, pcd) if pcd_ok else None,
                 'revenue_per_apcd': ratio(net, apcd) if apcd_ok else None}
@@ -162,7 +165,7 @@ class Oracle:
     def survey(self, ctx, base_count):
         w, a = where(ctx, base('r') | segments('r'))
         n, valid_nps, promoters, detractors, csat_n, csat_sum, top = self.one(f'''
-            SELECT count(DISTINCT (r.guest_key,r.sailing_key)), count(r.recommendation_score),
+            SELECT count(DISTINCT (r.guest_key,r.sailing_key)), count(*) FILTER (WHERE r.recommendation_score BETWEEN 0 AND 10),
               count(*) FILTER (WHERE r.recommendation_score BETWEEN 9 AND 10),
               count(*) FILTER (WHERE r.recommendation_score BETWEEN 0 AND 6),
               count(r.overall_csat), sum(r.overall_csat),
@@ -191,6 +194,7 @@ class Oracle:
             JOIN marts.dim_sailing s USING(sailing_key) JOIN marts.dim_venue v USING(venue_key)
             JOIN marts.fct_sailing_day d ON d.sailing_key=o.sailing_key AND d.date_key=o.date_key
             WHERE {w}''', a)
+        req,full,lost,avail,planned = (0 if v is None else v for v in (req,full,lost,avail,planned))
         return dict(zip(OPERATIONS, [req,full,lost,ratio(full,req),avail,planned,ratio(avail,planned),wait], strict=True))
 
     def campaign(self, ctx):
@@ -201,7 +205,7 @@ class Oracle:
             FROM (SELECT DISTINCT e.instance_id,e.guest_key,e.sailing_key,e.exposed,e.engaged,e.redeemed,e.converted
                   FROM marts.fct_campaign_exposure e JOIN marts.dim_sailing s USING(sailing_key)
                   WHERE {w}) x''', a)
-        return dict(zip(CAMPAIGN, [eligible,reached if eligible else None,engaged,redeemed,converted,
+        return dict(zip(CAMPAIGN, [eligible,reached,engaged,redeemed,converted,
                                   ratio(reached,eligible),ratio(engaged,reached),ratio(redeemed,reached),
                                   ratio(converted,eligible) if len(ctx.get('arm',[]))==1 else None], strict=True))
 
@@ -272,8 +276,45 @@ class Oracle:
             FROM marts.mart_financial_posting_daily p JOIN marts.dim_sailing s USING(sailing_key)
             WHERE {w}''',a)[0]
 
+    def commercial_compatible(self, ctx):
+        """Check conformed ship/venue/product membership, independently of sales.
+
+        An empty eligible cohort is not itself an incompatible product. If an
+        existing sailing is explicitly selected, its ship constrains compatibility.
+        """
+        if not ({'venue', 'product'} & set(ctx)):
+            return True
+        w, a = where(ctx, base('s'))
+        # s is the governed sailing dimension; its ship membership is independent
+        # of transactions and of whether a selected product has sales.
+        selected = {r[0] for r in self.query(f'SELECT DISTINCT s.ship_key FROM marts.dim_sailing s WHERE {w}', a)}
+        universe = {r[0] for r in self.query('SELECT ship_key FROM marts.dim_ship')}
+        selected = selected or (set(ctx['ship']) if 'ship' in ctx else universe)
+        if 'ship' in ctx:
+            selected &= set(ctx['ship'])
+        centers = set(ctx['center']) if 'center' in ctx else None
+        venues = products = None
+        if 'venue' in ctx:
+            venues = [(ship, center) for ship, center in self.query('''SELECT ship_key, revenue_center_key
+                FROM marts.dim_venue WHERE venue_key=ANY(%s)''', [ctx['venue']])
+                if ship in selected and (centers is None or center in centers)]
+            if not venues:
+                return False
+        if 'product' in ctx:
+            products = [(ship, center) for ship, center in self.query('''SELECT l.ship_key, p.revenue_center_key
+                FROM marts.dim_product p JOIN marts.mart_product_labels l USING(product_key)
+                WHERE p.product_key=ANY(%s)''', [ctx['product']])
+                if (ship is None or ship in selected) and (centers is None or center in centers)]
+            if not products:
+                return False
+        if venues is not None and products is not None:
+            return any(vc == pc and (ps is None or vs == ps) for vs, vc in venues for ps, pc in products)
+        return True
+
     def measure_values(self,ctx):
         out = dict.fromkeys(MEASURES)
+        if not self.commercial_compatible(ctx):
+            return out
         net = None
         if compatible(ctx, FIN):
             f,pre = self.finance(ctx)
@@ -355,12 +396,66 @@ def discover(o):
     cases['unsupported_segment_hour']=cases['loyalty']|cases['hour']
     cases['unsupported_campaign_date']=cases['campaign']|cases['month']
     # Actual populated cohort with no sales in a selected product (if available).
-    zero=o.query('''SELECT s.sailing_key,p.product_key FROM marts.dim_sailing s CROSS JOIN marts.dim_product p
+    zero=o.query('''SELECT s.sailing_key,p.product_key FROM marts.dim_sailing s
+        CROSS JOIN marts.dim_product p JOIN marts.mart_product_labels l ON l.product_key=p.product_key
         WHERE EXISTS(SELECT 1 FROM marts.fct_guest_sailing g WHERE g.sailing_key=s.sailing_key AND g.eligible)
+        AND (l.ship_key=s.ship_key OR (l.ship_key IS NULL AND
+            (SELECT count(DISTINCT t.ship_key) FROM marts.fct_transaction_line t WHERE t.product_key=p.product_key)
+              =(SELECT count(*) FROM marts.dim_ship)))
+        AND p.effective_from<=s.debark_date_key::date
+        AND (p.effective_to IS NULL OR p.effective_to>=s.embark_date_key::date)
+        AND EXISTS(SELECT 1 FROM marts.dim_venue v WHERE v.ship_key=s.ship_key
+            AND v.revenue_center_key=p.revenue_center_key
+            AND v.effective_from<=s.debark_date_key::date
+            AND (v.effective_to IS NULL OR v.effective_to>=s.embark_date_key::date))
         AND NOT EXISTS(SELECT 1 FROM marts.fct_transaction_line t WHERE t.sailing_key=s.sailing_key AND t.product_key=p.product_key)
         ORDER BY s.sailing_key,p.product_key LIMIT 1''')
-    require(bool(zero),'no actual zero-product-activity case found')
-    cases['zero_product_activity']={'sailing':[zero[0][0]],'product':[zero[0][1]]}
+    if zero:
+        cases['zero_product_activity']={'sailing':[zero[0][0]],'product':[zero[0][1]]}
+    else:
+        o.trace.append({'limitation':'No governed compatible eligible zero-product context found; not fabricated.'})
+    incompatible=o.query('''SELECT s.sailing_key,p.product_key FROM marts.dim_sailing s
+        CROSS JOIN marts.dim_product p JOIN marts.mart_product_labels l ON l.product_key=p.product_key
+        WHERE l.ship_key IS NOT NULL AND l.ship_key<>s.ship_key
+        AND EXISTS(SELECT 1 FROM marts.fct_guest_sailing g WHERE g.sailing_key=s.sailing_key AND g.eligible)
+        ORDER BY s.sailing_key,p.product_key LIMIT 1''')
+    require(bool(incompatible),'no actual incompatible product/sailing example')
+    cases['incompatible_product_sailing']={'sailing':[incompatible[0][0]],'product':[incompatible[0][1]]}
+    pair=o.query('''SELECT s.sailing_key,s.ship_key,t.venue_key,t.product_key,t.revenue_center_key
+        FROM marts.fct_transaction_line t JOIN marts.dim_sailing s USING(sailing_key)
+        JOIN marts.dim_venue v ON v.venue_key=t.venue_key AND v.ship_key=s.ship_key
+        JOIN marts.dim_product p ON p.product_key=t.product_key
+        JOIN marts.mart_product_labels l ON l.product_key=p.product_key
+        WHERE t.revenue_center_key=v.revenue_center_key AND p.revenue_center_key=v.revenue_center_key
+        AND (l.ship_key IS NULL OR l.ship_key=s.ship_key)
+        AND EXISTS(SELECT 1 FROM marts.fct_guest_sailing g WHERE g.sailing_key=s.sailing_key AND g.eligible)
+        ORDER BY s.sailing_key,t.venue_key,t.product_key LIMIT 1''')
+    require(bool(pair),'no compatible commercial key example')
+    sail,ship,venue,product,center=pair[0]
+    cases['compatible_commercial_keys']={k:[v] for k,v in zip(('sailing','ship','venue','product','center'),pair[0],strict=True)}
+    cases['incompatible_ship_venue']={'ship':[next(k for _,k in ships if k!=ship)],'venue':[venue]}
+    cases['incompatible_center_product']={'ship':[ship],'product':[product],
+        'center':[o.one("SELECT revenue_center_key FROM marts.dim_revenue_center WHERE revenue_center_key<>%s ORDER BY 1 LIMIT 1",[center])[0]]}
+    cases['budget_type_mismatch']={'budget':['approved-v1'],'budget_type':['revised']}
+    # Final interpretation cases: full leap-February mapping, contiguous partial,
+    # impossible Feb 29 partial mapping, missing days and future coverage.
+    for label,start,end in [('leap_full','2024-02-01','2024-02-29'),
+                            ('partial_contiguous','2025-08-03','2025-08-16'),
+                            ('invalid_leap_partial','2024-02-20','2024-02-29')]:
+        cases[label]={'service':period(start,end)}
+    cases['noncontiguous_calendar']={'service':['2025-08-01','2025-08-03']}
+    # Positive response count and equal promoter/detractor counts; do not fake zero.
+    equal=o.query('''SELECT r.sailing_key,r.embark_loyalty_tier_key,r.cabin_category_key,r.party_type_key,r.channel_key
+        FROM marts.fct_survey_response r JOIN marts.fct_guest_sailing g
+        ON r.guest_key=g.guest_key AND r.sailing_key=g.sailing_key WHERE g.eligible
+        GROUP BY 1,2,3,4,5 HAVING count(*) FILTER (WHERE recommendation_score BETWEEN 0 AND 10)>0
+        AND count(*) FILTER (WHERE recommendation_score BETWEEN 9 AND 10)=
+            count(*) FILTER (WHERE recommendation_score BETWEEN 0 AND 6)
+        ORDER BY 1,2,3,4,5 LIMIT 1''')
+    if equal:
+        cases['measured_zero_nps']={k:[v] for k,v in zip(['sailing','loyalty','cabin','party','booking'],equal[0],strict=True)}
+    else:
+        o.trace.append({'limitation':'No measured zero NPS segment cell found.'})
     # Search whole-sailing segment cells, retaining a positive eligible denominator.
     z=o.query('''SELECT sailing_key,embark_loyalty_tier_key,cabin_category_key,party_type_key,channel_key
         FROM marts.fct_guest_sailing WHERE eligible GROUP BY 1,2,3,4,5
@@ -388,13 +483,14 @@ def dax_query(case,ctx,measures):
         if args:
             value=f'CALCULATE({value}, {args})'
         fmt = "0.0000" if name in MONEY else "0.################" if name in COUNTS else "0.000000000000000E+00"
+        output = value if kind(name) == 'text' else f'FORMAT({value}, "{fmt}", "en-US")'
         rows.append(f'ROW("case_id", {dax_string(case)}, "metric_id", "{name}", '
-                    f'"is_blank", ISBLANK({value}), "value", IF(ISBLANK({value}), "", FORMAT({value}, "{fmt}", "en-US")))')
+                    f'"is_blank", ISBLANK({value}), "value", IF(ISBLANK({value}), "", {output}))')
     return 'EVALUATE\nUNION(\n'+',\n'.join(rows)+'\n)\nORDER BY [metric_id]\n'
 
 
 def kind(name):
-    return 'money' if name in MONEY else 'count' if name in COUNTS else 'text' if name=='analytical_status' else 'number'
+    return 'money' if name in MONEY else 'count' if name in COUNTS else 'text' if name in ('analytical_status','operational_day_coverage_status') else 'number'
 
 
 def write_expected(out,records):

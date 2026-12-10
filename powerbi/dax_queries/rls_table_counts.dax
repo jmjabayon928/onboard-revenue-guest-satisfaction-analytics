@@ -1,5 +1,6 @@
 EVALUATE
 UNION(
+SELECTCOLUMNS(SUMMARIZE('a_promotion_incremental_conversion', 'a_promotion_incremental_conversion'[ship_key]), "table_name", "a_promotion_incremental_conversion", "ship_key", COALESCE('a_promotion_incremental_conversion'[ship_key], "<FLEET_OR_NULL>"), "row_count", CALCULATE(COUNTROWS('a_promotion_incremental_conversion'))),
 SELECTCOLUMNS(SUMMARIZE('dim_ship', 'dim_ship'[ship_key]), "table_name", "dim_ship", "ship_key", COALESCE('dim_ship'[ship_key], "<FLEET_OR_NULL>"), "row_count", CALCULATE(COUNTROWS('dim_ship'))),
 SELECTCOLUMNS(SUMMARIZE('dim_sailing', 'dim_sailing'[ship_key]), "table_name", "dim_sailing", "ship_key", COALESCE('dim_sailing'[ship_key], "<FLEET_OR_NULL>"), "row_count", CALCULATE(COUNTROWS('dim_sailing'))),
 ROW("table_name", "dim_itinerary", "ship_key", "<NO_SHIP_COLUMN>", "row_count", COALESCE(COUNTROWS('dim_itinerary'),0)),
@@ -164,6 +165,7 @@ ROW("table_name", "a_forecast_history", "ship_key", "<ALL_ROWS>", "row_count", C
 ROW("table_name", "a_forecast_backtesting", "ship_key", "<ALL_ROWS>", "row_count", COALESCE(COUNTROWS('a_forecast_backtesting'),0)),
 ROW("table_name", "a_forecast_errors", "ship_key", "<ALL_ROWS>", "row_count", COALESCE(COUNTROWS('a_forecast_errors'),0)),
 ROW("table_name", "a_forecast_next_quarter", "ship_key", "<ALL_ROWS>", "row_count", COALESCE(COUNTROWS('a_forecast_next_quarter'),0)),
+ROW("table_name", "a_promotion_incremental_conversion", "ship_key", "<ALL_ROWS>", "row_count", COALESCE(COUNTROWS('a_promotion_incremental_conversion'),0)),
 ROW("table_name", "_ImportMetadata", "ship_key", "<ALL_ROWS>", "row_count", COALESCE(COUNTROWS('_ImportMetadata'),0)),
 ROW("table_name", "_Measures", "ship_key", "<ALL_ROWS>", "row_count", COALESCE(COUNTROWS('_Measures'),0))
 )

@@ -80,3 +80,82 @@ foreach ($role in @('director','dawn','horizon','unknown')) {
 ### If Query View bypasses View as
 
 There is no demonstrated role-effective automated Desktop engine connection in this environment. Do not install DAX Studio, ADOMD libraries, third-party automation, use XMLA Service, or infer roles from command labels. Use actual role-simulated Desktop report visuals for identity, raw table access, counts and positive/negative UI checks. The original inventory entails 84 table totals per identity (336 across four identities), plus ship/fleet groups, raw access and drillthrough checks. Exact readout verification would additionally require 3,163 measure/filter contexts per identity (12,652 total), each including arbitrary TREATAS/hidden-key/ambiguous selections that cannot all be represented faithfully by ordinary report slicers. A disposable owner-local verification model with explicit test-only expressions or a supported role-effective local engine connection would require separate Guiding Agent approval and validation; no such model or dependency is supplied. Do not substitute visually similar results or reduce case coverage. If no faithful role-effective route is available, certify unrestricted functional results only and leave native RLS and role-specific measure certification BLOCKED. No Service certification.
+
+## Final integrated owner-native sequence (authoritative)
+
+The final model contains 85 tables and 587 measures. Preserve all earlier security and page checks; the old 84-table count and pre-integration conversion-blocked statements above describe earlier candidates, not the final model. Director must see 1,133 supplementary rows, Dawn 569, Horizon 561, unknown 0. The three fleet-null aggregate rows are director-only; all 1,124 stratum rows must remain ship-scoped. The two registry point metrics and 30 supporting readouts are now verified against the exact accepted artifact, not recomputed statistics. Preserve the original 12,652 readout cases, original raw exports, 44 selector guards, 39-column supplementary raw parity, five supplementary metadata fields, and all independent SQL cases.
+
+Owner only, from the clean, owner-approved integrated checkout (Agent 5.1 model candidate and Agent 5.2 final verification candidate integrated locally by Jeff). Before refresh, run the existing owning-warehouse guard and retain its evidence. Do not rebuild or recompute supplementary conversion. Use the actual accepted external folders, not new example data. In PowerShell:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$commit = (git rev-parse HEAD).Trim()
+$tree = (git rev-parse 'HEAD^{tree}').Trim()
+if (@(git status --porcelain --untracked-files=all).Count -ne 0) { throw 'Checkout must be clean' }
+git diff --quiet 43350b0d1ab905ae5bcbcf9a52361175e868aa30 HEAD -- powerbi/OnboardRevenue.SemanticModel powerbi/OnboardRevenue.pbip
+if ($LASTEXITCODE -ne 0) { throw 'Unexpected semantic model revision' }
+uv sync --locked
+if ($LASTEXITCODE -ne 0) { throw 'Dependency sync failed' }
+uv run python --version # require 3.12.11
+uv run pytest tests/reconciliation tests/analysis/conversion_extension -q
+if ($LASTEXITCODE -ne 0) { throw 'Regression failed' }
+uv run ruff check analysis/conversion_extension tests/analysis/conversion_extension scripts/phase5_*.py tests/reconciliation
+if ($LASTEXITCODE -ne 0) { throw 'Lint failed' }
+$original = 'C:\projects\aurelia-phase5-imports\342711e1-8287-45eb-862e-7dad9bd15be9'
+$supplementary = '<actual accepted three-file supplementary directory>'
+$evidence = 'C:\projects\aurelia-phase5-final-evidence'
+New-Item -ItemType Directory -Path $evidence -ErrorAction Stop | Out-Null
+uv run python scripts/phase5_validate_conversion.py $supplementary --commit 0317fb800bf191cc55988940c3dc1b1e665c461e --tree 900435f52f310e28437e5039513946eb7f284d24 --manifest-sha256 c7e9c4c6e1f9c51bb068ce1139611fb316af709f018b69a695b92d69b1f66de7
+if ($LASTEXITCODE -ne 0) { throw 'Supplementary acceptance check failed' }
+# Existing BI role authentication through secure libpq passfile/environment; do not print credentials.
+uv run python scripts/phase5_oracle.py "$evidence\oracle"
+if ($LASTEXITCODE -ne 0) { throw 'Independent read-only SQL oracle failed' }
+uv run python scripts/phase5_prepare_desktop.py $original $supplementary "$evidence\oracle" "$evidence\prepared" --commit $commit --tree $tree
+if ($LASTEXITCODE -ne 0) { throw 'Verification preparation failed' }
+```
+
+Open the approved integrated `powerbi/OnboardRevenue.pbip` in Desktop, set warehouse and both external import roots to the accepted inputs, refresh, verify completion, save the owner evidence (Desktop version, PBIP path, data source/parameter values excluding secrets, refresh timestamp). Do not modify source or save test visuals into tracked files. Record the exact local Analysis Services instance `localhost:<port>` and model catalog of that opened PBIP using an existing local client or Desktop external tool integration. Close competing report instances if necessary; never guess a port/catalog. Microsoft documents Desktop external tools connecting to its running in-memory model and that Desktop installs AS client libraries. See [external tools](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-external-tools), [client libraries](https://learn.microsoft.com/en-us/analysis-services/client-libraries), [connection properties](https://learn.microsoft.com/en-us/analysis-services/instances/connection-string-properties-analysis-services). Desktop's installed ADOMD assembly may be incompatible with a particular PowerShell runtime. Discover only existing binaries; for example:
+
+```powershell
+$roots = @("$env:ProgramFiles\Microsoft Power BI Desktop\bin", "${env:ProgramFiles(x86)}\Microsoft.NET\ADOMD.NET") | Where-Object { Test-Path $_ }
+$roots | ForEach-Object { Get-ChildItem -LiteralPath $_ -Recurse -Filter Microsoft.AnalysisServices.AdomdClient.dll -File -ErrorAction SilentlyContinue } | Select-Object FullName
+```
+
+Choose an actual compatible existing assembly path (no install or copying arbitrary DLLs). Use Windows PowerShell or PowerShell 7 only if the assembly loads in that runtime. If no compatible library exists, request Guiding Agent approval for the matching official `Microsoft.AnalysisServices.AdomdClient` ADOMD.NET client library; no dependency installation is authorized here. Already-installed DAX Studio's `dscmd csv -c <connection string> -f <query file>` is another documented local execution mechanism ([CSV](https://daxstudio.org/docs/features/command-line/commands/csv-command/), [connection](https://daxstudio.org/docs/features/command-line/connecting/)), but it opens separate sessions and is not a substitute for role-effective raw evidence unless independently demonstrated. No client installation, no hosted service.
+
+Run the optional read-only ADOMD batch executor. It checks approved git identity, verifies the actual opened model's 85 table names, 587 DAX expressions/declared formats and 71 relationships via read-only DMVs in a separate metadata-only unrestricted session, then uses explicit `Roles=Ship Manager;EffectiveUserName=<identity>` connections. Every batch must independently return the requested effective identity, actual dimension and sailing-day fact ship keys, original provenance and five supplementary fields, and every planned case; same role session is retained for raw queries and an identity recheck afterwards. The unrestricted metadata session is never RLS evidence. `EffectiveUserName` or role application may fail with synthetic addresses on a particular Desktop build; this is deliberately fail-closed. First run the small probe in a separate external folder:
+
+```powershell
+$server = 'localhost:<actual-port>'
+$catalog = '<actual catalog>'
+$dll = '<existing compatible Microsoft.AnalysisServices.AdomdClient.dll>'
+$pbip = (Resolve-Path 'powerbi\OnboardRevenue.pbip').Path
+& .\scripts\phase5_execute_desktop.ps1 -Prepared "$evidence\prepared" -Output "$evidence\probe" -Server $server -Catalog $catalog -AdomdDll $dll -OpenedPbip $pbip -ProbeOnly
+# Only if every effective role and provenance probe passes, same open model/session target:
+& .\scripts\phase5_execute_desktop.ps1 -Prepared "$evidence\prepared" -Output "$evidence\native" -Server $server -Catalog $catalog -AdomdDll $dll -OpenedPbip $pbip
+foreach ($role in @('director','dawn','horizon','unknown')) {
+    uv run python scripts/phase5_native_batches.py verify "$evidence\prepared\plans\$role" "$evidence\native\$role\batches" "$evidence\$role-measures.json"
+    if ($LASTEXITCODE -ne 0) { throw "Native measure comparison failed: $role" }
+}
+uv run python scripts/phase5_compare_import.py $original "$evidence\native\director\raw" "$evidence\original-parity.json"
+if ($LASTEXITCODE -ne 0) { throw 'Original raw parity failed' }
+```
+
+For the supplementary comparator, the native executor organizes raw outputs under each role's `raw` subfolder; copy the two files `a_promotion_incremental_conversion.csv` and `supplementary_metadata.csv` into a new external directory with role-name subfolders (preserve originals and hashes). Then:
+
+```powershell
+$rawSupplementary = "$evidence\supplementary-raw"
+foreach ($role in @('director','dawn','horizon','unknown')) {
+    New-Item -ItemType Directory -Path "$rawSupplementary\$role" -Force | Out-Null
+    Copy-Item "$evidence\native\$role\raw\a_promotion_incremental_conversion.csv" "$rawSupplementary\$role"
+    Copy-Item "$evidence\native\$role\raw\supplementary_metadata.csv" "$rawSupplementary\$role"
+}
+uv run python scripts/phase5_compare_supplementary.py $original $supplementary $rawSupplementary "$evidence\supplementary-parity.json"
+if ($LASTEXITCODE -ne 0) { throw 'Supplementary raw/metadata parity failed' }
+uv run python scripts/phase5_rls_compare.py "$evidence\native\director\raw\rls_table_counts.csv" "$evidence\native\dawn\raw\rls_table_counts.csv" "$evidence\native\horizon\raw\rls_table_counts.csv" "$evidence\native\unknown\raw\rls_table_counts.csv" --dawn-key <verified-dawn-key> --horizon-key <verified-horizon-key> --shared-product-count <independently-verified-count>
+if ($LASTEXITCODE -ne 0) { throw 'RLS counts failed' }
+```
+
+Resolve actual ship keys and shared-product count read-only from accepted warehouse: `SELECT ship_id,ship_key FROM marts.dim_ship ORDER BY ship_id;` and `SELECT count(*) FROM marts.mart_product_labels l JOIN (SELECT product_key,count(DISTINCT ship_key) n FROM marts.fct_transaction_line GROUP BY 1) u USING(product_key) WHERE l.ship_key IS NULL AND u.n=(SELECT count(*) FROM marts.dim_ship);`. Compare director raw groups against independent SQL as previously required. Preserve all CSVs, receipt, query hashes, report JSONs and UI security checks, including cross-highlights/tooltips/drillthrough. No claim of Service certification. The Python planning/comparison tools are development tested; Windows ADOMD engine execution and synthetic role application have not been demonstrated in the development environment.
+
+**Fallback if client probe fails:** do not run unrestricted exports as any role. Use Desktop View as role / Other user; establish actual identity and denied raw keys in the SAME effective query context before exporting batches. If Query View honors the simulation, manually execute each prepared UNION batch and raw query and use the same comparisons (the generated summary gives the exact workload). If Query View bypasses role simulation, use temporary uncommitted role-simulated visuals for exact contexts and raw groups where feasible, including all 340 table totals, plus ship/fleet groups, all supplementary rows and metadata. Remaining readout contexts cannot be silently waived; escalate a compatible local role-effective execution method to Guiding Agent. The original 424 readout batches remain complete; additional cases are necessary for final alignment. A probe-only or unrestricted result is never final certification.

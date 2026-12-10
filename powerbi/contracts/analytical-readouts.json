@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "model_commit": "b22413edbfcf3ccbfe1e6134de2fb3a2a1682f1a",
-  "model_tree": "a10c324b2946ec02eb357f6a81539e0691f843e5",
+  "model_commit": "43350b0d1ab905ae5bcbcf9a52361175e868aa30",
+  "model_tree": "7575e651a4027e9b48d6ba311b1899f070aae3be",
   "measures": {
     "n01_inventory__row_count": {
       "table": "a_n01_inventory",
@@ -6134,7 +6134,7 @@
         "horizon",
         "split"
       ],
-      "kind": "number",
+      "kind": "count",
       "scope": "exact source row + matching dim_ship selection; all other dimensions unsupported except declared compatible campaign/promotion/sailing context",
       "expected_rule": "exact unique certified source row; preserve null; unsupported or ambiguous BLANK; no reaggregation"
     },
@@ -6410,7 +6410,7 @@
         "horizon",
         "model"
       ],
-      "kind": "number",
+      "kind": "count",
       "scope": "exact source row + matching dim_ship selection; all other dimensions unsupported except declared compatible campaign/promotion/sailing context",
       "expected_rule": "exact unique certified source row; preserve null; unsupported or ambiguous BLANK; no reaggregation"
     },

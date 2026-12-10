@@ -1,5 +1,5 @@
 {
-  "model_commit": "b22413edbfcf3ccbfe1e6134de2fb3a2a1682f1a",
+  "model_commit": "43350b0d1ab905ae5bcbcf9a52361175e868aa30",
   "tables": [
     "dim_ship",
     "dim_sailing",
@@ -84,7 +84,8 @@
     "a_forecast_errors",
     "a_forecast_next_quarter",
     "_ImportMetadata",
-    "_Measures"
+    "_Measures",
+    "a_promotion_incremental_conversion"
   ],
   "ship_bearing": [
     "dim_ship",
@@ -147,7 +148,8 @@
     "a_forecast_history",
     "a_forecast_backtesting",
     "a_forecast_errors",
-    "a_forecast_next_quarter"
+    "a_forecast_next_quarter",
+    "a_promotion_incremental_conversion"
   ],
   "technical": {
     "_ImportMetadata": {
@@ -158,5 +160,12 @@
       "authorized": 1,
       "unknown": 0
     }
+  },
+  "model_tree": "7575e651a4027e9b48d6ba311b1899f070aae3be",
+  "supplementary_role_counts": {
+    "director": 1133,
+    "dawn": 569,
+    "horizon": 561,
+    "unknown": 0
   }
 }

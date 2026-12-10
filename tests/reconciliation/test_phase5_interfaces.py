@@ -45,9 +45,9 @@ def test_scope_negative_and_ambiguous_cases(tmp_path):
     assert r['manager_a_demo_ambiguous']['is_blank']=='true'
 
 
-def test_84_table_inventory():
+def test_85_table_inventory():
     inv=parse(INV.read_bytes())
-    assert len(inv['tables'])==84 and len(inv['ship_bearing'])==61
+    assert len(inv['tables'])==85 and len(inv['ship_bearing'])==62
     assert set(inv['technical'])=={'_Measures','_ImportMetadata'}
 
 

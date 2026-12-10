@@ -1,0 +1,7 @@
+EVALUATE SELECTCOLUMNS('_ImportMetadata',
+"supplementary_git_commit", '_ImportMetadata'[supplementary_git_commit],
+"supplementary_git_tree", '_ImportMetadata'[supplementary_git_tree],
+"supplementary_estimator_version", '_ImportMetadata'[supplementary_estimator_version],
+"supplementary_json_sha256", '_ImportMetadata'[supplementary_json_sha256],
+"supplementary_csv_sha256", '_ImportMetadata'[supplementary_csv_sha256]
+)

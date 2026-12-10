@@ -61,6 +61,18 @@ def row_query(case,measure,selectors,table,kind,ship_keys=None,extra=None):
             f'"is_blank", ISBLANK({value}), "value", IF(ISBLANK({value}), "", {output}))\n')
 
 
+def cannibalisation_value(full, displacement):
+    """Signed disjoint measured displacement; no evidence is not measured zero."""
+    applicable = [r for r in displacement if r['status'] != 'not_applicable']
+    if (full['status'] != 'supported' or len(displacement) != 2 or
+            {r['component_type'] for r in displacement} != {'adjacent','affected_venue'} or
+            not applicable or any(r['status'] != 'supported' or r['counterfactual_net_revenue'] is None
+                                  or r['observed_net_revenue'] is None for r in applicable)):
+        return None
+    return sum((Decimal(str(r['counterfactual_net_revenue']))-Decimal(str(r['observed_net_revenue']))
+                for r in applicable), Decimal(0))
+
+
 def run(root,out):
     data=load_import(root)
     out.mkdir(parents=True,exist_ok=False)
@@ -90,15 +102,7 @@ def run(root,out):
                 # Estimates, even when displayed in USD, use numerical tolerance.
                 add(f'{metric}_{i}',metric,'a_promotion_evaluation',keys,row[col])
             adjacent=[r for r in data['promotion_evaluation'] if all(r[k]==row[k] for k in ('scope_level','ship_key','promotion_key','campaign_key')) and r['component_type'] in ('adjacent','affected_venue')]
-            applicable=[r for r in adjacent if r['status']!='not_applicable']
-            if (row['status']=='supported' and len(adjacent)==2 and applicable
-                    and all(r['status']=='supported' and r['counterfactual_net_revenue'] is not None
-                            and r['observed_net_revenue'] is not None for r in applicable)):
-                cannibal=sum(Decimal(str(r['counterfactual_net_revenue']))-Decimal(str(r['observed_net_revenue']))
-                            for r in applicable)
-            else:
-                # No comparable displaced scope is not evidence of measured zero.
-                cannibal=None
+            cannibal=cannibalisation_value(row,adjacent)
             add(f'cannibalisation_{i}','cannibalisation','a_promotion_evaluation',
                 {k:v for k,v in keys.items() if k!='component_type'},cannibal,
                 reason='signed disjoint applicable components; all-not-applicable BLANK')
@@ -125,11 +129,22 @@ def run(root,out):
     add('forecast_band_fleet_with_local_ship','forecast_lower','a_forecast_next_quarter',
         selectors(forecast,['ship_key','month']),None,ship_keys=ships,
         reason='fleet context cannot become ship-only interval via disconnected filter')
-    # Dependency-blocked metrics remain explicitly blank until a matched conversion outcome exists.
+    # Partial disconnected local ship/month scope cannot represent a complete fleet.
+    add('forecast_incomplete_fleet_ship_month','forecast_revenue','a_forecast_next_quarter',
+        selectors(forecast,['ship_key','month']),None,ship_keys=ships)
+    for metric in ('forecast_lower','forecast_upper'):
+        add(metric+'_ship_multiple_months',metric,'a_forecast_next_quarter',
+            {'ship_key':[forecast['ship_key']]},None,ship_keys=[forecast['ship_key']])
+    add('forecast_complete_quarter','forecast_revenue','a_forecast_next_quarter',{},
+        sum(Decimal(str(r['forecast_revenue'])) for r in data['forecast_next_quarter']),ship_keys=ships)
+    for metric,col in [('forecast_revenue','forecast_revenue'),('forecast_lower','lower'),('forecast_upper','upper')]:
+        add(metric+'_invalid_raw_filter',metric,'a_forecast_next_quarter',
+            {**selectors(forecast,['ship_key','month']),col:[Decimal(str(forecast[col]))]},None)
+    # Preserve the original no-promotion-selector cases as ambiguous after integration.
     for metric in ('incremental_conversion','incremental_conversion_count'):
-        add(metric+'_blocked',metric,'a_promotion_evaluation',{},None,reason='no certified matched conversion counterfactual')
+        add(metric+'_blocked',metric,'a_promotion_evaluation',{},None,reason='ambiguous promotion/campaign without unique aggregate selector')
     write_expected(out,expected)
-    (out/'analytical_matrix.json').write_text(json.dumps({'cases':matrix,'blocked':['M01/M02 remain BLANK until supplementary contract is accepted and model integrated.','Cannibalisation all-not-applicable must be BLANK; model correction required.','Forecast band requires exactly one selected ship dimension.']},indent=2),encoding='utf-8')
+    (out/'analytical_matrix.json').write_text(json.dumps({'cases':matrix,'blocked':['M01/M02 unique accepted aggregates are independently verified by phase5_conversion_cases.py.','Cannibalisation all-not-applicable must be BLANK.','Forecast band requires exactly one selected ship dimension.']},indent=2,default=str),encoding='utf-8')
     print(f'{len(expected)} expected analytical cases; no native DAX executed')
 
 
