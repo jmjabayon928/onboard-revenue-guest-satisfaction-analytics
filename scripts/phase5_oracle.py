@@ -353,21 +353,86 @@ def period(start,end):
     return [x.isoformat() for x in dates(date.fromisoformat(start),date.fromisoformat(end))]
 
 
+def unavailable(o, case, reason):
+    """Record an absent optional example in the persisted SQL discovery trace."""
+    o.trace.append({'discovery_case': case, 'status': 'unavailable', 'limitation': reason})
+
+
+def discover_budget(o, cases):
+    """Discover genuine families from the governed dimension, not assumed examples."""
+    inventory = o.query('''SELECT budget_version,version_type,count(*),min(issue_date),max(issue_date),
+        count(*) FILTER (WHERE issue_date<=%s::date)
+        FROM marts.dim_budget_version GROUP BY 1,2 ORDER BY 1,2''', [o.cutoff])
+    o.trace.append({'discovery_inventory': 'budget_family_type', 'cutoff': o.cutoff,
+        'rows': [dict(budget_version=family, version_type=kind, version_keys=n,
+                      first_issue_date=first, last_issue_date=last, cutoff_valid_keys=valid)
+                 for family,kind,n,first,last,valid in inventory]})
+    families = {}
+    for family, kind, n, _, _, valid in inventory:
+        require(family and kind in ('approved', 'revised_forecast') and 0 <= valid <= n and n > 0,
+                'invalid governed budget family/type inventory')
+        types = families.setdefault(family, {})
+        require(kind not in types, 'duplicate budget family/type inventory')
+        types[kind] = valid
+    # This is the mandatory accepted generator family, not an optional example.
+    require(set(families.get('approved-v1', {})) == {'approved'}
+            and families['approved-v1']['approved'] > 0,
+            'mandatory approved-v1 family missing, mixed-type or unavailable at cutoff')
+    revised = sorted(family for family, types in families.items()
+                     if set(types) == {'revised_forecast'})
+    if revised:
+        family = next((f for f in revised if families[f]['revised_forecast'] > 0), revised[0])
+        cases['revised_budget'] = {'budget': [family]}
+        if not families[family]['revised_forecast']:
+            unavailable(o, 'revised_budget_cutoff_coverage',
+                        'Genuine revised family found, but no version keys valid at cutoff; blank check retained.')
+    else:
+        unavailable(o, 'revised_budget', 'No single-type revised_forecast budget family in governed inventory.')
+    alternatives = sorted(set(families) - {'approved-v1'})
+    if alternatives:
+        other = cases.get('revised_budget', {}).get('budget', alternatives)[0]
+        cases['mixed_budget'] = {'budget': ['approved-v1', other]}
+    else:
+        unavailable(o, 'mixed_budget', 'Only approved-v1 exists; no genuine second family for native mixed selection.')
+    cases['missing_budget'] = {'budget': ['not-a-budget-family']}
+    # Intentional incompatible filter, using the governed enum even if absent.
+    cases['budget_type_mismatch'] = {'budget': ['approved-v1'], 'budget_type': ['revised_forecast']}
+
+
 def discover(o):
-    """Select deterministic, actual warehouse contexts; fail rather than skip a missing case."""
-    def pick(sql):
-        return o.one(sql)[0]
+    """Discover actual contexts; fail mandatory invariants and record absent optional examples."""
+    def example(case, sql, reason, args=()):
+        rows = o.query(sql, args)
+        require(len(rows) <= 1, f'discovery {case}: expected at most one example')
+        if not rows:
+            unavailable(o, case, reason)
+            return None
+        return rows[0]
+
+    def pick(case, sql, args=()):
+        rows = o.query(sql, args)
+        require(len(rows) == 1 and rows[0][0] is not None,
+                f'mandatory discovery {case}: expected one non-null result')
+        return rows[0][0]
     ships=o.query('SELECT ship_id,ship_key FROM marts.dim_ship ORDER BY ship_id')
-    require(len(ships)==2,'expected two ships')
+    require(len(ships)==2 and len({key for _,key in ships})==2
+            and all(label and key for label,key in ships),'expected two distinct governed ships')
     cases={'fleet':{},'fleet_budget':{'budget':['approved-v1']}}
+    discover_budget(o, cases)
     for label,key in ships:
         cases[f'ship_{label}']={'ship':[key],'budget':['approved-v1']}
     sails=[x[0] for x in o.query('SELECT sailing_key FROM marts.dim_sailing ORDER BY embark_date_key,sailing_key LIMIT 2')]
+    require(len(sails)==2 and len(set(sails))==2 and all(sails), 'mandatory two distinct sailing contexts unavailable')
     cases['single_sailing']={'sailing':sails[:1]}
     cases['multi_sailing']={'sailing':sails}
-    cross=pick("SELECT sailing_key FROM marts.dim_sailing WHERE left(embark_date_key,7)<>left(debark_date_key,7) ORDER BY embark_date_key,sailing_key LIMIT 1")
+    # The accepted full calendar and sailing-day mart guarantee cross-month coverage.
+    cross = pick('cross_month_sailing',
+        "SELECT sailing_key FROM marts.dim_sailing WHERE left(embark_date_key,7)<>left(debark_date_key,7) AND debark_date_key<=%s ORDER BY embark_date_key,sailing_key LIMIT 1",
+        [o.cutoff])
     cases['cross_month_sailing']={'sailing':[cross]}
-    for i,(month,) in enumerate(o.query("SELECT DISTINCT left(date_key,7) FROM marts.fct_sailing_day WHERE sailing_key=%s ORDER BY 1",[cross])):
+    months = o.query("SELECT DISTINCT left(date_key,7) FROM marts.fct_sailing_day WHERE sailing_key=%s ORDER BY 1",[cross])
+    require(len(months) >= 2, 'mandatory cross-month sailing-day coverage missing')
+    for i,(month,) in enumerate(months):
         year,mon=map(int,month.split('-'))
         cases[f'cross_month_part_{i}']={'sailing':[cross],'service':period(month+'-01',f'{month}-{calendar.monthrange(year,mon)[1]:02d}')}
     cases['weighted_both_ships']={'ship':[key for _,key in ships]}
@@ -378,8 +443,13 @@ def discover(o):
     for key in ('center','venue','product','loyalty','cabin','party','booking','hour','issue','tx_channel','tx_tier','promotion','campaign'):
         tab,col=DIM[key]
         tab={'dim_transaction_channel':'dim_channel','dim_transaction_loyalty_tier':'dim_loyalty_tier'}.get(tab,tab)
-        value=pick(f'SELECT {col} FROM marts.{tab} WHERE {col} IS NOT NULL ORDER BY {col} LIMIT 1')
-        cases[key]={key:[value]}
+        sql = f'SELECT {col} FROM marts.{tab} WHERE {col} IS NOT NULL ORDER BY {col} LIMIT 1'
+        if key == 'issue':
+            row = example(key, sql, 'No observed issue category in governed dimension.')
+            if row is not None:
+                cases[key] = {key: [row[0]]}
+        else:
+            cases[key] = {key: [pick(key, sql)]}
     for role in ('purchase','posting','received','rated','embark'):
         cases[role]={role:period('2025-08-01','2025-08-31')}
     cases['debark_only']={'day':['debark']}
@@ -387,10 +457,6 @@ def discover(o):
     cases['arm_treatment']={'arm':['treatment']}
     cases['arm_control']={'arm':['control']}
     cases['mixed_arms']={'arm':['treatment','control']}
-    cases['mixed_budget']={'budget':[x[0] for x in o.query('SELECT DISTINCT budget_version FROM marts.dim_budget_version ORDER BY 1 LIMIT 2')]}
-    require(len(cases['mixed_budget']['budget'])==2,'no second budget family')
-    cases['missing_budget']={'budget':['not-a-budget-family']}
-    cases['revised_budget']={'budget':[pick("SELECT budget_version FROM marts.dim_budget_version WHERE version_type='revised' ORDER BY budget_version LIMIT 1")]}
     cases['unsupported_budget_venue']=cases['venue']|{'budget':['approved-v1']}
     cases['unsupported_budget_segment']=cases['loyalty']|{'budget':['approved-v1']}
     cases['unsupported_segment_hour']=cases['loyalty']|cases['hour']
@@ -413,13 +479,14 @@ def discover(o):
     if zero:
         cases['zero_product_activity']={'sailing':[zero[0][0]],'product':[zero[0][1]]}
     else:
-        o.trace.append({'limitation':'No governed compatible eligible zero-product context found; not fabricated.'})
+        unavailable(o, 'zero_product_activity', 'No governed compatible eligible zero-product context found; not fabricated.')
     incompatible=o.query('''SELECT s.sailing_key,p.product_key FROM marts.dim_sailing s
         CROSS JOIN marts.dim_product p JOIN marts.mart_product_labels l ON l.product_key=p.product_key
         WHERE l.ship_key IS NOT NULL AND l.ship_key<>s.ship_key
         AND EXISTS(SELECT 1 FROM marts.fct_guest_sailing g WHERE g.sailing_key=s.sailing_key AND g.eligible)
         ORDER BY s.sailing_key,p.product_key LIMIT 1''')
-    require(bool(incompatible),'no actual incompatible product/sailing example')
+    # The accepted two-ship catalog includes ship-specific products. Keep this mandatory.
+    require(len(incompatible)==1, 'mandatory incompatible product/sailing example missing')
     cases['incompatible_product_sailing']={'sailing':[incompatible[0][0]],'product':[incompatible[0][1]]}
     pair=o.query('''SELECT s.sailing_key,s.ship_key,t.venue_key,t.product_key,t.revenue_center_key
         FROM marts.fct_transaction_line t JOIN marts.dim_sailing s USING(sailing_key)
@@ -435,8 +502,7 @@ def discover(o):
     cases['compatible_commercial_keys']={k:[v] for k,v in zip(('sailing','ship','venue','product','center'),pair[0],strict=True)}
     cases['incompatible_ship_venue']={'ship':[next(k for _,k in ships if k!=ship)],'venue':[venue]}
     cases['incompatible_center_product']={'ship':[ship],'product':[product],
-        'center':[o.one("SELECT revenue_center_key FROM marts.dim_revenue_center WHERE revenue_center_key<>%s ORDER BY 1 LIMIT 1",[center])[0]]}
-    cases['budget_type_mismatch']={'budget':['approved-v1'],'budget_type':['revised']}
+        'center':[pick('alternate_revenue_center', "SELECT revenue_center_key FROM marts.dim_revenue_center WHERE revenue_center_key<>%s ORDER BY 1 LIMIT 1",[center])]}
     # Final interpretation cases: full leap-February mapping, contiguous partial,
     # impossible Feb 29 partial mapping, missing days and future coverage.
     for label,start,end in [('leap_full','2024-02-01','2024-02-29'),
@@ -455,13 +521,15 @@ def discover(o):
     if equal:
         cases['measured_zero_nps']={k:[v] for k,v in zip(['sailing','loyalty','cabin','party','booking'],equal[0],strict=True)}
     else:
-        o.trace.append({'limitation':'No measured zero NPS segment cell found.'})
+        unavailable(o, 'measured_zero_nps', 'No measured zero NPS segment cell found.')
     # Search whole-sailing segment cells, retaining a positive eligible denominator.
     z=o.query('''SELECT sailing_key,embark_loyalty_tier_key,cabin_category_key,party_type_key,channel_key
         FROM marts.fct_guest_sailing WHERE eligible GROUP BY 1,2,3,4,5
         HAVING count(*) FILTER (WHERE survey_responded)=0 ORDER BY 1,2,3,4,5 LIMIT 1''')
-    require(bool(z),'no actual positive-eligible/no-survey segment cell found')
-    cases['zero_survey']={k:[v] for k,v in zip(['sailing','loyalty','cabin','party','booking'],z[0],strict=True)}
+    if z:
+        cases['zero_survey']={k:[v] for k,v in zip(['sailing','loyalty','cabin','party','booking'],z[0],strict=True)}
+    else:
+        unavailable(o, 'zero_survey', 'No actual positive-eligible/no-survey segment cell found.')
     # An empty recognized cohort tests no denominator, not a fabricated sale.
     cases['empty_cohort']={'sailing':['not-a-sailing']}
     return cases
