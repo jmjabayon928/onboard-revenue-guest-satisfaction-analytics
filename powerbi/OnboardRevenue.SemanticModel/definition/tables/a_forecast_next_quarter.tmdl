@@ -39,6 +39,7 @@ table 'a_forecast_next_quarter'
 		dataType: int64
 		sourceColumn: expected_pcd
 		summarizeBy: none
+		formatString: #,0
 		isHidden
 
 	/// Original forecast_next_quarter field forecast_revenue; use declared grain, scope and estimand.

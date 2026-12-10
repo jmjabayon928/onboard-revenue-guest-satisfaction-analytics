@@ -35,6 +35,7 @@ table 'a_forecast_vintage_risk'
 		dataType: decimal
 		sourceColumn: difference
 		summarizeBy: none
+		formatString: #,0.00;(#,0.00);0.00
 		isHidden
 
 	/// Original forecast_vintage_risk field status; use declared grain, scope and estimand.

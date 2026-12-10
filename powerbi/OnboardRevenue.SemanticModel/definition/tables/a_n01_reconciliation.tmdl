@@ -12,6 +12,7 @@ table 'a_n01_reconciliation'
 		dataType: decimal
 		sourceColumn: observed
 		summarizeBy: none
+		formatString: #,0.00;(#,0.00);0.00
 		isHidden
 
 	/// Original n01_reconciliation field expected; use declared grain, scope and estimand.
@@ -19,6 +20,7 @@ table 'a_n01_reconciliation'
 		dataType: decimal
 		sourceColumn: expected
 		summarizeBy: none
+		formatString: #,0.00;(#,0.00);0.00
 		isHidden
 
 	/// Original n01_reconciliation field difference; use declared grain, scope and estimand.
@@ -26,6 +28,7 @@ table 'a_n01_reconciliation'
 		dataType: decimal
 		sourceColumn: difference
 		summarizeBy: none
+		formatString: #,0.00;(#,0.00);0.00
 		isHidden
 
 	/// Original n01_reconciliation field exception_count; use declared grain, scope and estimand.

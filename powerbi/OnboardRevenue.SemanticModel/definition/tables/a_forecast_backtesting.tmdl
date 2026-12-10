@@ -65,6 +65,7 @@ table 'a_forecast_backtesting'
 		dataType: int64
 		sourceColumn: expected_pcd
 		summarizeBy: none
+		formatString: #,0
 		isHidden
 
 	/// Original forecast_backtesting field actual_pcd; use declared grain, scope and estimand.
