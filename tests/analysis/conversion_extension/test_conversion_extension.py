@@ -111,7 +111,8 @@ def test_guest_control_in_another_instance_does_not_match():
 
 @pytest.mark.parametrize('change', [{'arm':'bad'}, {'converted':None}, {'evidence_status':'invalid_identity_or_assignment'}])
 def test_invalid_assignment_or_outcome_fails(change):
-    data=base(); data[0].update(change)
+    data=base()
+    data[0].update(change)
     with pytest.raises(ValueError):
         evaluate(data)
 
@@ -177,19 +178,27 @@ def test_supplementary_pair_and_no_overwrite(artifact):
 @pytest.mark.parametrize('change',['hash','identity','extra','path','count','parity'])
 def test_supplementary_invalid(artifact,change):
     root,ident,_=artifact
-    p=root/'supplementary_manifest.json'; m=json.loads(p.read_text())
+    p=root/'supplementary_manifest.json'
+    m=json.loads(p.read_text())
     entry=m['supplementary_exports']['promotion_incremental_conversion']
-    if change=='hash':entry['sha256']='0'*64
-    elif change=='identity':m['identity']['fixture']='stale'
-    elif change=='extra':(root/'unexpected.json').write_text('{}')
-    elif change=='path':entry['file']='../file.json'
-    elif change=='count':entry['row_count']+=1
+    if change=='hash':
+        entry['sha256']='0'*64
+    elif change=='identity':
+        m['identity']['fixture']='stale'
+    elif change=='extra':
+        (root/'unexpected.json').write_text('{}')
+    elif change=='path':
+        entry['file']='../file.json'
+    elif change=='count':
+        entry['row_count']+=1
     elif change=='parity':
         import hashlib
-        c=root/entry['csv_file']; c.write_bytes(c.read_bytes().replace(b'synthetic',b'wrong'))
+        c=root/entry['csv_file']
+        c.write_bytes(c.read_bytes().replace(b'synthetic',b'wrong'))
         entry['csv_sha256']=hashlib.sha256(c.read_bytes()).hexdigest()
     p.write_text(json.dumps(m))
-    with pytest.raises(ValueError):validate(root,ident)
+    with pytest.raises(ValueError):
+        validate(root,ident)
 
 
 def test_conversion_influence_scores_hand_calculation():

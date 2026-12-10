@@ -53,15 +53,20 @@ def test_fail_closed_batch_evidence(tmp_path,failure):
         path.write_text(path.read_text().replace('unknown@aurelia.example','director@aurelia.example'))
     elif failure=='fact_scope':
         with path.open(newline='') as f:
-            r=csv.DictReader(f); fields=r.fieldnames; data=list(r)
+            r=csv.DictReader(f)
+            fields=r.fieldnames
+            data=list(r)
         data[0]['native_fact_ship_keys']='denied'
         with path.open('w',newline='') as f:
-            w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(data)
+            w=csv.DictWriter(f,fieldnames=fields)
+            w.writeheader()
+            w.writerows(data)
     elif failure=='missing':
         path.unlink()
     elif failure=='query':
         (folder/'batch_0000.dax').write_text('EVALUATE ROW("wrong", 0)')
     elif failure=='case':
-        lines=path.read_text().splitlines(); path.write_text('\n'.join(lines[:-1])+'\n')
+        lines=path.read_text().splitlines()
+        path.write_text('\n'.join(lines[:-1])+'\n')
     with pytest.raises(ValueError):
         verify(folder,actual,m)
